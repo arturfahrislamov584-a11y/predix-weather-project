@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predix Weather — пример сделки на погодном рынке</title>
+<meta name="description" content="Predix Weather: сравнение вероятности по модели с ценой контракта на дневной максимум температуры в Нью-Йорке. Пример сделки, методика, результаты и условия пилота на виртуальном счёте.">
+<style>/*__FONTS__*/</style>
+<style>
+:root{--paper:#F7F4EE;--ink:#202724;--copper:#93482B;--slate:#56616A;--white:#fff;--line:rgba(32,39,36,.16);--line2:rgba(32,39,36,.08);--muted:#4f5a56;--serif:'Literata',Georgia,'Times New Roman',serif;--sans:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:18px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--copper);outline-offset:3px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:-999px;top:8px;background:var(--paper);color:var(--ink);padding:10px 14px;z-index:100;font-weight:700}
+.skip:focus{left:12px}
+.site-head{position:fixed;inset:0 0 auto 0;z-index:50;height:72px;display:flex;align-items:center;color:var(--white);transition:background .3s,color .3s,border-color .3s;border-bottom:1px solid rgba(255,255,255,.38)}
+.site-head.solid{background:var(--paper);color:var(--ink);border-bottom-color:var(--line)}
+.head-in{width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{font-family:var(--serif);font-weight:700;font-size:22px;text-decoration:none;letter-spacing:.01em;white-space:nowrap}
+.logo i{font-weight:500}
+.nav{display:flex;align-items:center;gap:28px}
+.nav a{text-decoration:none;font-weight:600;font-size:15px;letter-spacing:.01em;padding:10px 2px;display:inline-flex;align-items:center;min-height:44px}
+.nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.nav .pilot-link{padding:10px 16px;border-radius:2px;border:1px solid rgba(255,255,255,.6);background:rgba(20,26,24,.62);color:#fff}
+.site-head.solid .nav .pilot-link{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.nav .pilot-link:hover{text-decoration:none;background:rgba(20,26,24,.85)}
+.site-head.solid .nav .pilot-link:hover{background:#2c3531}
+.menu-btn{display:none;background:none;border:1px solid currentColor;color:inherit;font:inherit;font-size:14px;font-weight:700;padding:10px 14px;min-height:44px;border-radius:2px;cursor:pointer}
+.hero{position:relative;height:64vh;min-height:470px;max-height:800px;color:#fff;overflow:hidden;isolation:isolate}
+.hero-media{position:absolute;inset:-3%;background:url("__PANO__") center 58%/cover no-repeat;animation:drift 42s ease-in-out infinite alternate;will-change:transform}
+.hero.paused .hero-media{animation-play-state:paused}
+@keyframes drift{from{transform:scale(1.02) translate3d(0,0,0)}to{transform:scale(1.1) translate3d(-2.2%,-1.4%,0)}}
+.hero-scrim{position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,15,17,.88) 0%,rgba(11,15,17,.66) 34%,rgba(11,15,17,.14) 68%,rgba(11,15,17,0) 100%),linear-gradient(0deg,rgba(11,15,17,.66) 0%,rgba(11,15,17,0) 44%)}
+.hero-content{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding-top:72px;padding-bottom:42px}
+.eyebrow{margin:0 0 14px;font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#f4e7d8}
+.hero h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,5.6vw,76px);line-height:1.02;letter-spacing:-.015em;margin:0 0 16px;max-width:13ch;text-shadow:0 2px 30px rgba(0,0,0,.4)}
+.hero-sub{margin:0 0 24px;font-size:18px;line-height:1.5;max-width:46ch;color:#f3eee6}
+.hero-link{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;color:#fff;font-weight:700;font-size:16px;text-decoration:underline;text-underline-offset:5px;min-height:44px;padding:6px 0}
+.hero-pause{position:absolute;right:24px;bottom:26px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.6);background:rgba(14,18,20,.5);color:#fff;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;z-index:2}
+.hero-pause:hover{background:rgba(14,18,20,.78)}
+.band{background:var(--paper);padding:22px 0 26px;border-bottom:1px solid var(--line)}
+.band-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px 24px;flex-wrap:wrap;margin-bottom:12px}
+.kicker{margin:0 0 16px;font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:10px}
+.kicker .num{color:var(--copper);font-variant-numeric:tabular-nums}
+.band-top .kicker{margin:0}
+.band-note{margin:0;font-size:14px;color:var(--muted)}
+.band-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;align-items:start}
+.compare{grid-column:span 7}
+.calc-card{grid-column:span 5;border-left:1px solid var(--line);padding-left:24px}
+.cmp-row{margin-bottom:12px}
+.cmp-label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:15px;font-weight:600;margin-bottom:6px}
+.cmp-label .who{display:inline-flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:0 0 10px}
+.dot.copper{background:var(--copper)}.dot.slate{background:var(--slate)}.dot.grey{background:#9a9387}
+.cmp-label .val{font-variant-numeric:tabular-nums;font-weight:800}
+.cmp-track{position:relative;height:14px;background:rgba(32,39,36,.08);border-radius:1px;overflow:hidden}
+.cmp-fill{height:100%;width:0;transition:width .6s cubic-bezier(.22,.7,.2,1)}
+.cmp-fill.copper{background:var(--copper)}.cmp-fill.slate{background:var(--slate)}
+.compare.is-in .cmp-fill{width:var(--w)}
+.cmp-scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);border-top:1px solid var(--line2);padding-top:4px;margin-top:2px;font-variant-numeric:tabular-nums}
+.cmp-help{margin:8px 0 0;font-size:13px;color:var(--muted);line-height:1.45;max-width:62ch}
+.calc-head{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:12px}
+.calc-head>div{display:flex;flex-direction:column;gap:2px}
+.calc-k{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.calc-v{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.calc-v.copper{color:var(--copper)}
+.outcome-toggle{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.out-btn{flex:1 1 140px;min-height:44px;padding:10px 12px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:2px}
+.out-btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.out-btn:hover{border-color:var(--ink)}
+.outcomes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.out-row{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--line2);border-radius:2px;position:relative;font-size:13px;color:var(--muted);background:#fff}
+.out-row b{font-size:20px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.out-row.sel{border-color:var(--copper);background:#fbf1e9}
+.out-row.sel::before{content:"";position:absolute;left:-1px;top:-1px;bottom:-1px;width:3px;background:var(--copper)}
+.out-row.sel b{color:var(--copper)}
+.out-row[data-k="lose"].sel{border-color:var(--slate);background:#eef1f3}
+.out-row[data-k="lose"].sel::before{background:var(--slate)}
+.out-row[data-k="lose"].sel b{color:var(--slate)}
+.how{margin-top:10px;border-top:1px solid var(--line2);padding-top:4px;font-size:14px}
+.how summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.how summary::marker,.foot summary::marker{color:var(--copper)}
+.how-body{padding:2px 0 8px;color:var(--muted);line-height:1.55}
+.how-body p{margin:0 0 6px}
+.sec{padding:96px 0 0}
+.grid12{display:grid;grid-template-columns:repeat(12,1fr);gap:24px}
+.col-2{grid-column:span 2}.col-3{grid-column:span 3}.col-4{grid-column:span 4}.col-5{grid-column:span 5}.col-6{grid-column:span 6}.col-7{grid-column:span 7}.col-8{grid-column:span 8}
+h2{font-family:var(--serif);font-weight:700;font-size:clamp(30px,3.6vw,46px);line-height:1.1;letter-spacing:-.01em;margin:0}
+h3{font-family:var(--serif);font-weight:700;font-size:clamp(22px,2.2vw,28px);line-height:1.2;margin:0 0 10px}
+p{margin:0 0 14px}
+.lead{font-size:18px;color:var(--muted)}
+.sec-head{margin:18px 0 40px;align-items:end}
+.deal-more{padding-top:36px;padding-bottom:8px}
+.deal-more p{color:var(--muted)}
+.deal-more h2{margin-bottom:18px}
+.vals{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.vals th,.vals td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right}
+.vals th:first-child,.vals td:first-child{text-align:left}
+.vals thead th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.vals td.pos{color:var(--copper);font-weight:700}.vals td.neg{color:var(--slate);font-weight:700}
+.vals-wrap{overflow-x:auto;background:#fff;border:1px solid var(--line2);padding:18px 20px;border-radius:2px}
+.steps{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.step-btn{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:16px 12px 16px 0;cursor:pointer;font:inherit;color:var(--ink);min-height:56px;position:relative}
+.step-btn .step-n{flex:0 0 34px;height:34px;border-radius:50%;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--muted)}
+.step-btn b{display:block;font-size:17px;line-height:1.3}
+.step-btn small{display:block;font-size:13px;color:var(--muted);margin-top:2px;line-height:1.4}
+.step-btn[aria-selected="true"] .step-n{background:var(--copper);border-color:var(--copper);color:#fff}
+.step-btn[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--copper)}
+.step-btn:hover{background:rgba(32,39,36,.03)}
+.panel{background:#fff;border:1px solid var(--line2);padding:28px 28px 16px;border-radius:2px}
+.panel-k{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--copper);margin-bottom:10px}
+.panel h3{font-size:26px}
+.panel p{color:var(--muted);margin-bottom:10px}
+.panel-inline{border-left:3px solid var(--copper);border-top:0;margin:0 0 14px;background:#fbf7f0;width:100%}
+.stats{display:grid;grid-template-columns:1fr 1fr;margin:20px 0 16px;border-top:1px solid var(--line)}
+.stats>div{padding:14px 12px 14px 0;border-bottom:1px solid var(--line)}
+.stats dt{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.stats dd{margin:0;font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.stats dd small{font-size:13px;font-weight:600;color:var(--muted)}
+.chart-card{background:#fff;border:1px solid var(--line2);padding:26px 26px 16px;border-radius:2px;margin:0}
+.chart-t{font-size:20px;margin-bottom:4px}
+.chart-meta{font-size:13px;color:var(--muted);margin:0 0 10px}
+.chart-box{position:relative;height:300px}
+.chart-box.short{height:230px}
+.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;padding-bottom:62px}
+.donut-center b{font-family:var(--serif);font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.donut-center span{font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.legend{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--muted)}
+.legend li{display:flex;align-items:center;gap:8px}
+.legend b{color:var(--ink);font-variant-numeric:tabular-nums}
+.chart-vals{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 0;font-size:14px;color:var(--muted)}
+.chart-vals span{display:inline-flex;align-items:center;gap:8px}
+.chart-vals b{color:var(--ink);font-variant-numeric:tabular-nums}
+.foot{margin-top:14px;border-top:1px solid var(--line2);padding-top:4px;font-size:14px}
+.foot summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.foot-body{padding:4px 0 10px;color:var(--muted);line-height:1.55}
+.foot-body p{margin:0 0 8px}
+.honest{margin-top:24px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:16px 0;display:flex;gap:10px 24px;align-items:baseline;flex-wrap:wrap}
+.honest b{font-family:var(--serif);font-size:22px}
+.honest span{color:var(--muted);font-size:16px}
+
+.terms{list-style:none;margin:0 0 40px;padding:0;border-top:1px solid var(--line)}
+.terms li{padding:18px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.terms b{font-size:16px}
+.terms span{font-size:15px;color:var(--muted);line-height:1.5}
+.terms li.col-3{grid-column:span 3}
+.calc-block{border:1px solid var(--line);background:#fff;padding:28px;border-radius:2px;margin-bottom:20px}
+.controls h3{margin-bottom:4px}
+.controls label{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:700;font-size:16px;margin:18px 0 6px}
+.controls output{font-variant-numeric:tabular-nums;font-weight:800;font-size:22px;color:var(--copper)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;cursor:pointer;display:block;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:rgba(32,39,36,.25);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--paper);border:3px solid var(--copper);margin-top:-12px;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+input[type=range]::-moz-range-track{height:3px;background:rgba(32,39,36,.25);border-radius:2px}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--paper);border:3px solid var(--copper);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.calc-results{display:flex;flex-direction:column;border-left:1px solid var(--line);padding-left:24px}
+.sum{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--line2);font-size:15px;color:var(--muted)}
+.sum b{font-size:22px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.sum.inv b.pos{color:var(--copper)}
+.sum b.pos{color:var(--copper)}
+.sum b.neg{color:var(--slate)}
+.note{font-size:13px;color:var(--muted);line-height:1.45}
+.controls .note{margin:0 0 6px}
+.calc-wrap{overflow-x:auto}
+.calc-table{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 8px;font-variant-numeric:tabular-nums}
+.calc-table th,.calc-table td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right}
+.calc-table th:first-child,.calc-table td:first-child{text-align:left}
+.calc-table thead th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.calc-table td.neg{color:var(--slate);font-weight:700}
+.calc-table td.pos{color:var(--copper);font-weight:700}
+.plan-row{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;padding:22px 0;border-top:1px solid var(--line);align-items:start}
+.plan-row:last-of-type{border-bottom:1px solid var(--line)}
+.status{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:6px 10px;border:1px solid var(--ink);display:inline-flex;align-items:center;justify-content:center;border-radius:2px;white-space:nowrap;justify-self:start;line-height:1.2;min-height:28px}
+.status.done{background:var(--ink);color:var(--paper)}
+.status.now{border-color:var(--copper);color:var(--copper)}
+.status.next{border-color:var(--slate);color:var(--slate)}
+.plan-row p{margin:0;color:var(--muted);font-size:15px;line-height:1.5}
+.plan-row .what b{font-family:var(--serif);font-size:22px;display:block;margin-bottom:6px;line-height:1.2}
+.plan-link{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.risk{border-top:1px solid var(--line)}
+.risk:last-child{border-bottom:1px solid var(--line)}
+.risk summary{display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;list-style:none;min-height:64px;font-size:18px;font-weight:700;padding:14px 0}
+.risk summary::-webkit-details-marker{display:none}
+.risk summary::marker{content:""}
+.risk summary::after{content:"+";font-family:var(--serif);font-size:24px;font-weight:400;color:var(--copper);line-height:1}
+.risk[open] summary::after{content:"−"}
+.risk-body{padding:0 0 18px;color:var(--muted);font-size:16px;line-height:1.55;max-width:70ch}
+.maxloss{border:1px solid var(--ink);padding:22px;display:flex;flex-direction:column;gap:6px;background:#fff}
+.maxloss span{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.maxloss b{font-family:var(--serif);font-size:44px;font-variant-numeric:tabular-nums;line-height:1.05;color:var(--copper)}
+.maxloss small{font-size:13px;color:var(--muted);line-height:1.45}
+.cta{position:relative;margin-top:104px;color:#fff;overflow:hidden;isolation:isolate}
+.cta-media{position:absolute;inset:0;background:url("__PANO__") center 62%/cover no-repeat;z-index:-2}
+.cta::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,16,18,.84),rgba(12,16,18,.38));z-index:-1}
+.cta-in{padding-top:76px;padding-bottom:76px}
+.cta h2{font-size:clamp(32px,4.2vw,56px);margin:0 0 12px;color:#fff}
+.cta p{max-width:52ch;color:#f0e9df;margin:0 0 24px;font-size:18px}
+.cta-actions{display:flex;gap:16px 24px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:14px 24px;background:var(--paper);color:var(--ink);font-weight:800;font-size:16px;text-decoration:none;border-radius:2px;border:1px solid var(--paper)}
+.btn:hover{background:#fff}
+.btn:focus-visible{outline-color:#fff}
+.cta .link{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center}
+.foot-site{background:var(--ink);color:#d9d6cf;padding:28px 0;font-size:13px;line-height:1.55}
+.foot-in{display:flex;gap:12px 24px;justify-content:space-between;flex-wrap:wrap;align-items:baseline}
+.foot-site p{margin:0;max-width:78ch}
+.foot-brand{font-family:var(--serif);color:#fff;font-size:16px;font-weight:700;white-space:nowrap}
+#deal-more,#method,#market,#results,#pilot,#plan,#risks{scroll-margin-top:84px}
+@media (max-width:900px){
+.col-2,.col-3,.col-4,.col-5,.col-6,.col-7,.col-8{grid-column:span 12}
+.compare,.calc-card{grid-column:span 12}
+.calc-card{border-left:0;border-top:1px solid var(--line);padding-left:0;padding-top:18px}
+.terms li.col-3{grid-column:span 6}
+.calc-results{border-left:0;border-top:1px solid var(--line);padding-left:0;padding-top:16px;margin-top:16px}
+.grid12{gap:20px}
+.plan-row{gap:12px 20px}
+}
+@media (max-width:700px){
+body{font-size:16px}
+.wrap{padding:0 20px}
+.menu-btn{display:inline-flex;align-items:center}
+.nav{position:absolute;top:72px;left:0;right:0;background:var(--paper);color:var(--ink);flex-direction:column;align-items:stretch;gap:0;padding:6px 20px 16px;border-bottom:1px solid var(--line);display:none;box-shadow:0 18px 30px rgba(0,0,0,.14)}
+.nav.open{display:flex}
+.nav a{padding:14px 0;border-bottom:1px solid var(--line2);font-size:16px}
+.nav .pilot-link{background:var(--ink);color:var(--paper);text-align:center;justify-content:center;margin-top:12px;border:none;padding:14px}
+.site-head.solid .nav a{color:var(--ink)}
+.hero{height:56vh;min-height:430px}
+.hero h1{font-size:clamp(34px,10.4vw,44px)}
+.hero-sub{font-size:16px;margin-bottom:18px}
+.hero-pause{right:16px;bottom:18px}
+.sec{padding-top:60px}
+.sec-head{margin:14px 0 28px}
+h2{font-size:clamp(28px,8vw,38px)}
+.lead{font-size:16px}
+.grid12{gap:16px}
+.band{padding:18px 0 22px}
+.band-grid{gap:16px}
+.kicker{margin-bottom:12px}
+.stats dd{font-size:22px}
+.chart-card{padding:18px 16px 14px}
+.chart-box{height:250px}
+.chart-box.short{height:220px}
+.step-btn{padding:14px 8px 14px 0}
+.panel{padding:20px 18px 10px}
+.panel h3{font-size:22px}
+.calc-block{padding:18px 16px}
+.calc-table{font-size:13px}
+.calc-table th,.calc-table td{padding:8px 6px}
+.terms li.col-3{grid-column:span 12}
+.plan-row{padding:18px 0}
+.maxloss b{font-size:38px}
+.cta{margin-top:64px}
+.cta-in{padding-top:56px;padding-bottom:56px}
+.cta p{font-size:16px}
+}
+@media (max-width:380px){
+.hero h1{font-size:32px}
+.outcomes{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+html{scroll-behavior:auto}
+.hero-media{animation:none}
+.cmp-fill{transition:none;width:var(--w)}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#deal">Перейти к содержанию</a>
+<header class="site-head" id="siteHead">
+  <div class="wrap head-in">
+    <a class="logo" href="index.html" aria-label="Predix Weather — исследовательская версия">Predix <i>Weather</i></a>
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="nav">Меню</button>
+    <nav class="nav" id="nav" aria-label="Основная навигация">
+      <a href="#method">Методика</a>
+      <a href="#risks">Риски</a>
+      <a class="pilot-link" href="#pilot">Обсудить пилот ↗</a>
+    </nav>
+  </div>
+</header>
+<section class="hero" id="hero" aria-label="Нью-Йорк · Пример сделки">
+  <div class="hero-media" aria-hidden="true"></div>
+  <div class="hero-scrim" aria-hidden="true"></div>
+  <div class="wrap hero-content">
+    <p class="eyebrow">Нью-Йорк · Пример сделки</p>
+    <h1>Достигнет ли температура 25&nbsp;°C?</h1>
+    <p class="hero-sub">Сравниваем вероятность по модели с ценой контракта на дневной максимум.</p>
+    <a class="hero-link" href="#deal-more">Разобрать сделку <span aria-hidden="true">↓</span></a>
+  </div>
+  <button class="hero-pause" id="pauseBtn" type="button" aria-pressed="false" aria-label="Пауза движения облаков"><span id="pauseIcon" aria-hidden="true">❚❚</span></button>
+</section>
+<main>
+<section id="deal" aria-labelledby="deal-h">
+  <div class="band">
+    <div class="wrap">
+      <div class="band-top">
+        <p class="kicker"><span class="num">01</span> Пример сделки</p>
+        <p class="band-note">Контракт: дневной максимум на LaGuardia ≥ 25&nbsp;°C · выплата $1 за контракт</p>
+      </div>
+      <div class="band-grid">
+        <div class="compare" id="compare">
+          <div class="cmp-row">
+            <div class="cmp-label"><span class="who"><i class="dot copper" aria-hidden="true"></i>Модель Predix</span><span class="val" id="modelPct">39,7%</span></div>
+            <div class="cmp-track" role="img" aria-label="Вероятность по модели: 39,7 процента из 100"><div class="cmp-fill copper" style="--w:39.7%"></div></div>
+          </div>
+          <div class="cmp-row">
+            <div class="cmp-label"><span class="who"><i class="dot slate" aria-hidden="true"></i>Цена рынка · 7,2¢</span><span class="val" id="marketPct">7,2%</span></div>
+            <div class="cmp-track" role="img" aria-label="Цена рынка: 7,2 процента из 100"><div class="cmp-fill slate" style="--w:7.2%"></div></div>
+          </div>
+          <div class="cmp-scale" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
+          <p class="cmp-help">Ширина полосы рынка — вероятность, соответствующая цене 7,2¢ при выплате $1. Полосы построены от общего нуля.</p>
+        </div>
+        <div class="calc-card">
+          <div class="calc-head">
+            <div><span class="calc-k">100 контрактов · стоимость</span><span class="calc-v">$8,02</span></div>
+            <div><span class="calc-k">Ожидание по модели</span><span class="calc-v copper">+$31,68</span></div>
+          </div>
+          <div class="outcome-toggle" role="group" aria-label="Исход сделки">
+            <button class="out-btn" id="outWin" type="button" aria-pressed="true">Порог достигнут</button>
+            <button class="out-btn" id="outLose" type="button" aria-pressed="false">Порог не достигнут</button>
+          </div>
+          <ul class="outcomes">
+            <li class="out-row sel" data-k="win" id="rowWin"><span>Порог достигнут · выплата $100</span><b>+$91,98</b></li>
+            <li class="out-row" data-k="lose" id="rowLose"><span>Порог не достигнут</span><b>−$8,02</b></li>
+          </ul>
+          <details class="how">
+            <summary>Как посчитано</summary>
+            <div class="how-body">
+              <p>100 контрактов по средней цене исполнения 7,94¢ (VWAP) стоят $7,94; комиссия ≈$0,07. Итого $8,02. По котировке 7,2¢ было бы $7,20 — разница $0,82.</p>
+              <p>При выплате $1 за контракт выигрыш: $100 − $8,02 = +$91,98. Проигрыш: −$8,02. Ожидание по вероятности модели: 0,397 × $100 − $8,02 = +$31,68.</p>
+              <p>Пример иллюстративен. Для реального контракта подставляйте точное условие, станцию, дату и единицы из его правил.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap deal-more" id="deal-more">
+    <div class="grid12">
+      <div class="col-7">
+        <p class="kicker"><span class="num">01</span> Пример сделки · продолжение</p>
+        <h2 id="deal-h">Контракт на дневной максимум в Нью-Йорке</h2>
+        <p>Вопрос контракта: достигнет ли дневной максимум температуры на станции LaGuardia значения 25&nbsp;°C и выше. Каждый контракт — ставка «да/нет» с выплатой $1 при исполнении условия.</p>
+        <p>Модель оценивает вероятность события в 39,7%. Рынок продаёт контракт по 7,2¢, то есть закладывает вероятность около 7,2%. Рыночная цена расходится с оценкой модели, поэтому мы покупаем 100 контрактов.</p>
+        <p>Позиция стоит $8,02: 100 контрактов по средней цене исполнения 7,94¢ плюс комиссия ≈$0,07. По котировке 7,2¢ та же позиция обошлась бы в $7,20; разница $0,82 объясняется исполнением по средней цене и издержками.</p>
+      </div>
+      <div class="col-5">
+        <div class="vals-wrap">
+          <table class="vals">
+            <caption class="sr">Расчёт по примеру сделки</caption>
+            <tbody>
+              <tr><td>Выплата при исполнении</td><td>+$100,00</td></tr>
+              <tr><td>Стоимость 100 контрактов</td><td>−$8,02</td></tr>
+              <tr><td>Результат «порог достигнут»</td><td class="pos">+$91,98</td></tr>
+              <tr><td>Результат «порог не достигнут»</td><td class="neg">−$8,02</td></tr>
+              <tr><td>Ожидание по модели (39,7%)</td><td class="pos">+$31,68</td></tr>
+            </tbody>
+          </table>
+          <p class="note">0,397 × $100 − $8,02 = +$31,68. Пример иллюстративен.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="sec" id="method" aria-labelledby="method-h">
+  <div class="wrap">
+    <p class="kicker"><span class="num">02</span> Механика</p>
+    <div class="grid12 sec-head">
+      <h2 id="method-h" class="col-8">От данных станции до решения за четыре шага</h2>
+      <p class="col-4 lead">Модель оценивает вероятность события, рынок — цену. Решение появляется только там, где они расходятся.</p>
+    </div>
+    <div class="grid12">
+      <div class="steps col-5" role="tablist" aria-label="Шаги методики" aria-orientation="vertical">
+        <button class="step-btn" type="button" role="tab" id="step-1" aria-selected="true" aria-controls="method-panel" tabindex="0"><span class="step-n">1</span><span><b>Данные станции и прогнозы</b><small>METAR и ансамбли ECMWF IFS + GFS</small></span></button>
+        <button class="step-btn" type="button" role="tab" id="step-2" aria-selected="false" aria-controls="method-panel" tabindex="-1"><span class="step-n">2</span><span><b>Расчёт вероятности</b><small>ансамбль, поправка на смещение, калибровка</small></span></button>
+        <button class="step-btn" type="button" role="tab" id="step-3" aria-selected="false" aria-controls="method-panel" tabindex="-1"><span class="step-n">3</span><span><b>Сравнение с ценой</b><small>спред, комиссия, ликвидность стакана</small></span></button>
+        <button class="step-btn" type="button" role="tab" id="step-4" aria-selected="false" aria-controls="method-panel" tabindex="-1"><span class="step-n">4</span><span><b>Решение</b><small>сигнал, порог расхождения, журнал</small></span></button>
+      </div>
+      <div class="col-7 panel-host" id="panelHost">
+        <div class="panel" id="method-panel" role="tabpanel" aria-labelledby="step-1" tabindex="0">
+          <p class="panel-k" id="panelK">Шаг 1</p>
+          <h3 id="panelT">Данные станции и прогнозы</h3>
+          <p id="panelD">Берём наблюдения METAR на станции и ансамбли ECMWF IFS и GFS. Для каждого контракта — своя станция, порог и единицы измерения из правил рынка.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="sec" id="market" aria-labelledby="market-h">
+  <div class="wrap">
+    <p class="kicker"><span class="num">03</span> Рынок</p>
+    <div class="grid12">
+      <div class="col-5">
+        <h2 id="market-h">Рынок погоды: {{n_series}} серий в {{cities}} городах</h2>
+        <p style="margin-top:16px">Серия — это набор контрактов на один погодный вопрос в одном городе, например «дневной максимум 25&nbsp;°C и выше». Контракт — ставка «да/нет» с выплатой $1: цена 7,2¢ означает, что рынок оценивает вероятность события примерно в 7,2%.</p>
+        <dl class="stats">
+          <div><dt>Оборот категории</dt><dd>≈$613 тыс. <small>в сутки</small></dd></div>
+          <div><dt>Активных серий</dt><dd>{{n_series}}</dd></div>
+          <div><dt>Городов</dt><dd>{{cities}}</dd></div>
+          <div><dt>Правила сверены с фактом</dt><dd>{{rules_share}}%</dd></div>
+        </dl>
+        <details class="foot">
+          <summary>Дата, охват и источник</summary>
+          <div class="foot-body">
+            <p>Источники: Polymarket, категория Weather (срез декабрь 2026); аудит правил городов; оценка модели на {{events}} событиях за {{period}}.</p>
+            <p>Охват — 9 городов США: Austin, Dallas, Chicago, Miami, Seattle, Denver, Atlanta, Houston, New York. Оборот категории — оценка по рыночным данным.</p>
+          </div>
+        </details>
+      </div>
+      <div class="col-7">
+        <figure class="chart-card">
+          <figcaption>
+            <h3 class="chart-t">Серии по типу события</h3>
+            <p class="chart-meta">{{n_series}} активных серий · 5 типов событий</p>
+          </figcaption>
+          <div class="chart-box short">
+            <canvas id="mktChart" role="img" aria-label="Кольцевая диаграмма: дневной максимум — {{kind_max}} серий, дневной минимум — {{kind_min}}, дождь — {{kind_rain}}, климат — {{kind_climate}}, ураган — {{kind_hurricane}}"></canvas>
+            <div class="donut-center" aria-hidden="true"><b>{{n_series}}</b><span>серий</span></div>
+          </div>
+          <ul class="legend" aria-label="Значения по типам событий">
+            <li><i class="dot copper" aria-hidden="true"></i>Дневной максимум <b>{{kind_max}}</b></li>
+            <li><i class="dot slate" aria-hidden="true"></i>Дневной минимум <b>{{kind_min}}</b></li>
+            <li><i class="dot" style="background:#C08A6B" aria-hidden="true"></i>Дождь <b>{{kind_rain}}</b></li>
+            <li><i class="dot grey" aria-hidden="true"></i>Климат <b>{{kind_climate}}</b></li>
+            <li><i class="dot" style="background:#C9BEAF" aria-hidden="true"></i>Ураган <b>{{kind_hurricane}}</b></li>
+          </ul>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="sec" id="results" aria-labelledby="results-h">
+  <div class="wrap">
+    <p class="kicker"><span class="num">04</span> Результаты</p>
+    <div class="grid12 sec-head">
+      <h2 id="results-h" class="col-8">Как модель соотносится с рынком и климатом</h2>
+      <p class="col-4 lead">Предварительный вывод честный: по ошибке вероятности рынок пока точнее. Преимущество модели не доказано — это и проверяет пилот.</p>
+    </div>
+    <div class="grid12">
+      <figure class="chart-card col-6">
+        <figcaption>
+          <h3 class="chart-t">Ошибка вероятности · Brier</h3>
+          <p class="chart-meta">Меньше — лучше · {{events}} событий · {{cities}} городов · {{period}}</p>
+        </figcaption>
+        <div class="chart-box short"><canvas id="brierChart" role="img" aria-label="Столбчатая диаграмма ошибки вероятности: рынок {{market_brier}}, модель Predix {{ens_brier}}, климатическая норма {{clim_brier}}. Меньше — лучше."></canvas></div>
+        <p class="chart-vals"><span><i class="dot slate" aria-hidden="true"></i>Рынок <b>{{market_brier}}</b></span><span><i class="dot copper" aria-hidden="true"></i>Модель Predix <b>{{ens_brier}}</b></span><span><i class="dot grey" aria-hidden="true"></i>Климатическая норма <b>{{clim_brier}}</b></span></p>
+        <details class="foot">
+          <summary>Значения и методика</summary>
+          <div class="foot-body">
+            <div class="calc-wrap"><table class="vals">
+              <thead><tr><th>Оценка</th><th>Brier</th></tr></thead>
+              <tbody>
+                <tr><td>Рынок</td><td>{{market_brier}}</td></tr>
+                <tr><td>Модель Predix</td><td>{{ens_brier}}</td></tr>
+                <tr><td>Климатическая норма</td><td>{{clim_brier}}</td></tr>
+              </tbody>
+            </table></div>
+            <p>Brier = среднее (p − исход)² по всем событиям; 0 — идеальный прогноз. Меньше — лучше. Рынок точнее модели в 9 из 9 городов.</p>
+          </div>
+        </details>
+      </figure>
+      <figure class="chart-card col-6">
+        <figcaption>
+          <h3 class="chart-t">Ошибка температуры · MAE, °F</h3>
+          <p class="chart-meta">Меньше — лучше · {{events}} событий · {{cities}} городов · {{period}}</p>
+        </figcaption>
+        <div class="chart-box short"><canvas id="maeChart" role="img" aria-label="Столбчатая диаграмма ошибки температуры: климатическая норма {{clim_mae}}, прогноз NWP {{nwp_mae}}, модель с поправкой {{nwp_corr_mae}} градуса Фаренгейта. Меньше — лучше."></canvas></div>
+        <p class="chart-vals"><span><i class="dot grey" aria-hidden="true"></i>Климатическая норма <b>{{clim_mae}}</b></span><span><i class="dot slate" aria-hidden="true"></i>Прогноз NWP <b>{{nwp_mae}}</b></span><span><i class="dot copper" aria-hidden="true"></i>Модель с поправкой <b>{{nwp_corr_mae}}</b></span></p>
+        <details class="foot">
+          <summary>Значения и методика</summary>
+          <div class="foot-body">
+            <div class="calc-wrap"><table class="vals">
+              <thead><tr><th>Оценка</th><th>MAE, °F</th></tr></thead>
+              <tbody>
+                <tr><td>Климатическая норма</td><td>{{clim_mae}}</td></tr>
+                <tr><td>Прогноз NWP</td><td>{{nwp_mae}}</td></tr>
+                <tr><td>Модель с поправкой</td><td>{{nwp_corr_mae}}</td></tr>
+              </tbody>
+            </table></div>
+            <p>MAE = среднее |T&nbsp;прогноз − T&nbsp;факт| в °F; меньше — лучше. Указание «в 2,5 раза точнее нормы» сравнение: {{clim_mae}} → {{nwp_mae}} °F (6,2 / 2,5 ≈ 2,5).</p>
+          </div>
+        </details>
+      </figure>
+    </div>
+    <div class="honest reveal">
+      <b>Честный итог</b>
+      <span>По ошибке вероятности рынок точнее модели в 9 из 9 городов: Brier {{market_brier}} против {{ens_brier}}. Ошибка температуры при этом меньше климатической нормы: {{clim_mae}} → {{nwp_mae}} °F.</span>
+    </div>
+  </div>
+</section>
+<section class="sec" id="pilot" aria-labelledby="pilot-h">
+  <div class="wrap">
+    <p class="kicker"><span class="num">05</span> Условия пилота</p>
+    <div class="grid12 sec-head">
+      <h2 id="pilot-h" class="col-7">Пилот на виртуальном счёте: фиксируем прогноз и каждое решение</h2>
+      <p class="col-5 lead">Согласуем период проверки, правила фиксации и формат отчёта до старта. Реальные деньги не используются.</p>
+    </div>
+    <ul class="terms grid12">
+      <li class="col-3"><b>Виртуальный счёт</b><span>Учитываются те же цены и издержки, но реальные деньги не вносятся.</span></li>
+      <li class="col-3"><b>Момент фиксации прогноза</b><span>Прогноз фиксируется до расчёта события — в 12:00 по местному времени города — и не меняется задним числом.</span></li>
+      <li class="col-3"><b>Журнал решений</b><span>Каждое решение: событие, вероятность модели, цена, размер и причина — записывается в журнал.</span></li>
+      <li class="col-3"><b>Правила сверки</b><span>Исход определяется по официальным наблюдениям станции из правил рынка; расчёт сверяется один в один.</span></li>
+    </ul>
+    <div class="calc-block grid12">
+      <div class="col-7 controls">
+        <h3>Калькулятор долей</h3>
+        <p class="note">Иллюстрация, не прогноз доходности.</p>
+        <label for="capRange">Капитал пилота <output id="capOut" for="capRange">$25 000</output></label>
+        <input type="range" id="capRange" min="5000" max="100000" step="1000" value="25000" aria-label="Капитал пилота" aria-valuetext="$25 000">
+        <label for="resRange">Условный результат <output id="resOut" for="resRange">0%</output></label>
+        <input type="range" id="resRange" min="-20" max="40" step="1" value="0" aria-label="Условный результат в процентах" aria-valuetext="0%">
+      </div>
+      <div class="col-5 calc-results">
+        <div class="sum"><span>Итог пилота</span><b id="outTotal">$0</b></div>
+        <div class="sum inv"><span>Инвестор · 80%</span><b id="outInv">$0</b></div>
+        <div class="sum"><span>Команда · 20%</span><b id="outTeam">$0</b></div>
+        <p class="note" id="outWord" style="margin-top:12px">Нулевой сценарий: ни прибыли, ни убытка.</p>
+      </div>
+    </div>
+    <div class="calc-wrap">
+      <table class="calc-table">
+        <caption class="sr">Примеры расчёта долей при капитале $25 000</caption>
+        <thead><tr><th>Капитал</th><th>Сценарий</th><th>Итог</th><th>Инвестор 80%</th><th>Команда 20%</th></tr></thead>
+        <tbody>
+          <tr><td>$25 000</td><td>−10%</td><td class="neg">−$2 500</td><td class="neg">−$2 000</td><td class="neg">−$500</td></tr>
+          <tr><td>$25 000</td><td>0%</td><td>$0</td><td>$0</td><td>$0</td></tr>
+          <tr><td>$25 000</td><td>+10%</td><td class="pos">+$2 500</td><td class="pos">+$2 000</td><td class="pos">+$500</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Для отрицательного сценария предполагается такое же распределение убытка (80/20); условия нужно подтвердить в правилах пилота. Доли применяются к результату пилота.</p>
+  </div>
+</section>
+<section class="sec" id="plan" aria-labelledby="plan-h">
+  <div class="wrap">
+    <p class="kicker"><span class="num">06</span> План</p>
+    <div class="grid12 sec-head">
+      <h2 id="plan-h" class="col-8">Три этапа: что готово, что в работе и что дальше</h2>
+      <p class="col-4 lead">У каждого этапа — проверяемый результат, а не обещание.</p>
+    </div>
+    <div class="plan-row">
+      <span class="col-2 status done">Готово</span>
+      <div class="col-5 what"><b>Данные, правила и оценка модели</b><p>9 городов · {{n_series}} серий · {{events}} событие в тесте; правила сверены с фактом на {{rules_share}}%; ошибка температуры {{nwp_mae}} °F против {{clim_mae}} °F у климатической нормы.</p></div>
+      <p class="col-5">Результат: воспроизводимая оценка на {{period}} и аудит правил, которые можно перепроверить по источникам.</p>
+    </div>
+    <div class="plan-row">
+      <span class="col-2 status now">В работе</span>
+      <div class="col-5 what"><b>Теневой режим и журнал решений</b><p>Симулятор v2 и ежедневные задачи работают: решения записываются в журнал, позиции ждут расчёта по фактическим наблюдениям.</p></div>
+      <p class="col-5">Результат: журнал решений и сверка с фактом без ручных правок.</p>
+    </div>
+    <div class="plan-row">
+      <span class="col-2 status next">Дальше</span>
+      <div class="col-5 what"><b>Пилот на виртуальном счёте</b><p>Подтверждение правил городов, фиксация условий и запуск пилота с доступом инвестора к журналу и отчёту.</p></div>
+      <p class="col-5">Результат: отчёт по пилоту за согласованный период и решение о следующем шаге.</p>
+    </div>
+    <a class="plan-link" href="index.html">Открыть пример отчёта — исследовательская версия →</a>
+  </div>
+</section>
+<section class="sec" id="risks" aria-labelledby="risks-h">
+  <div class="wrap">
+    <p class="kicker"><span class="num">07</span> Риски</p>
+    <div class="grid12 sec-head">
+      <h2 id="risks-h" class="col-8">Что может пойти не так и как это проверяется</h2>
+      <p class="col-4 lead">Пять ограничений, которые мы проверяем в пилоте, а не прячем.</p>
+    </div>
+    <div class="grid12">
+      <div class="col-7">
+        <details class="risk">
+          <summary>Ошибка модели</summary>
+          <div class="risk-body">Калибровка проверяется на отложенном периоде, а сравнение с рынком по Brier публикуется целиком — включая города, где модель проигрывает.</div>
+        </details>
+        <details class="risk">
+          <summary>Пересмотр температуры</summary>
+          <div class="risk-body">Наблюдения станции могут уточняться после публикации. Правила сверки фиксируют источник, момент и единицы расчёта, чтобы исход считался однозначно.</div>
+        </details>
+        <details class="risk">
+          <summary>Ликвидность</summary>
+          <div class="risk-body">Стакан может быть тонким: перед заявкой проверяем объём, спред и глубину. В примере — 100 контрактов.</div>
+        </details>
+        <details class="risk">
+          <summary>Задержка исполнения</summary>
+          <div class="risk-body">Сигнал и фактическая цена исполнения пишутся в журнал отдельно, поэтому проскальзывание видно и учитывается в результате.</div>
+        </details>
+        <details class="risk">
+          <summary>Потеря суммы сделки</summary>
+          <div class="risk-body">Убыток по позиции ограничен её стоимостью: в примере — $8,02. В пилоте используется только виртуальный счёт.</div>
+        </details>
+      </div>
+      <div class="col-5">
+        <aside class="maxloss" aria-label="Максимальный убыток в примере">
+          <span>Максимальный убыток в примере</span>
+          <b>−$8,02</b>
+          <small>100 контрактов по средней цене исполнения 7,94¢ плюс комиссия. Пилот проводится на виртуальном счёте.</small>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<section class="cta" aria-labelledby="cta-h">
+  <div class="cta-media" aria-hidden="true"></div>
+  <div class="wrap cta-in">
+    <p class="eyebrow">Пилот</p>
+    <h2 id="cta-h">Обсудить пилот</h2>
+    <p>Согласуем период проверки, правила фиксации и формат отчёта. Пилот идёт на виртуальном счёте — реальные деньги не используются.</p>
+    <div class="cta-actions">
+      <a class="btn" href="index.html">Обсудить пилот ↗</a>
+      <a class="link" href="index.html">Исследовательская версия →</a>
+    </div>
+  </div>
+</section>
+<footer class="foot-site">
+  <div class="wrap foot-in">
+    <p class="foot-brand">Predix Weather · 2026</p>
+    <p>Материал не является офертой. Ставки не являются финансовой инвестицией. Пилот проводится на виртуальном счёте. Примеры иллюстративны.</p>
+  </div>
+</footer>
+<script>/*__CHARTJS__*/</script>
+<script>/*__GSAP__*/</script>
+<script>/*__SCROLLTRIGGER__*/</script>
+<script>
+(function () {
+  'use strict';
+  var doc = document;
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var head = doc.getElementById('siteHead');
+  var hero = doc.getElementById('hero');
+  function onScroll() {
+    var bottom = hero.getBoundingClientRect().bottom;
+    head.classList.toggle('solid', bottom <= 72);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  var menuBtn = doc.getElementById('menuBtn');
+  var nav = doc.getElementById('nav');
+  menuBtn.addEventListener('click', function () {
+    var open = nav.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  nav.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) {
+      nav.classList.remove('open');
+      menuBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  var pauseBtn = doc.getElementById('pauseBtn');
+  var pauseIcon = doc.getElementById('pauseIcon');
+  pauseBtn.addEventListener('click', function () {
+    var paused = hero.classList.toggle('paused');
+    pauseBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+    pauseBtn.setAttribute('aria-label', paused ? 'Продолжить движение облаков' : 'Пауза движения облаков');
+    pauseIcon.textContent = paused ? '▶' : '❚❚';
+  });
+
+  var compare = doc.getElementById('compare');
+  if (compare) {
+    if (!reduced && 'IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            compare.classList.add('is-in');
+            io.disconnect();
+          }
+        });
+      }, { threshold: 0.3 });
+      io.observe(compare);
+    } else {
+      compare.classList.add('is-in');
+    }
+  }
+
+  var outWin = doc.getElementById('outWin');
+  var outLose = doc.getElementById('outLose');
+  var rowWin = doc.getElementById('rowWin');
+  var rowLose = doc.getElementById('rowLose');
+  function setOutcome(isWin) {
+    outWin.setAttribute('aria-pressed', isWin ? 'true' : 'false');
+    outLose.setAttribute('aria-pressed', isWin ? 'false' : 'true');
+    rowWin.classList.toggle('sel', isWin);
+    rowLose.classList.toggle('sel', !isWin);
+  }
+  outWin.addEventListener('click', function () { setOutcome(true); });
+  outLose.addEventListener('click', function () { setOutcome(false); });
+
+  var steps = [
+    { t: 'Данные станции и прогнозы', d: 'Берём наблюдения METAR на станции и ансамбли ECMWF IFS и GFS. Для каждого контракта — своя станция, порог и единицы измерения из правил рынка.' },
+    { t: 'Расчёт вероятности', d: 'Ансамбль даёт распределение температуры. Модель переводит его в вероятность события с поправкой на смещение и калибровку.' },
+    { t: 'Сравнение с ценой', d: 'Сопоставляем вероятность модели с ценой контракта на рынке: учитываем спред, комиссию и ликвидность стакана.' },
+    { t: 'Решение', d: 'Сигнал появляется, когда расхождение больше порога, а математическое ожидание положительно после издержек. Каждое решение записывается в журнал.' }
+  ];
+  var stepBtns = Array.prototype.slice.call(doc.querySelectorAll('.step-btn'));
+  var panel = doc.getElementById('method-panel');
+  var host = doc.getElementById('panelHost');
+  var panelK = doc.getElementById('panelK');
+  var panelT = doc.getElementById('panelT');
+  var panelD = doc.getElementById('panelD');
+  var activeStep = 0;
+  var mqMobile = window.matchMedia ? window.matchMedia('(max-width: 700px)') : null;
+  function placePanel() {
+    if (!panel || !host) return;
+    if (mqMobile && mqMobile.matches && stepBtns[activeStep]) {
+      stepBtns[activeStep].insertAdjacentElement('afterend', panel);
+      panel.classList.add('panel-inline');
+    } else {
+      host.appendChild(panel);
+      panel.classList.remove('panel-inline');
+    }
+  }
+  function selectStep(i) {
+    activeStep = i;
+    stepBtns.forEach(function (btn, j) {
+      btn.setAttribute('aria-selected', j === i ? 'true' : 'false');
+      btn.tabIndex = j === i ? 0 : -1;
+    });
+    panelK.textContent = 'Шаг ' + (i + 1);
+    panelT.textContent = steps[i].t;
+    panelD.textContent = steps[i].d;
+    panel.setAttribute('aria-labelledby', 'step-' + (i + 1));
+    placePanel();
+  }
+  stepBtns.forEach(function (btn, i) {
+    btn.addEventListener('click', function () { selectStep(i); });
+    btn.addEventListener('keydown', function (e) {
+      var next = null;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next = (i + 1) % stepBtns.length;
+      if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') next = (i - 1 + stepBtns.length) % stepBtns.length;
+      if (next !== null) {
+        e.preventDefault();
+        stepBtns[next].focus();
+        selectStep(next);
+      }
+    });
+  });
+  if (mqMobile && mqMobile.addEventListener) mqMobile.addEventListener('change', placePanel);
+  selectStep(0);
+
+  var cap = doc.getElementById('capRange');
+  var res = doc.getElementById('resRange');
+  var capOut = doc.getElementById('capOut');
+  var resOut = doc.getElementById('resOut');
+  var outTotal = doc.getElementById('outTotal');
+  var outInv = doc.getElementById('outInv');
+  var outTeam = doc.getElementById('outTeam');
+  var outWord = doc.getElementById('outWord');
+  function group(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+  function fmtMoney(v) {
+    var abs = group(Math.round(Math.abs(v)));
+    return (v > 0 ? '+' : (v < 0 ? '−' : '')) + '$' + abs;
+  }
+  function fmtPct(v) { return (v > 0 ? '+' : (v < 0 ? '−' : '')) + Math.abs(v) + '%'; }
+  function updateCalc() {
+    var c = Number(cap.value), r = Number(res.value);
+    var total = c * r / 100, inv = total * 0.8, team = total * 0.2;
+    capOut.textContent = '$' + group(c);
+    resOut.textContent = fmtPct(r);
+    outTotal.textContent = fmtMoney(total);
+    outInv.textContent = fmtMoney(inv);
+    outTeam.textContent = fmtMoney(team);
+    var cls = total > 0 ? 'pos' : (total < 0 ? 'neg' : '');
+    [outTotal, outInv, outTeam].forEach(function (el) {
+      el.classList.remove('pos', 'neg');
+      if (cls) el.classList.add(cls);
+    });
+    outWord.textContent = total > 0
+      ? 'Сценарий роста: доли 80/20 применяются к прибыли.'
+      : (total < 0 ? 'Сценарий убытка: доли 80/20 применяются к убытку.' : 'Нулевой сценарий: ни прибыли, ни убытка.');
+    cap.setAttribute('aria-valuetext', '$' + group(c));
+    res.setAttribute('aria-valuetext', fmtPct(r));
+  }
+  cap.addEventListener('input', updateCalc);
+  res.addEventListener('input', updateCalc);
+  updateCalc();
+
+  if (window.Chart) {
+    Chart.defaults.font.family = 'Manrope, system-ui, sans-serif';
+    Chart.defaults.color = '#202724';
+    var anim = reduced ? false : { duration: 750, easing: 'easeOutQuart' };
+
+    var mkt = doc.getElementById('mktChart');
+    if (mkt) {
+      new Chart(mkt, {
+        type: 'doughnut',
+        data: {
+          labels: ['Дневной максимум', 'Дневной минимум', 'Дождь', 'Климат', 'Ураган'],
+          datasets: [{ data: [{{kind_max}}, {{kind_min}}, {{kind_rain}}, {{kind_climate}}, {{kind_hurricane}}], backgroundColor: ['#93482B', '#56616A', '#C08A6B', '#9A9387', '#C9BEAF'], borderColor: '#FFFFFF', borderWidth: 2 }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, cutout: '64%',
+          animation: reduced ? false : { animateScale: true, duration: 800 },
+          plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (ctx) { return ' ' + ctx.label + ': ' + ctx.parsed + ' серий'; } } } }
+        }
+      });
+    }
+
+    function barOpts(max, stepSize) {
+      return {
+        indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+        animation: anim,
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: function (ctx) { return ' ' + String(ctx.parsed.x).replace('.', ','); } } }
+        },
+        scales: {
+          x: { beginAtZero: true, max: max, ticks: { font: { family: 'Manrope, system-ui, sans-serif', size: 12 }, color: '#4f5a56', stepSize: stepSize }, grid: { color: 'rgba(32,39,36,.10)' }, border: { display: false } },
+          y: { grid: { display: false }, ticks: { font: { family: 'Manrope, system-ui, sans-serif', size: 13, weight: '600' }, color: '#202724' }, border: { display: false } }
+        }
+      };
+    }
+
+    var brier = doc.getElementById('brierChart');
+    if (brier) {
+      new Chart(brier, {
+        type: 'bar',
+        data: { labels: ['Рынок', 'Модель Predix', 'Климат. норма'], datasets: [{ data: [{{market_brier_n}}, {{ens_brier_n}}, {{clim_brier_n}}], backgroundColor: ['#56616A', '#93482B', '#B9B3A8'], borderRadius: 2, barThickness: 26 }] },
+        options: barOpts(1.2, 0.2)
+      });
+    }
+
+    var mae = doc.getElementById('maeChart');
+    if (mae) {
+      new Chart(mae, {
+        type: 'bar',
+        data: { labels: ['Климат. норма', 'Прогноз NWP', 'С поправкой'], datasets: [{ data: [{{clim_mae_n}}, {{nwp_mae_n}}, {{nwp_corr_mae_n}}], backgroundColor: ['#B9B3A8', '#56616A', '#93482B'], borderRadius: 2, barThickness: 26 }] },
+        options: barOpts(7, 2)
+      });
+    }
+  }
+
+  if (window.gsap && window.ScrollTrigger && !reduced) {
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.utils.toArray('.reveal').forEach(function (el) {
+      gsap.from(el, { opacity: 0, y: 18, duration: 0.6, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 92%', once: true } });
+    });
+  }
+})();
+</script>
+</body>
+</html>

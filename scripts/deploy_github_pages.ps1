@@ -36,6 +36,7 @@ try {
 
     $files = @("index.html", ".nojekyll")
     if (Test-Path (Join-Path $site "investors.html")) { $files += "investors.html" }
+    if (Test-Path (Join-Path $site "manhattan.html")) { $files += "manhattan.html" }
     & git "--git-dir=$gitDir" "--work-tree=$site" add @files
     $dirty = & git "--git-dir=$gitDir" "--work-tree=$site" status --porcelain
     if ($dirty) {
