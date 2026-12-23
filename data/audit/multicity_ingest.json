@@ -1,0 +1,102 @@
+{
+  "ksea": {
+    "contracts": {
+      "inserted": 143,
+      "updated": 0,
+      "unchanged": 0,
+      "outcomes": 1573,
+      "settlements": 140
+    },
+    "daily_actuals": {
+      "days": 4007,
+      "new": 4007,
+      "unchanged": 0
+    },
+    "forecasts": {
+      "tasks": 248,
+      "ok": 245,
+      "errors": 3,
+      "values_new": 11568
+    },
+    "prices": {
+      "events": 8,
+      "points_new": 88,
+      "points_missing": 0
+    }
+  },
+  "kden": {
+    "contracts": {
+      "inserted": 143,
+      "updated": 0,
+      "unchanged": 0,
+      "outcomes": 1573,
+      "settlements": 140
+    },
+    "daily_actuals": {
+      "days": 4007,
+      "new": 4007,
+      "unchanged": 0
+    },
+    "forecasts": {
+      "tasks": 248,
+      "ok": 245,
+      "errors": 3,
+      "values_new": 11568
+    },
+    "prices": {
+      "events": 8,
+      "points_new": 88,
+      "points_missing": 0
+    }
+  },
+  "katl": {
+    "contracts": {
+      "inserted": 143,
+      "updated": 0,
+      "unchanged": 0,
+      "outcomes": 1573,
+      "settlements": 140
+    },
+    "daily_actuals": {
+      "days": 4007,
+      "new": 4007,
+      "unchanged": 0
+    },
+    "forecasts": {
+      "tasks": 248,
+      "ok": 245,
+      "errors": 3,
+      "values_new": 11568
+    },
+    "prices": {
+      "events": 8,
+      "points_new": 88,
+      "points_missing": 0
+    }
+  },
+  "khou": {
+    "contracts": {
+      "inserted": 143,
+      "updated": 0,
+      "unchanged": 0,
+      "outcomes": 1573,
+      "settlements": 140
+    },
+    "daily_actuals": {
+      "days": 4007,
+      "new": 4007,
+      "unchanged": 0
+    },
+    "forecasts": {
+      "tasks": 248,
+      "ok": 245,
+      "errors": 3,
+      "values_new": 11568
+    },
+    "prices": {
+      "events": 8,
+      "points_new": 88,
+      "points_missing": 0
+    }
+  }
+}

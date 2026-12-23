@@ -1,0 +1,11 @@
+station_id: KAUS
+name: "Austin-Bergstrom International Airport"
+external_ids:
+  icao: KAUS
+  iem: AUS
+latitude: 30.1975
+longitude: -97.6664
+elevation_m: 165.0
+timezone: America/Chicago
+active_from: null
+active_to: null

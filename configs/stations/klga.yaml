@@ -1,0 +1,11 @@
+# Кандидат для этапа 0. Внешние идентификаторы и правила уточняются при аудите.
+station_id: KLGA
+name: "LaGuardia Airport, New York"
+external_ids:
+  icao: KLGA
+latitude: 40.7769
+longitude: -73.874
+elevation_m: 6.0
+timezone: America/New_York
+active_from: null
+active_to: null

@@ -1,0 +1,11 @@
+station_id: KDEN
+name: "Denver International Airport"
+external_ids:
+  icao: KDEN
+  iem: DEN
+latitude: 39.8561
+longitude: -104.6737
+elevation_m: 1656.0
+timezone: America/Denver
+active_from: null
+active_to: null

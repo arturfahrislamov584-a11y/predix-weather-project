@@ -1,0 +1,11 @@
+station_id: KORD
+name: "Chicago O'Hare International Airport"
+external_ids:
+  icao: KORD
+  iem: ORD
+latitude: 41.9786
+longitude: -87.9048
+elevation_m: 204.0
+timezone: America/Chicago
+active_from: null
+active_to: null

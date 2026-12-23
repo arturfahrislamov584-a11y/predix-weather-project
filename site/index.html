@@ -1,0 +1,406 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predix Weather — исследование погодных рынков</title>
+<meta name="description" content="Predix Weather: аудит, погодный MVP на 9 городах, проверка гипотез и бумажное решение по рынкам Polymarket.">
+<style>
+:root{--paper:#f6f3ec;--ink:#10222f;--teal:#0e6b63;--amber:#b56a1a;--line:#d8d2c4;--muted:#5d6b73;--rose:#9c2f2f;--green:#1b6b47;--card:#fffdf8}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+a{color:var(--teal)}
+h1,h2,h3{line-height:1.2;letter-spacing:-0.01em;margin:0 0 10px}
+h1{font-size:clamp(30px,5vw,54px);font-weight:800;letter-spacing:-0.025em}
+h2{font-size:clamp(24px,3vw,34px);font-weight:800}
+h3{font-size:19px;font-weight:700}
+p{margin:8px 0 12px;max-width:72ch}
+.mono{font-family:Consolas,"SF Mono",Menlo,monospace}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:12px;letter-spacing:.04em}
+.chip b{color:var(--teal)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+/* masthead */
+header.mast{border-bottom:1px solid var(--line);padding:22px 0 20px;background:linear-gradient(180deg,#fbf9f4,var(--paper))}
+.brand{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:baseline}
+.brand .label{font-family:Consolas,monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.brand .date{font-size:13px;color:var(--muted)}
+.hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.9fr);gap:28px;margin-top:18px;align-items:end}
+.hero .lead{font-size:18px;color:#31424e;max-width:56ch}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{border-left:2px solid var(--teal);padding:8px 0 8px 12px;background:transparent}
+.stat .v{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.stat .k{font-size:11.5px;color:var(--muted);line-height:1.35;margin-top:2px}
+/* layout */
+.shell{display:grid;grid-template-columns:210px minmax(0,1fr);gap:34px;max-width:1180px;margin:0 auto;padding:26px 22px 50px}
+.shell>*{min-width:0}
+section.block{min-width:0}
+pre{max-width:100%}
+nav.rail{position:sticky;top:16px;align-self:start;display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--line);padding-top:10px}
+nav.rail a{display:flex;gap:10px;align-items:baseline;text-decoration:none;color:var(--ink);padding:6px 0;border-bottom:1px dashed transparent;font-size:14px}
+nav.rail a .no{font-family:Consolas,monospace;font-size:11px;color:var(--muted)}
+nav.rail a:hover,nav.rail a:focus-visible{color:var(--teal);border-bottom-color:var(--teal);outline:none}
+nav.rail a .tag{font-size:10.5px;color:var(--amber);margin-left:auto}
+section.block{padding:8px 0 30px;border-top:1px solid var(--line);margin-top:8px}
+section.block:first-of-type{border-top:none;margin-top:0}
+.eyebrow{font-family:Consolas,monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.lede{font-size:17px;color:#31424e}
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin:14px 0 16px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.tile .k{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tile .v{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:3px}
+.tile .s{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+.tile.good{border-top:2px solid var(--green)}
+.tile.warn{border-top:2px solid var(--amber)}
+.tile.teal{border-top:2px solid var(--teal)}
+/* bars */
+.bars{list-style:none;margin:10px 0 16px;padding:0;max-width:760px}
+.bars li{display:grid;grid-template-columns:170px minmax(0,1fr) 92px;gap:10px;align-items:center;margin:5px 0;font-size:13.5px}
+.bars .track{height:12px;background:#e7e1d4;border-radius:2px;overflow:hidden}
+.bars .track i{display:block;height:100%;background:var(--teal)}
+.bars li.hot .track i{background:var(--amber)}
+.bars .val{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.bars li.hot .name{font-weight:700}
+/* tables */
+.table-wrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0 6px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:560px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+tr.chosen td{background:#fdf2df}
+tr.chosen td:first-child{font-weight:700;border-left:3px solid var(--amber)}
+.sid{font-family:Consolas,monospace;font-weight:700;margin-right:6px}
+.sname{color:var(--muted);font-size:12px}
+.neg{color:var(--green);font-weight:700}
+.pos{color:var(--rose)}
+/* explorer */
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 4px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:5px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:transparent;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"],.seg button.on{background:var(--ink);color:#fff}
+.btn{border:1px solid var(--line);background:var(--card);padding:6px 11px;border-radius:5px;font:inherit;font-size:13px;cursor:pointer}
+.btn[aria-pressed="true"]{border-color:var(--teal);color:var(--teal);font-weight:700}
+input[type=search]{border:1px solid var(--line);background:var(--card);padding:6px 10px;border-radius:5px;font:inherit;font-size:13px;width:190px}
+.count{font-family:Consolas,monospace;font-size:12px;color:var(--muted);margin-left:auto}
+.metric-caption{font-family:Consolas,monospace;font-size:12px;color:var(--muted)}
+.mini-bar{display:inline-block;height:7px;background:#e7e1d4;width:56px;vertical-align:middle;margin-left:6px;border-radius:2px;overflow:hidden}
+.mini-bar i{display:block;height:100%;background:var(--teal)}
+td.badmodel .mini-bar i{background:var(--amber)}
+/* tabs */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--line);margin:18px 0 0}
+.tabs button{border:0;background:transparent;padding:9px 14px;font:inherit;font-size:14px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--ink);font-weight:700;border-bottom-color:var(--teal)}
+.tab-panel{padding:14px 0 4px}
+.tab-panel[hidden]{display:none}
+.status{display:inline-block;padding:2px 8px;border-radius:3px;font-size:12px;border:1px solid var(--line);background:var(--card)}
+.status.ok{color:var(--green);border-color:#b9d8c5}
+.status.warn{color:var(--amber);border-color:#e7c891}
+.status.no{color:var(--rose);border-color:#e3b9b9}
+/* plan */
+.flow{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:14px 0}
+.flow .node{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:10px 10px 8px;font-size:12.5px}
+.flow .node b{display:block;font-size:13px;margin-bottom:2px}
+.flow .node span{color:var(--muted)}
+ol.steps{padding-left:20px;margin:8px 0}
+ol.steps li{margin:6px 0}
+.docs{columns:2;column-gap:28px;font-size:13.5px;margin:8px 0}
+.docs code{display:block;margin:3px 0;color:#31424e}
+code{font-family:Consolas,"SF Mono",Menlo,monospace;font-size:12.5px;background:#ece7db;padding:1px 5px;border-radius:3px}
+pre{background:#10222f;color:#e9eef1;padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:12.5px;line-height:1.55}
+pre code{background:transparent;padding:0;color:inherit}
+footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--muted);font-size:13px}
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr}
+  .stat-row{grid-template-columns:repeat(2,1fr)}
+  .shell{grid-template-columns:1fr;gap:10px;padding-top:12px}
+  nav.rail{position:static;flex-direction:row;flex-wrap:wrap;gap:6px 14px;border-top:0;border-bottom:1px solid var(--line);padding:6px 0 10px}
+  nav.rail a{border-bottom:0;padding:3px 0}
+  .flow{grid-template-columns:repeat(2,1fr)}
+  .docs{columns:1}
+  .bars li{grid-template-columns:120px minmax(0,1fr) 76px}
+}
+@media(max-width:520px){ .bars li{grid-template-columns:96px minmax(0,1fr) 64px;font-size:12.5px} input[type=search]{width:150px} }
+@media print{
+  body{background:#fff;color:#000}
+  nav.rail,.controls,.tabs{display:none}
+  .tab-panel[hidden]{display:block}
+  .shell{display:block;padding:0}
+  section.block{break-inside:avoid}
+}
+</style></head><body>
+<header class="mast"><div class="wrap">
+<div class="brand"><div class="label">Predix Weather · исследовательский контур</div><div class="date">Данные на 23.12.2026 · виртуальный капитал · не инвестиционная рекомендация</div></div>
+<div class="hero"><div>
+<h1>Погодные рынки:<br>от аудита до бумажной заявки</h1>
+<p class="lead">Как публичный прогноз погоды (ECMWF, GFS) и статистика станций соотносятся с ценами дневных температурных рынков Polymarket — и где рынок всё ещё точнее нас.</p>
+<div><span class="chip">Этапы 0–3 · <b>MVP</b></span> <span class="chip">9 городов · 451 событий</span> <span class="chip">128 погодных серий</span> <span class="chip">теневой режим запущен</span> <span class="chip">68 тестов</span></div>
+</div><div class="stat-row">
+<div class="stat"><div class="v">1,07 → 0,77</div><div class="k">Brier: климатология → ансамбль NWP (9 городов)</div></div>
+<div class="stat"><div class="v">0,60 / 0,77</div><div class="k">Brier на общих датах: рынок / ансамбль</div></div>
+<div class="stat"><div class="v">9 / 9</div><div class="k">городов, где рынок точнее ансамбля (по ~50 датам на город)</div></div>
+<div class="stat"><div class="v">2,53 °F</div><div class="k">MAE ECMWF против 6,23 °F у климатологии</div></div>
+</div></div></div></header>
+<div class="shell"><nav class="rail" aria-label="Разделы">
+<a class="nav-link" href="#market" id="nav-market"><span class="no">01</span>Рынок</a>
+<a class="nav-link" href="#audit" id="nav-audit"><span class="no">02</span>Аудит</a>
+<a class="nav-link" href="#mvp" id="nav-mvp"><span class="no">03</span>MVP и гипотезы</a>
+<a class="nav-link" href="#decision" id="nav-decision"><span class="no">04</span>Решение</a>
+<a class="nav-link" href="#plan" id="nav-plan"><span class="no">05</span>План</a>
+<a class="nav-link" href="#data" id="nav-data"><span class="no">06</span>Данные</a>
+</nav><main>
+<section class="block" id="market"><p class="eyebrow">01 · Ландшафт</p>
+<h2>Что вообще есть на рынках предсказаний</h2>
+<p class="lede">Погода на Polymarket — это <strong>128 серий</strong> в 9 городах США и мире, а не одна серия NYC. Рядом — спорт, крипта, политика, экономика, культура; но только погода одинаково хорошо моделируется публичными данными и повторяется каждый день.</p>
+<div class="tiles">
+<div class="tile teal"><div class="k">Погодные серии Polymarket</div><div class="v">128</div><div class="s">59 дневной max · 51 min · 10 осадки · 5 климат · 3 ураганы</div></div>
+<div class="tile"><div class="k">Объём 24 ч, тег weather</div><div class="v">$613 тыс.</div><div class="s">35 событий; уровень 4-й категории среди топ-300 активных событий</div></div>
+<div class="tile"><div class="k">Всего серий в каталоге</div><div class="v">2 864</div><div class="s">Polymarket Gamma API, срез 23.12.2026</div></div>
+<div class="tile warn"><div class="k">Kalshi и другие</div><div class="v">API 403</div><div class="s">из РФ недоступен; по обзорам — ~30 городов США, расчёт на The Weather Company</div></div>
+</div>
+<h3>Объём 24 ч по категориям Polymarket, $ (топ-300 активных событий)</h3><ul class="bars">
+<li><span class="name">Sports</span><span class="track"><i style="width:100.0%"></i></span><span class="val">$2 734 166</span></li>
+<li><span class="name">AI</span><span class="track"><i style="width:73.6%"></i></span><span class="val">$2 012 686</span></li>
+<li><span class="name">Bitcoin</span><span class="track"><i style="width:28.6%"></i></span><span class="val">$781 974</span></li>
+<li class="hot"><span class="name">Weather</span><span class="track"><i style="width:22.4%"></i></span><span class="val">$613 405</span></li>
+<li><span class="name">Fed</span><span class="track"><i style="width:16.9%"></i></span><span class="val">$462 120</span></li>
+<li><span class="name">Boxing</span><span class="track"><i style="width:15.9%"></i></span><span class="val">$435 954</span></li>
+<li><span class="name">Politics</span><span class="track"><i style="width:12.1%"></i></span><span class="val">$332 032</span></li>
+<li><span class="name">Movies</span><span class="track"><i style="width:10.2%"></i></span><span class="val">$278 617</span></li>
+<li><span class="name">Esports</span><span class="track"><i style="width:10.1%"></i></span><span class="val">$275 135</span></li>
+<li><span class="name">Ethereum</span><span class="track"><i style="width:9.8%"></i></span><span class="val">$267 348</span></li>
+</ul>
+<h3>Топ городов по объёму 24 ч (дневной максимум, Polymarket)</h3><ul class="bars">
+<li><span class="name">Austin</span><span class="track"><i style="width:100.0%"></i></span><span class="val">$55 645</span></li>
+<li><span class="name">Dallas</span><span class="track"><i style="width:91.9%"></i></span><span class="val">$51 131</span></li>
+<li><span class="name">Wellington</span><span class="track"><i style="width:80.8%"></i></span><span class="val">$44 963</span></li>
+<li><span class="name">Shanghai</span><span class="track"><i style="width:78.3%"></i></span><span class="val">$43 578</span></li>
+<li><span class="name">Singapore</span><span class="track"><i style="width:73.1%"></i></span><span class="val">$40 701</span></li>
+<li><span class="name">Seoul</span><span class="track"><i style="width:72.6%"></i></span><span class="val">$40 422</span></li>
+<li><span class="name">Tokyo</span><span class="track"><i style="width:70.1%"></i></span><span class="val">$38 997</span></li>
+<li><span class="name">Houston</span><span class="track"><i style="width:70.0%"></i></span><span class="val">$38 974</span></li>
+<li><span class="name">Hong Kong</span><span class="track"><i style="width:69.6%"></i></span><span class="val">$38 731</span></li>
+<li><span class="name">Wuhan</span><span class="track"><i style="width:68.2%"></i></span><span class="val">$37 943</span></li>
+<li><span class="name">Toronto</span><span class="track"><i style="width:67.0%"></i></span><span class="val">$37 282</span></li>
+<li><span class="name">Milan</span><span class="track"><i style="width:66.2%"></i></span><span class="val">$36 832</span></li>
+<li><span class="name">Guangzhou</span><span class="track"><i style="width:64.6%"></i></span><span class="val">$35 957</span></li>
+<li><span class="name">Munich</span><span class="track"><i style="width:62.6%"></i></span><span class="val">$34 808</span></li>
+<li><span class="name">Paris</span><span class="track"><i style="width:60.3%"></i></span><span class="val">$33 552</span></li>
+<li><span class="name">Karachi</span><span class="track"><i style="width:58.2%"></i></span><span class="val">$32 413</span></li>
+</ul>
+<p class="s">Погодные серии природно делятся на дневной максимум и минимум (по 11 диапазонов), осадки и месячные климатические. US-города считают в °F по METAR-правилам, международные (Лондон, Париж, Токио…) — в °C; у Гонконга собственный источник (Hong Kong Observatory).</p>
+</section>
+<section class="block" id="audit"><p class="eyebrow">02 · Аудит</p>
+<h2>Серия NYC: что подтвердили живые данные</h2>
+<p class="lede">Серия <code>nyc-daily-weather</code> (KLGA): 695 закрытых событий за 2025-01-22 … 2026-12-21, 6048 диапазонов. Правила и источник расчёта менялись — профиль правил ведётся версиями; изменения текста правил переводят профиль в <code>REVIEW_REQUIRED</code>.</p>
+<div class="tiles">
+<div class="tile"><div class="k">Медиана объёма события</div><div class="v">$78 071</div><div class="s">p25–p75 $46 176–$152 046</div></div>
+<div class="tile"><div class="k">Сверка итогов: IEM ASOS</div><div class="v">35 / 38</div><div class="s">совпал с официальным диапазоном; NCEI TMAX — 21 из 25</div></div>
+<div class="tile"><div class="k">Хешей текста правил</div><div class="v">40</div><div class="s">на 40 событий — правила меняются от даты к дате</div></div>
+<div class="tile"><div class="k">Живой стакан (24.12)</div><div class="v">9 / 11</div><div class="s">диапазонов с обеими сторонами; медианный спред 0,0090 $; глубина ask ≤+5¢ ≈ 8 930 шт</div></div>
+</div>
+<p>История L2-стакана публично недоступна (<code>GET /book</code> отдаёт только снимок); история цен — 1m ≥ 7 дней, 5m ≥ 60 дней, 30m ≥ 90 дней, 3h/12h постоянно. Комиссия тейкера у погодных рынков: <code>rate = 0.01</code>, <code>takerOnly = true</code>. Wunderground из РФ отдаёт 403; свежие процессы рассчитываются по METAR-API <code>aviationweather.gov</code>.</p>
+</section>
+<section class="block" id="mvp"><p class="eyebrow">03 · Погодный MVP</p>
+<h2>Девять городов: климатология, NWP и рынок</h2>
+<p class="lede">Walk-forward по 451 событиям (тест 2026-11-01 … 2026-12-21, обучение ошибок с 2026-08-20): климатология ±15 дней за 2016–2026, ECMWF IFS и GFS (run D-1 12:00 UTC) + эмпирические ошибки, ансамбль из двух моделей. Рынок — нормированные цены YES на T-1 12:00 локально.</p>
+<div class="tiles">
+<div class="tile teal"><div class="k">Brier (пул)</div><div class="v">1,066 → 0,767</div><div class="s">климатология → ансамбль; ECMWF 0,787</div></div>
+<div class="tile"><div class="k">CRPS (пул)</div><div class="v">4,41 → 1,43</div><div class="s">ECMWF 1,49</div></div>
+<div class="tile"><div class="k">Log loss (пул)</div><div class="v">2,77 → 1,84</div><div class="s">ECMWF 1,85</div></div>
+<div class="tile"><div class="k">MAE, °F (пул)</div><div class="v">6,23 → 2,53</div><div class="s">с поправкой bias: 2,09 °F</div></div>
+</div>
+<p>NWP и ансамбль лучше климатологии по Brier в <strong>9 из 9</strong> городов. На общих с рынком датах (451 событий, ≈50 дат на город) рынок (Brier 0,600) точнее ансамбля (0,767) в <strong>9 из 9</strong> городов — исключений нет. На прежней выборке из 6–7 дат на город «впереди» был Майами; с ≈50 датами это оказалось шумом.</p>
+<h3 id="explorer-title">Городской проводник: переключайте метрику и ищите город</h3>
+<div class="controls">
+<span class="metric-caption">Метрика: <b id="metric-caption">Brier</b></span>
+<span class="seg" role="group" aria-label="Метрика">
+<button type="button" class="metric-btn on" id="metric-brier" data-metric="brier" aria-pressed="true">Brier</button>
+<button type="button" class="metric-btn" id="metric-crps" data-metric="crps" aria-pressed="false">CRPS</button>
+<button type="button" class="metric-btn" id="metric-logloss" data-metric="logloss" aria-pressed="false">Log loss</button>
+<button type="button" class="metric-btn" id="metric-mae" data-metric="mae" aria-pressed="false">MAE</button>
+</span>
+<button type="button" class="btn sort-btn" data-sort="gap" aria-pressed="true">По разрыву с рынком</button>
+<button type="button" class="btn sort-btn" data-sort="name" aria-pressed="false" id="sort-name">По названию</button>
+<button type="button" class="btn sort-btn" data-sort="n" aria-pressed="false">По числу событий</button>
+<input type="search" id="city-search" placeholder="Найти город…" aria-label="Поиск города">
+<span class="count" id="city-count">Показано 9 из 9</span>
+</div>
+<div class="table-wrap" id="city-table-holder"><noscript><p>Включите JavaScript для интерактивной таблицы; ключевые значения: Brier климатологии 1,066 → ECMWF 0,787 → ансамбль 0,767; рынок 0,600.</p></noscript></div>
+<p class="s">«Ансамбль − рынок» — разница Brier на общих датах; отрицательное значение (зелёным) значит, что модель точнее рынка. Рыночные цены — точки истории <code>as_of</code> на T-1 12:00 локально, по ≈50 событий на город (451 событий всего).</p>
+<div class="tabs" role="tablist" aria-label="Гипотезы">
+<button type="button" class="tab" role="tab" data-tab="h1" id="tab-h1" aria-selected="true">H1 · NWP против климатологии и рынка</button>
+<button type="button" class="tab" role="tab" data-tab="h2" id="tab-h2" aria-selected="false">H2 · остаток прогрева</button>
+<button type="button" class="tab" role="tab" data-tab="h3" id="tab-h3" aria-selected="false">H3 · реакция рынка</button>
+</div>
+<div class="tab-panel" id="panel-h1" role="tabpanel">
+<p><span class="status ok">подтверждается (NWP vs климатология)</span> Ошибки NWP систематичны: MAE ECMWF 2,53 °F против 6,23 °F у климатологии; Brier ансамбля 0,767 против 1,066. Против рынка: Brier 0,600 у рынка против 0,767 у ансамбля — рынок точнее в 9 из 9 городов.</p>
+</div>
+<div class="tab-panel" id="panel-h2" role="tabpanel" hidden>
+<p><span class="status warn">слабый сигнал</span> Внутридневная оценка <code>T_final = M + R</code> (максимум наблюдений до 12:00 локально + медиана прошлых остатков), 9 городов: MAE 2,62 → 2,01 °F на 459 днях. Против внутридневных цен рынка модель пока не выигрывает: Brier 0,771 у модели против 0,447 у рынка (459 общих дат; модель лучше в 0 из 9 городов).</p>
+</div>
+<div class="tab-panel" id="panel-h3" role="tabpanel" hidden>
+<p><span class="status no">не проверялась</span> Публичной истории L2-стакана нет; снимки <code>/book</code> и сделки пишутся собственной записью. Для честной проверки нужно 2–3 месяца данных — запись уже начата.</p>
+</div>
+</section>
+<section class="block" id="decision"><p class="eyebrow">04 · Бумажное решение</p>
+<h2>Живая заявка: 100 YES на диапазон 60–61 °F</h2>
+<p class="lede">Событие <code>highest-temperature-in-nyc-on-december-24-2026</code>; момент решения 2026-12-23T06:45:32Z; источник вероятностей — <strong>ensemble</strong> (ансамбль ECMWF+GFS, выпуск 2026-12-22T12:00:00Z, ECMWF max 59,4 °F / GFS max 59,4 °F).</p>
+<div class="tiles">
+<div class="tile teal"><div class="k">Статус</div><div class="v">PAPER_ORDER</div><div class="s">100 из 100 шт YES</div></div>
+<div class="tile"><div class="k">VWAP</div><div class="v">$0,0794</div><div class="s">стоимость $7,94 + комиссия $0,07 = $8,02</div></div>
+<div class="tile"><div class="k">EV при p = 0,397</div><div class="v">$31,65</div><div class="s">положительный ожидаемый результат до расчёта</div></div>
+<div class="tile"><div class="k">Баланс после</div><div class="v">$491,98</div><div class="s">из $500 виртуального банка; проводка BUY в ledger</div></div>
+</div>
+<div class="table-wrap"><table><thead><tr><th>Диапазон</th><th class="r">p модели</th><th class="r">bid</th><th class="r">ask</th><th class="r">edge</th><th class="r">EV $</th><th class="r">полная стоимость $</th></tr></thead><tbody>
+<tr><td>55°F or below</td><td class="r">0,033</td><td class="r">0.002</td><td class="r">0.012</td><td class="r">0,021</td><td class="r">1,65</td><td class="r">1,65</td></tr>
+<tr><td>56°F to 57°F</td><td class="r">0,124</td><td class="r">0.002</td><td class="r">0.012</td><td class="r">0,112</td><td class="r">10,37</td><td class="r">2,03</td></tr>
+<tr><td>58°F to 59°F</td><td class="r">0,223</td><td class="r">0.005</td><td class="r">0.013</td><td class="r">0,210</td><td class="r">20,85</td><td class="r">1,46</td></tr>
+<tr class="chosen"><td>60°F to 61°F</td><td class="r">0,397</td><td class="r">0.051</td><td class="r">0.072</td><td class="r">0,325</td><td class="r">31,65</td><td class="r">8,02</td></tr>
+<tr><td>62°F to 63°F</td><td class="r">0,190</td><td class="r">0.58</td><td class="r">0.59</td><td class="r">-0,400</td><td class="r">-40,23</td><td class="r">59,24</td></tr>
+<tr><td>64°F to 65°F</td><td class="r">0,033</td><td class="r">0.31</td><td class="r">0.35</td><td class="r">-0,317</td><td class="r">-31,92</td><td class="r">35,23</td></tr>
+<tr><td>66°F to 67°F</td><td class="r">0,000</td><td class="r">0.021</td><td class="r">0.036</td><td class="r">-0,036</td><td class="r">-4,80</td><td class="r">4,80</td></tr>
+<tr><td>68°F to 69°F</td><td class="r">0,000</td><td class="r">0.002</td><td class="r">0.007</td><td class="r">-0,007</td><td class="r">-1,73</td><td class="r">1,73</td></tr>
+<tr><td>70°F to 71°F</td><td class="r">0,000</td><td class="r">0.001</td><td class="r">0.005</td><td class="r">-0,005</td><td class="r">-1,12</td><td class="r">1,12</td></tr>
+<tr><td>72°F to 73°F</td><td class="r">0,000</td><td class="r">—</td><td class="r">0.001</td><td class="r">-0,001</td><td class="r">-0,11</td><td class="r">0,11</td></tr>
+<tr><td>74°F or higher</td><td class="r">0,000</td><td class="r">—</td><td class="r">0.001</td><td class="r">-0,001</td><td class="r">-0,10</td><td class="r">0,10</td></tr>
+</tbody></table></div>
+<p class="s">★ Выбранный диапазон подсвечен. Исполнение виртуальное по снимку стакана, комиссия тейкера <code>C×rate×p×(1−p)</code>, проскальзывание по уровням учтено; реальные заявки не отправляются.</p>
+</section>
+<section class="block" id="plan"><p class="eyebrow">05 · План и архитектура</p>
+<h2>Мультигородской конвейер: что сделано и что дальше</h2>
+<div class="flow" aria-label="Компоненты конвейера">
+<div class="node"><b>Источники</b><span>Gamma · CLOB · data-api v2 · Open-Meteo · IEM · NCEI · METAR</span></div>
+<div class="node"><b>Ingest</b><span>контракты · наблюдения · факты · выпуски · книги · цены</span></div>
+<div class="node"><b>Реестр</b><span>SQLite → PostgreSQL; версии правил, ревизии, raw по SHA-256</span></div>
+<div class="node"><b>Модели</b><span>климатология · NWP+ошибки · ансамбль · H2</span></div>
+<div class="node"><b>Исполнение</b><span>VWAP · комиссия · EV · портфель · ledger · reconcile</span></div>
+<div class="node"><b>Отчёты</b><span>dashboard · mvp_report · multi_city · lab</span></div>
+</div>
+<ol class="steps">
+<li><strong>Спринт 0 — сделано:</strong> <code>configs/go_no_go.yaml</code> с зафиксированными критериями, реестр 128 погодных серий, миграция 0004 (ключ города в прогнозах).</li>
+<li><strong>Спринт 1 — сделано (США):</strong> 8 городов (Austin, Dallas, Chicago, Miami, Seattle, Denver, Atlanta, Houston) + KLGA: станции, контракты, аудит правил (<code>reports/audit/rules_cities.md</code>): разбиение диапазонов корректно в 1817 из 1818 событий, сверка с фактом IEM ASOS — 1710 из 1729 (98,9%). У KDEN до 23.10.2026 правила называли другую станцию (Buckley, KBKF) — найдено аудитом.</li>
+<li><strong>Спринт 2–3 — сделано:</strong> 451 событие, 4007 суточных фактов и ~490 выпусков ECMWF+GFS на город; цены <code>as_of</code> на T-1 12:00 локально по ≈50 датам на город (451 событий); мультигородская оценка H1 и H2: NWP лучше климатологии 9/9, рынок лучше ансамбля 9/9.</li>
+<li><strong>Спринт 5 — запущено:</strong> теневой режим (Планировщик Windows): BBO top-5 каждые 5 минут, полный стакан каждые 30 минут и у моментов решения, сделки, наблюдения IEM, цены <code>as_of</code> в 4 момента решения, ежедневное обслуживание 9 городов; журнал <code>job_runs</code> и алерты <code>missed_run</code>.</li>
+<li><strong>Дальше:</strong> международные города в °C (London, Paris, Tokyo, Shanghai, Seoul, Singapore, Wellington), серии дневного минимума, симулятор v2 (NO, портфели, reconcile, T09–T12), 7+ дней записи без пропусков и H3 после 2–3 месяцев записи.</li>
+</ol>
+<p class="s">Документы проекта: <code>docs/work-plan-v2.md</code>, <code>docs/architecture-v2.md</code>, <code>reports/PROJECT_OVERVIEW.md</code>, <code>reports/eval/mvp_multi_city.md</code>, <code>reports/audit/rules_cities.md</code>, <code>configs/go_no_go.yaml</code>, <code>configs/shadow.yaml</code>, <code>reports/landscape/market_landscape.md</code>.</p>
+</section>
+<section class="block" id="data"><p class="eyebrow">06 · Данные и воспроизводимость</p>
+<h2>Что лежит в реестре и как это повторить</h2>
+<div class="tiles">
+<div class="tile"><div class="k">Станции</div><div class="v">9</div><div class="s"><code>stations</code></div></div>
+<div class="tile"><div class="k">Погодные серии</div><div class="v">128</div><div class="s"><code>weather_series</code></div></div>
+<div class="tile"><div class="k">События</div><div class="v">1 848</div><div class="s"><code>events</code></div></div>
+<div class="tile"><div class="k">Диапазоны</div><div class="v">18 731</div><div class="s"><code>outcomes</code></div></div>
+<div class="tile"><div class="k">Выпуски NWP</div><div class="v">2 224</div><div class="s"><code>forecast_runs</code></div></div>
+<div class="tile"><div class="k">Значения NWP</div><div class="v">105 048</div><div class="s"><code>forecast_values</code></div></div>
+<div class="tile"><div class="k">Суточные факты</div><div class="v">36 073</div><div class="s"><code>daily_actuals</code></div></div>
+<div class="tile"><div class="k">Цены as_of</div><div class="v">20 537</div><div class="s"><code>market_price_points</code></div></div>
+<div class="tile"><div class="k">Снимки стакана</div><div class="v">1 738</div><div class="s"><code>market_snapshots</code></div></div>
+<div class="tile"><div class="k">Сделки</div><div class="v">9 401</div><div class="s"><code>market_trades</code></div></div>
+<div class="tile"><div class="k">Эксперименты</div><div class="v">5</div><div class="s"><code>experiments</code></div></div>
+</div>
+<pre><code>.venv\Scripts\predix.exe audit rules           # правила городов: разбиение + сверка итогов
+.venv\Scripts\predix.exe ingest series          # 128 погодных серий
+.venv\Scripts\python.exe scripts\multicity_ingest.py   # данные 8 городов США
+.venv\Scripts\python.exe scripts\backfill_prices.py    # цены as_of на 4 момента решения
+.venv\Scripts\predix.exe evaluate cities --start 2026-11-01 --end 2026-12-21 --train-start 2026-08-20
+.venv\Scripts\predix.exe job intraday           # теневой режим: стаканы, сделки, наблюдения
+.venv\Scripts\predix.exe job prices             # теневой режим: цены as_of в моменты решения
+.venv\Scripts\predix.exe job daily-cities       # обслуживание 9 городов раз в сутки
+.venv\Scripts\predix.exe job status             # журнал заданий и алерты
+.venv\Scripts\predix.exe dashboard             # локальный HTML-дашборд</code></pre>
+<p class="s">Источники: Polymarket Gamma / CLOB / data-api v2 · Open-Meteo Single Runs (ECMWF IFS, GFS) · IEM ASOS · NCEI · Aviation Weather METAR · NWS. Ограничения: один сезон (ноябрь–декабрь 2026); цены рынка — точка истории <code>as_of</code> (fill-forward), а не mid стакана; актуал — IEM ASOS; у KDEN события до 23.10.2026 считались по Buckley (KBKF). Материал носит исследовательский характер и не является инвестиционной рекомендацией.</p>
+</section>
+</main></div>
+<footer><div class="wrap">Predix Weather · исследовательский контур · данные на 23.12.2026 · сайт собран из артефактов проекта (<code>predix dashboard</code> / <code>scripts/build_site.py</code>)</div></footer>
+<script>window.DATA = {"cities": [{"station_id": "KAUS", "name": "Austin-Bergstrom International Airport", "n": 50, "clim_brier": 1.1110254469744987, "nwp_brier": 0.7758265472916939, "ens_brier": 0.7560136708942582, "market_brier": 0.6121035070442065, "clim_crps": 4.957800819117927, "nwp_crps": 1.415753508605584, "ens_crps": 1.3465106156894828, "clim_logloss": 2.849280373011248, "nwp_logloss": 1.6098404819983574, "ens_logloss": 1.8088441878778563, "market_logloss": 1.3210766300020815, "clim_mae": 7.06, "nwp_mae": 2.2840000000000007, "nwp_bias_mae": 1.9981440460770554, "market_n": 50, "ens_on_market_brier": 0.7560136708942582, "nwp_on_market_brier": 0.7758265472916939, "clim_on_market_brier": 1.1110254469744987}, {"station_id": "KDAL", "name": "Dallas Love Field", "n": 50, "clim_brier": 1.0876248480297015, "nwp_brier": 0.8768197673976662, "ens_brier": 0.821172263774752, "market_brier": 0.6456526565508552, "clim_crps": 4.594754906043694, "nwp_crps": 2.058448634124509, "ens_crps": 1.697783325314714, "clim_logloss": 2.8506343864388417, "nwp_logloss": 2.031661547240622, "ens_logloss": 1.7962399065457917, "market_logloss": 1.202080676166443, "clim_mae": 6.41, "nwp_mae": 3.26, "nwp_bias_mae": 2.959540196085186, "market_n": 50, "ens_on_market_brier": 0.821172263774752, "nwp_on_market_brier": 0.8768197673976662, "clim_on_market_brier": 1.0876248480297015}, {"station_id": "KORD", "name": "Chicago O'Hare International Airport", "n": 50, "clim_brier": 1.1444068735216317, "nwp_brier": 0.7703145664646303, "ens_brier": 0.7870404780851114, "market_brier": 0.5598222244348708, "clim_crps": 5.768899969234051, "nwp_crps": 1.6251686843073214, "ens_crps": 1.6889283873725072, "clim_logloss": 2.988829151830262, "nwp_logloss": 1.8033039580556187, "ens_logloss": 1.8702009044268186, "market_logloss": 1.0236479146678703, "clim_mae": 8.036, "nwp_mae": 3.256, "nwp_bias_mae": 2.2231760843322688, "market_n": 50, "ens_on_market_brier": 0.7870404780851114, "nwp_on_market_brier": 0.7703145664646303, "clim_on_market_brier": 1.1444068735216317}, {"station_id": "KMIA", "name": "Miami International Airport", "n": 50, "clim_brier": 0.9198680025917839, "nwp_brier": 0.6755571225393102, "ens_brier": 0.674869511697959, "market_brier": 0.5330723840249605, "clim_crps": 2.659674693165453, "nwp_crps": 1.023503072098287, "ens_crps": 1.017733759404337, "clim_logloss": 2.2273020796635956, "nwp_logloss": 1.3784477317384634, "ens_logloss": 1.3582756724680454, "market_logloss": 1.0303943072186568, "clim_mae": 3.88, "nwp_mae": 2.0120000000000005, "nwp_bias_mae": 1.378818579873888, "market_n": 50, "ens_on_market_brier": 0.674869511697959, "nwp_on_market_brier": 0.6755571225393102, "clim_on_market_brier": 0.9198680025917839}, {"station_id": "KSEA", "name": "Seattle-Tacoma International Airport", "n": 50, "clim_brier": 0.9179650777963453, "nwp_brier": 0.7837909795505773, "ens_brier": 0.7372652688058026, "market_brier": 0.6640909407201216, "clim_crps": 2.9156425869481257, "nwp_crps": 1.272986556102268, "ens_crps": 1.3149638756452355, "clim_logloss": 2.3761680317454794, "nwp_logloss": 2.060992926268868, "ens_logloss": 1.857961166015255, "market_logloss": 1.396969526087121, "clim_mae": 3.94, "nwp_mae": 1.7959999999999996, "nwp_bias_mae": 1.703450975485829, "market_n": 50, "ens_on_market_brier": 0.7372652688058026, "nwp_on_market_brier": 0.7837909795505773, "clim_on_market_brier": 0.9179650777963453}, {"station_id": "KDEN", "name": "Denver International Airport", "n": 50, "clim_brier": 1.1505278871288567, "nwp_brier": 0.8061074788623508, "ens_brier": 0.7683236897603326, "market_brier": 0.6668580486932609, "clim_crps": 5.320447066657612, "nwp_crps": 1.4849873247135412, "ens_crps": 1.3099468607100053, "clim_logloss": 3.015844539655967, "nwp_logloss": 1.9543482694195833, "ens_logloss": 1.8781281326709378, "market_logloss": 1.3192232018901882, "clim_mae": 7.68, "nwp_mae": 1.9880000000000004, "nwp_bias_mae": 2.156971437852057, "market_n": 50, "ens_on_market_brier": 0.7683236897603326, "nwp_on_market_brier": 0.8061074788623508, "clim_on_market_brier": 1.1505278871288567}, {"station_id": "KATL", "name": "Hartsfield-Jackson Atlanta International Airport", "n": 50, "clim_brier": 1.0593909959680248, "nwp_brier": 0.8274932988559972, "ens_brier": 0.8145169190399432, "market_brier": 0.6247514218646095, "clim_crps": 3.930951455959485, "nwp_crps": 1.7242782591949366, "ens_crps": 1.7619079155543558, "clim_logloss": 2.733231372640282, "nwp_logloss": 2.296430266685959, "ens_logloss": 2.4584517831842585, "market_logloss": 1.1659254383352218, "clim_mae": 5.12, "nwp_mae": 2.6860000000000004, "nwp_bias_mae": 2.41235734594554, "market_n": 50, "ens_on_market_brier": 0.8145169190399432, "nwp_on_market_brier": 0.8274932988559972, "clim_on_market_brier": 1.0593909959680248}, {"station_id": "KHOU", "name": "William P. Hobby Airport", "n": 50, "clim_brier": 1.0994342889139366, "nwp_brier": 0.8001189880178267, "ens_brier": 0.7857368082219286, "market_brier": 0.6533312279914522, "clim_crps": 4.60913122111079, "nwp_crps": 1.5536096975238989, "ens_crps": 1.488451019687421, "clim_logloss": 2.8353001294011806, "nwp_logloss": 1.7495113456258473, "ens_logloss": 1.719360291610704, "market_logloss": 1.2592407813024227, "clim_mae": 6.814, "nwp_mae": 2.9300000000000006, "nwp_bias_mae": 2.212696750430097, "market_n": 50, "ens_on_market_brier": 0.7857368082219286, "nwp_on_market_brier": 0.8001189880178267, "clim_on_market_brier": 1.0994342889139366}, {"station_id": "KLGA", "name": "LaGuardia Airport, New York", "n": 51, "clim_brier": 1.1039273035888997, "nwp_brier": 0.7640298458409301, "ens_brier": 0.7588990813197586, "market_brier": 0.44402013370533583, "clim_crps": 4.95378462887601, "nwp_crps": 1.2485253912990322, "ens_crps": 1.289471856868262, "clim_logloss": 3.091773650820625, "nwp_logloss": 1.7718821186238918, "ens_logloss": 1.8210984479197179, "market_logloss": 0.8528910683669328, "clim_mae": 7.113725490196079, "nwp_mae": 2.5509803921568626, "nwp_bias_mae": 1.8024166777343884, "market_n": 51, "ens_on_market_brier": 0.7588990813197586, "nwp_on_market_brier": 0.7640298458409301, "clim_on_market_brier": 1.1039273035888997}], "pooled": {"cities": 9, "events": 451, "clim_brier": 1.066103023346503, "nwp_brier": 0.7866229702591797, "ens_brier": 0.7670749083399381, "clim_crps": 4.413543574245085, "nwp_crps": 1.4891609352323012, "ens_crps": 1.434754662237659, "clim_logloss": 2.7749666505791457, "nwp_logloss": 1.850538391134112, "ens_logloss": 1.8409071465274698, "clim_mae": 6.230155210643016, "nwp_mae": 2.5292682926829264, "nwp_bias_mae": 2.09352776356663, "market_brier": 0.6000646283485342, "market_logloss": 1.1738921691135562, "clim_on_market_brier": 1.0661144563783143, "nwp_on_market_brier": 0.7866161411031841, "ens_on_market_brier": 0.7670724370572116, "nwp_better_clim_cities": 9, "ens_better_clim_cities": 9, "market_better_nwp_cities": 9, "market_better_ens_cities": 9, "cities_with_common_market": 9, "market_n_events": 451, "h2_n": 459, "h2_mae_persistence": 2.6209150326797386, "h2_mae_median_R": 2.0124183006535947, "h2_market_n": 459, "h2_model_brier": 0.7706856689978755, "h2_market_brier": 0.44702278555814207, "h2_model_logloss": 1.7155591308603675, "h2_market_logloss": 0.7893003069538337, "h2_model_better_cities": 0, "h2_cities_with_market": 9, "h2_decision_hour_local": 12}, "params": {"start": "2026-11-01", "end": "2026-12-21", "train_start": "2026-08-20", "model": "ecmwf_ifs", "second_model": "gfs_global", "station_ids": ["KAUS", "KDAL", "KORD", "KMIA", "KSEA", "KDEN", "KATL", "KHOU", "KLGA"]}};</script>
+<script>
+(function(){
+  var D = window.DATA || {cities: [], pooled: {}};
+  var METRICS = {
+    brier: {label: 'Brier', digits: 3, keys: [['clim_brier','Климатология'],['nwp_brier','ECMWF'],['ens_brier','Ансамбль'],['market_brier','Рынок']], gap: true},
+    crps: {label: 'CRPS', digits: 3, keys: [['clim_crps','Климатология'],['nwp_crps','ECMWF'],['ens_crps','Ансамбль']], gap: false},
+    logloss: {label: 'Log loss', digits: 3, keys: [['clim_logloss','Климатология'],['nwp_logloss','ECMWF'],['ens_logloss','Ансамбль'],['market_logloss','Рынок']], gap: false},
+    mae: {label: 'MAE, °F', digits: 2, keys: [['clim_mae','Климатология'],['nwp_mae','ECMWF сырой'],['nwp_bias_mae','ECMWF + bias']], gap: false}
+  };
+  var state = {metric: 'brier', query: '', sort: 'gap'};
+  function fmt(v, d){ if(v === null || v === undefined || isNaN(Number(v))) return '—'; return Number(v).toFixed(d).replace('.', ','); }
+  function slim(v){ if(v === null || v === undefined || isNaN(Number(v))) return null; return Number(v); }
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function gapOf(c){ var a = slim(c.ens_on_market_brier), b = slim(c.market_brier); return (a === null || b === null) ? null : a - b; }
+  function render(){
+    var m = METRICS[state.metric] || METRICS.brier;
+    var rows = D.cities.filter(function(c){ return (c.station_id + ' ' + c.name).toLowerCase().indexOf(state.query.toLowerCase()) !== -1; });
+    rows.sort(function(a, b){
+      if(state.sort === 'name') return a.station_id.localeCompare(b.station_id);
+      if(state.sort === 'n') return (b.n || 0) - (a.n || 0);
+      var ga = gapOf(a), gb = gapOf(b);
+      if(ga === null && gb === null) return 0;
+      if(ga === null) return 1;
+      if(gb === null) return -1;
+      return ga - gb;
+    });
+    var maxes = {};
+    m.keys.forEach(function(k){ maxes[k[0]] = Math.max.apply(null, rows.map(function(c){ return slim(c[k[0]]) || 0; }).concat([1e-9])); });
+    var html = '<table id="city-table" data-metric="' + state.metric + '"><thead><tr><th>Город</th><th class="r">n</th>';
+    m.keys.forEach(function(k){ html += '<th class="r">' + esc(k[1]) + '</th>'; });
+    if(m.gap) html += '<th class="r">Ансамбль − рынок</th>';
+    html += '</tr></thead><tbody>';
+    rows.forEach(function(c){
+      html += '<tr data-station="' + esc(c.station_id) + '"><td class="station"><span class="sid">' + esc(c.station_id) + '</span><span class="sname">' + esc(c.name) + '</span></td><td class="r">' + (c.n || 0) + '</td>';
+      m.keys.forEach(function(k){
+        var v = slim(c[k[0]]);
+        var w = v === null ? 0 : Math.max(2, Math.round(v / maxes[k[0]] * 100));
+        var bar = v === null ? '' : '<span class="mini-bar"><i style="width:' + w + '%"></i></span>';
+        html += '<td class="r">' + fmt(v, m.digits) + bar + '</td>';
+      });
+      if(m.gap){
+        var g = gapOf(c);
+        html += '<td class="r ' + (g !== null && g < 0 ? 'neg' : 'pos') + '">' + (g === null ? '—' : (g < 0 ? '' : '+') + fmt(g, 3)) + '</td>';
+      }
+      html += '</tr>';
+    });
+    html += '</tbody></table>';
+    var holder = document.getElementById('city-table-holder');
+    if(holder) holder.innerHTML = html;
+    var count = document.getElementById('city-count');
+    if(count) count.textContent = 'Показано ' + rows.length + ' из ' + D.cities.length;
+    var cap = document.getElementById('metric-caption');
+    if(cap) cap.textContent = m.label;
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    var btns = document.querySelectorAll('.metric-btn');
+    for(var i=0;i<btns.length;i++){
+      btns[i].addEventListener('click', function(){
+        state.metric = this.getAttribute('data-metric');
+        for(var j=0;j<btns.length;j++){ btns[j].setAttribute('aria-pressed', btns[j] === this ? 'true' : 'false'); btns[j].classList.toggle('on', btns[j] === this); }
+        render();
+      });
+    }
+    var sorts = document.querySelectorAll('.sort-btn');
+    for(var i2=0;i2<sorts.length;i2++){
+      sorts[i2].addEventListener('click', function(){
+        state.sort = this.getAttribute('data-sort');
+        for(var j2=0;j2<sorts.length;j2++){ sorts[j2].setAttribute('aria-pressed', sorts[j2] === this ? 'true' : 'false'); }
+        render();
+      });
+    }
+    var q = document.getElementById('city-search');
+    if(q) q.addEventListener('input', function(){ state.query = this.value; render(); });
+    var tabs = document.querySelectorAll('.tab[data-tab]');
+    for(var i3=0;i3<tabs.length;i3++){
+      tabs[i3].addEventListener('click', function(){
+        var id = this.getAttribute('data-tab');
+        for(var j3=0;j3<tabs.length;j3++){
+          var on = tabs[j3] === this;
+          tabs[j3].setAttribute('aria-selected', on ? 'true' : 'false');
+          var panel = document.getElementById('panel-' + tabs[j3].getAttribute('data-tab'));
+          if(panel) panel.hidden = !on;
+        }
+      });
+    }
+    render();
+  });
+})();
+</script>
+</body></html>

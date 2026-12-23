@@ -1,0 +1,57 @@
+# Predix Weather — критерии go/no-go (ТЗ, разделы 11–12; спринт 0 плана v2).
+# Фиксируются ДО итогового теста (принцип 4 плана v2). После старта записи значения не меняются:
+# изменение критериев = новая версия файла + запись в журнале Predix Lab (predix lab add).
+version: 1
+fixed_at: 2026-12-23
+
+# Отложенный период итогового теста (out-of-sample). Заполняется и замораживается ДО того,
+# как на него посмотрели; тест не запускается, пока не набрано 2–3 месяца записи (спринт 6).
+final_test:
+  period_start: null        # YYYY-MM-DD (заполнить заранее)
+  period_end: null          # YYYY-MM-DD
+  frozen: false             # true — период и критерии заморожены, тест не запускался
+  decision_moment_local: "T-1 12:00"   # момент, на который сравниваемся с рынком
+
+# Качество вероятностей. Brier — основная метрика (меньше — лучше).
+edge:
+  # Минимальный прирост Brier относительно рынка: market_brier - model_brier >= порог,
+  # считается на одних и тех же событиях и в один момент решения, после спреда и комиссии.
+  min_brier_improvement_vs_market: 0.02
+  # Издержки, вычитаемые из цены за акцию при расчёте EV (спред + комиссия + проскальзывание), $
+  cost_haircut_per_share: 0.01
+  # Минимальный EV на заявку, $
+  min_ev_usd_per_order: 5.0
+
+# Объём выборки для содержательного вывода.
+sample:
+  min_events_total: 300
+  min_events_per_city: 30
+  min_cities: 5
+  min_events_with_market_prices: 100
+
+# Риск (виртуальный капитал; реальные заявки вне границ проекта).
+risk:
+  max_drawdown_pct_of_bankroll: 15
+  max_loss_per_event_pct_of_bankroll: 2
+
+# Полнота данных — обязательное условие для любого «продолжать».
+data_quality:
+  min_share_events_with_actual: 0.95
+  min_share_events_with_forecast: 0.95
+  min_share_events_with_market_price: 0.80
+  max_observation_lag_minutes: 60
+  max_price_asof_gap_minutes: 15
+  # Теневой режим: максимальный допустимый разрыв между успешными запусками job intraday, минуты
+  max_intraday_gap_minutes: 15
+
+# Вердикты (порядок проверки сверху вниз).
+verdicts:
+  real_pilot_candidate:
+    requires: [edge, sample, risk, data_quality]
+    description: "Модель устойчиво лучше рынка на отложенном периоде после издержек, выборка достаточна, риск и данные в норме — выносить реальный пилот на отдельное согласование."
+  continue_research_only:
+    requires: [data_quality]
+    description: "Данные в порядке, но сигнал/выборка/риск не проходят — продолжаем теневую запись и исследование без реальных заявок."
+  stop:
+    requires: []
+    description: "Данные не проходят контроль или на отложенном периоде модель не лучше рынка — проект закрывается без реального пилота."

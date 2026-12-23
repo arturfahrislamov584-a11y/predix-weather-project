@@ -1,0 +1,11 @@
+station_id: KDAL
+name: "Dallas Love Field"
+external_ids:
+  icao: KDAL
+  iem: DAL
+latitude: 32.8471
+longitude: -96.8518
+elevation_m: 148.0
+timezone: America/Chicago
+active_from: null
+active_to: null

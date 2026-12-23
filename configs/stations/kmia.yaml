@@ -1,0 +1,11 @@
+station_id: KMIA
+name: "Miami International Airport"
+external_ids:
+  icao: KMIA
+  iem: MIA
+latitude: 25.7932
+longitude: -80.2906
+elevation_m: 3.0
+timezone: America/New_York
+active_from: null
+active_to: null

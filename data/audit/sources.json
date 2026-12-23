@@ -1,0 +1,124 @@
+{
+  "checked_at": "2026-12-22T20:34:55Z",
+  "probes": {
+    "open_meteo_single_run": {
+      "ok": true,
+      "latency_s": 0.327,
+      "error": "",
+      "n": 72,
+      "run": "2026-12-21T00:00"
+    },
+    "open_meteo_previous_runs": {
+      "ok": true,
+      "latency_s": 0.337,
+      "error": "",
+      "n": 72
+    },
+    "open_meteo_archive": {
+      "ok": true,
+      "latency_s": 0.318,
+      "error": "",
+      "n": 24
+    },
+    "open_meteo_forecast": {
+      "ok": true,
+      "latency_s": 0.277,
+      "error": "",
+      "n": 48
+    },
+    "nws_latest": {
+      "ok": true,
+      "latency_s": 0.349,
+      "error": ""
+    },
+    "nws_history_40d": {
+      "ok": true,
+      "latency_s": 0.753,
+      "error": "",
+      "n": 0
+    },
+    "iem_asos": {
+      "ok": true,
+      "latency_s": 0.605,
+      "error": "",
+      "n_rows": 28,
+      "n_values": 28
+    },
+    "ncei_daily": {
+      "ok": true,
+      "latency_s": 0.634,
+      "error": "",
+      "n": 3
+    },
+    "aviationweather_metar": {
+      "ok": true,
+      "latency_s": 0.224,
+      "error": "",
+      "n": 2
+    },
+    "wunderground": {
+      "ok": false,
+      "http_status": 403,
+      "latency_s": 0.283,
+      "error": ""
+    },
+    "meteostat_bulk": {
+      "ok": true,
+      "latency_s": 0.744,
+      "error": "",
+      "bytes": 4512541
+    },
+    "gamma_events": {
+      "ok": true,
+      "latency_s": 21.85,
+      "error": "",
+      "n": 5
+    },
+    "gamma_event_by_slug": {
+      "ok": true,
+      "latency_s": 0.245,
+      "error": ""
+    },
+    "clob_book": {
+      "ok": true,
+      "latency_s": 0.282,
+      "error": ""
+    },
+    "CLOB API: лучшая цена (price)": {
+      "ok": true,
+      "latency_s": 0.218,
+      "error": "",
+      "res": {
+        "price": "0.38"
+      }
+    },
+    "CLOB API: спред (spread)": {
+      "ok": true,
+      "latency_s": 0.24,
+      "error": "",
+      "res": {
+        "spread": "0.03"
+      }
+    },
+    "CLOB API: середина (midpoint)": {
+      "ok": true,
+      "latency_s": 0.251,
+      "error": "",
+      "res": {
+        "mid": "0.395"
+      }
+    },
+    "data_api_prices_history": {
+      "ok": true,
+      "latency_s": 0.37,
+      "error": "",
+      "n": 14
+    },
+    "data_api_trades": {
+      "ok": true,
+      "latency_s": 0.29,
+      "error": "",
+      "n": 5
+    }
+  }
+}

@@ -1,0 +1,11 @@
+station_id: KHOU
+name: "William P. Hobby Airport"
+external_ids:
+  icao: KHOU
+  iem: HOU
+latitude: 29.6454
+longitude: -95.2789
+elevation_m: 14.0
+timezone: America/Chicago
+active_from: null
+active_to: null

@@ -1,0 +1,107 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predix Weather — дашборд исследования (KLGA)</title>
+<style>
+:root{--ink:#17212b;--muted:#5b6b7c;--line:#d9e1e8;--bg:#f4f6f8;--card:#fff;--accent:#0f5c63;--accent2:#b45309;--good:#166534;--bad:#9a1c1c;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+header{background:#0f2a3a;color:#eef4f7;padding:28px 20px 22px}
+header .wrap,main{max-width:1080px;margin:0 auto;padding:0 20px}
+header h1{margin:0 0 6px;font-size:28px;line-height:1.2;font-weight:650}
+header p{margin:4px 0;color:#bfd0db;font-size:14px}
+main{padding:22px 20px 40px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin:0 0 18px}
+h2{font-size:20px;margin:0 0 12px;color:var(--accent)}
+h3{font-size:16px;margin:18px 0 8px}
+p{margin:8px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:6px 0 4px}
+.card{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:12px 14px;background:#fbfcfd}
+.card .k{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.card .v{font-size:22px;font-weight:650;margin:4px 0 2px}
+.card .s{font-size:13px;color:var(--muted)}
+.card.warn{border-left-color:var(--accent2)}
+.card.bad{border-left-color:var(--bad)}
+.table-wrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 4px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+tr.chosen td{background:#eef7f1;font-weight:600}
+.bar{height:12px;background:#dfe7ed;border-radius:6px;overflow:hidden;min-width:80px}
+.bar>span{display:block;height:100%;background:var(--accent)}
+.bar.mkt>span{background:var(--accent2)}
+.note{color:var(--muted);font-size:13px}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;border:1px solid var(--line);background:#f1f5f8}
+.tag.ok{background:#e9f6ee;color:var(--good);border-color:#b8dfc6}
+.tag.warn{background:#fdf3e4;color:var(--accent2);border-color:#f0d3a4}
+.tag.bad{background:#fdecec;color:var(--bad);border-color:#efc1c1}
+code{background:#eef2f5;padding:1px 5px;border-radius:4px;font-size:13px}
+ul{margin:6px 0 6px 20px;padding:0}
+li{margin:3px 0}
+footer{max-width:1080px;margin:0 auto;padding:0 20px 30px;color:var(--muted);font-size:13px}
+@media(max-width:640px){table{font-size:12.5px}th,td{padding:4px 5px}header h1{font-size:22px}}
+@media print{
+  body{background:#fff;color:#000}
+  header{background:#fff;color:#000;border-bottom:2px solid #000}
+  header p{color:#000}
+  section{break-inside:avoid;border-color:#999;background:#fff}
+  .cards{grid-template-columns:repeat(2,1fr)}
+}
+</style></head><body>
+<header><div class="wrap"><h1>Predix Weather — исследовательский дашборд</h1>
+<p>Станция KLGA (LaGuardia, New York) · серия <code>nyc-daily-weather</code> · сформирован 2026-12-23 13:18 UTC</p>
+<p>Виртуальный капитал, реальные заявки не отправляются. Все оценки — предварительные и не являются инвестиционной рекомендацией.</p></div></header><main>
+<section id="summary"><h2>Главное</h2><div class="cards">
+<div class="card bad"><div class="k">Рынок против моделей</div><div class="v">Brier 0,34 vs 0,65</div><div class="s">рынок vs ансамбль на 13 общих датах (канун, 12:00 локально)</div></div>
+<div class="card"><div class="k">NWP против климатологии</div><div class="v">1,11 → 0,76</div><div class="s">Brier: климатология → ансамбль ECMWF+GFS, n=44</div></div>
+<div class="card warn"><div class="k">H2: остаток прогрева</div><div class="v">2,35 → 1,82 °F</div><div class="s">MAE персистентности → «M + медиана R», n=51; против рынка 0,74 vs 0,32</div></div>
+<div class="card"><div class="k">Живое решение (бумага)</div><div class="v">PAPER_ORDER</div><div class="s">highest-temperature-in-nyc-on-december-24-2026; 100 YES, VWAP $0,0794, всего $8,02</div></div>
+</div>
+<p class="note">Окно теста MVP: 2026-11-01 … 2026-12-21; обучение ошибок с 2026-08-20; модели: ecmwf_ifs + gfs_global; событий в окне: 51.</p>
+</section>
+<section id="audit"><h2>1. Аудит рынка и итогов</h2>
+<p>Серия <code>nyc-daily-weather</code>: закрытых событий <strong>695</strong> за период 2025-01-22 … 2026-12-21, диапазонов <strong>6048</strong> (распознано подписей: 6048).</p>
+<div class="table-wrap"><table><thead><tr><th>Показатель</th><th class="r">Значение</th></tr></thead><tbody><tr><td>Медиана объёма события (Gamma, сумма диапазонов)</td><td class="r">$78 071</td></tr><tr><td>p25–p75 объёма события</td><td class="r">$46 176–$152 046</td></tr><tr><td>Медиана задержки закрытия (closedTime − endDate)</td><td class="r">20,03 ч</td></tr><tr><td>Активный снимок: диапазонов с обеими сторонами</td><td class="r">9 из 11</td></tr><tr><td>Медианный спред (снимок)</td><td class="r">0,0090 $</td></tr><tr><td>Глубина ask YES ≤+5¢ (суммарно)</td><td class="r">8 930 шт</td></tr></tbody></table></div>
+<p class="note">История L2-стакана публично недоступна (<code>GET /book</code> — только текущий снимок); история цен v2: 1m ≥ 7 дней, 5m ≥ 60 дней, 30m ≥ 90 дней, 3h/12h — постоянно; старые CLOB <code>/prices-history</code> и data-api v1 отключены (HTTP 410).</p>
+<h3>Сверка итогов (выборка последних закрытых событий)</h3>
+<div class="table-wrap"><table><thead><tr><th>Проверка</th><th class="r">Результат</th></tr></thead><tbody><tr><td>Событий в выборке</td><td class="r">40</td></tr><tr><td>Победитель определён однозначно</td><td class="r">40 из 40</td></tr><tr><td>IEM ASOS совпал с официальным диапазоном</td><td class="r">35 из 38 (расхождений 3)</td></tr><tr><td>NCEI TMAX совпал (климатические сутки)</td><td class="r">21 из 25 (расхождений 4)</td></tr><tr><td>Уникальных хешей текста правил</td><td class="r">40</td></tr></tbody></table></div>
+<p class="note">Правила и источник расчёта менялись во времени (Wunderground → aviationweather METAR), поэтому профиль правил ведётся версиями; Wunderground из РФ отдаёт HTTP 403.</p>
+</section>
+<section id="mvp"><h2>2. Погодный MVP: вероятности диапазонов</h2>
+<div class="table-wrap"><table><thead><tr><th>Модель</th><th class="r">n</th><th class="r">Brier (меньше — лучше)</th><th class="r">CRPS</th><th class="r">Log loss</th><th class="r">Победителей с p=0</th></tr></thead><tbody><tr><td>Климатология (±15 дн., 2016–2026)</td><td class="r">50</td><td class="r">1,11 <div class="bar"><span style="width:100.0%"></span></div></td><td class="r">4,95</td><td class="r">3,09</td><td class="r">1,00</td></tr><tr><td>ecmwf_ifs + эмпир. ошибки</td><td class="r">50</td><td class="r">0,77 <div class="bar"><span style="width:69.5%"></span></div></td><td class="r">1,26</td><td class="r">1,79</td><td class="r">1,00</td></tr><tr><td>gfs_global + эмпир. ошибки</td><td class="r">44</td><td class="r">0,79 <div class="bar"><span style="width:71.4%"></span></div></td><td class="r">1,49</td><td class="r">1,74</td><td class="r">0,00</td></tr><tr><td>Ансамбль (среднее моделей) + эмпир. ошибки</td><td class="r">44</td><td class="r">0,76 <div class="bar"><span style="width:68.4%"></span></div></td><td class="r">1,27</td><td class="r">1,82</td><td class="r">1,00</td></tr></tbody></table></div>
+<h3>Точечные прогнозы</h3>
+<div class="table-wrap"><table><thead><tr><th>Модель</th><th class="r">n</th><th class="r">MAE, °F</th><th class="r">RMSE, °F</th><th class="r">Bias, °F</th></tr></thead><tbody><tr><td>Климатология (медиана)</td><td class="r">50</td><td class="r">7,08</td><td class="r">8,82</td><td class="r">-5,77</td></tr><tr><td>ecmwf_ifs сырой</td><td class="r">50</td><td class="r">2,54</td><td class="r">2,95</td><td class="r">-2,27</td></tr><tr><td>ecmwf_ifs + поправка bias</td><td class="r">50</td><td class="r">1,80</td><td class="r">2,22</td><td class="r">-1,18</td></tr><tr><td>gfs_global сырой</td><td class="r">44</td><td class="r">1,64</td><td class="r">2,03</td><td class="r">-1,12</td></tr><tr><td>Ансамбль сырой</td><td class="r">44</td><td class="r">1,95</td><td class="r">2,31</td><td class="r">-1,72</td></tr></tbody></table></div>
+<h3>Сравнение с рынком на общих датах (13 событий, 2026-12-08 … 2026-12-20)</h3>
+<div class="table-wrap"><table><thead><tr><th>Прогноз</th><th class="r">n</th><th class="r">Brier (меньше — лучше)</th><th class="r">Log loss</th></tr></thead><tbody><tr><td>Рынок (нормированные цены history as_of)</td><td class="r">13</td><td class="r">0,34 <div class="bar mkt"><span style="width:30.3%"></span></div></td><td class="r">0,59</td></tr><tr><td>Климатология</td><td class="r">13</td><td class="r">1,10 <div class="bar"><span style="width:99.9%"></span></div></td><td class="r">2,80</td></tr><tr><td>ecmwf_ifs</td><td class="r">13</td><td class="r">0,73 <div class="bar"><span style="width:65.8%"></span></div></td><td class="r">1,49</td></tr><tr><td>gfs_global</td><td class="r">10</td><td class="r">0,68 <div class="bar"><span style="width:61.7%"></span></div></td><td class="r">1,36</td></tr><tr><td>Ансамбль</td><td class="r">10</td><td class="r">0,65 <div class="bar"><span style="width:58.4%"></span></div></td><td class="r">1,26</td></tr></tbody></table></div>
+<p class="note">Рыночная цена — точка истории <code>as_of</code> на T-1 12:00 локально, нормированная на сумму 1; это ориентир, а не цена исполнения. Короткое пересечение дат.</p>
+<h3>Устойчивость по временным блокам</h3>
+<div class="table-wrap"><table><thead><tr><th>Блок</th><th class="r">n</th><th class="r">Brier: климатология → NWP</th><th class="r">CRPS: климатология → NWP</th></tr></thead><tbody><tr><td>2026-11-01 … 2026-11-16</td><td class="r">16</td><td class="r">1,05 → 0,73</td><td class="r">3,97 → 1,21</td></tr><tr><td>2026-11-17 … 2026-12-02</td><td class="r">16</td><td class="r">1,09 → 0,84</td><td class="r">4,95 → 1,47</td></tr><tr><td>2026-12-03 … 2026-12-20</td><td class="r">18</td><td class="r">1,17 → 0,73</td><td class="r">5,81 → 1,10</td></tr></tbody></table></div>
+<h3>Калибровка (доля исходов по группам вероятности)</h3>
+<div class="table-wrap"><table><thead><tr><th>Группа p</th><th>Климатология: n / средняя p / частота</th><th>NWP: n / средняя p / частота</th></tr></thead><tbody><tr><td>0.0–0.1</td><td>455 / 0,06 / 0,11</td><td>348 / 0,01 / 0,01</td></tr><tr><td>0.1–0.3</td><td>66 / 0,15 / 0,03</td><td>173 / 0,22 / 0,21</td></tr><tr><td>0.3–0.6</td><td>22 / 0,43 / 0,00</td><td>29 / 0,31 / 0,28</td></tr><tr><td>0.6–0.9</td><td>7 / 0,73 / 0,00</td><td>0 / — / —</td></tr><tr><td>0.9–1.0</td><td>0 / — / —</td><td>0 / — / —</td></tr></tbody></table></div>
+<p class="note">Допущения: непрерывные сценарии округляются до целого °F half-up; log loss с отсечкой p ≥ 0; актуал — суточный максимум °F по IEM ASOS (часовые METAR + SPECIAL).</p>
+</section>
+<section id="decision"><h2>3. Живое бумажное решение</h2>
+<p>Событие <code>highest-temperature-in-nyc-on-december-24-2026</code>; момент решения 2026-12-23T06:45:32Z; источник вероятностей: <strong>ensemble</strong>. Прогноз на 2026-12-24 (выпуск 2026-12-22T12:00:00Z): ECMWF max 59,4 °F, GFS max 59,4 °F.</p>
+<p>Статус: <span class="tag ok">PAPER_ORDER</span> · порог edge ≥ 0.05, EV ≥ $0.5, размер 100 шт, банк $500.0</p>
+<div class="table-wrap"><table><thead><tr><th>Диапазон</th><th class="r">p модели</th><th class="r">bid</th><th class="r">ask</th><th class="r">edge</th><th class="r">EV $</th><th class="r">полная стоимость $</th></tr></thead><tbody><tr><td>55°F or below</td><td class="r">0,033</td><td class="r">0.002</td><td class="r">0.012</td><td class="r">0,021</td><td class="r">1,65</td><td class="r">1,65</td></tr><tr><td>56°F to 57°F</td><td class="r">0,124</td><td class="r">0.002</td><td class="r">0.012</td><td class="r">0,112</td><td class="r">10,37</td><td class="r">2,03</td></tr><tr><td>58°F to 59°F</td><td class="r">0,223</td><td class="r">0.005</td><td class="r">0.013</td><td class="r">0,210</td><td class="r">20,85</td><td class="r">1,46</td></tr><tr><td><strong>60°F to 61°F ★</strong></td><td class="r">0,397</td><td class="r">0.051</td><td class="r">0.072</td><td class="r">0,325</td><td class="r">31,65</td><td class="r">8,02</td></tr><tr><td>62°F to 63°F</td><td class="r">0,190</td><td class="r">0.58</td><td class="r">0.59</td><td class="r">-0,400</td><td class="r">-40,23</td><td class="r">59,24</td></tr><tr><td>64°F to 65°F</td><td class="r">0,033</td><td class="r">0.31</td><td class="r">0.35</td><td class="r">-0,317</td><td class="r">-31,92</td><td class="r">35,23</td></tr><tr><td>66°F to 67°F</td><td class="r">0,000</td><td class="r">0.021</td><td class="r">0.036</td><td class="r">-0,036</td><td class="r">-4,80</td><td class="r">4,80</td></tr><tr><td>68°F to 69°F</td><td class="r">0,000</td><td class="r">0.002</td><td class="r">0.007</td><td class="r">-0,007</td><td class="r">-1,73</td><td class="r">1,73</td></tr><tr><td>70°F to 71°F</td><td class="r">0,000</td><td class="r">0.001</td><td class="r">0.005</td><td class="r">-0,005</td><td class="r">-1,12</td><td class="r">1,12</td></tr><tr><td>72°F to 73°F</td><td class="r">0,000</td><td class="r">—</td><td class="r">0.001</td><td class="r">-0,001</td><td class="r">-0,11</td><td class="r">0,11</td></tr><tr><td>74°F or higher</td><td class="r">0,000</td><td class="r">—</td><td class="r">0.001</td><td class="r">-0,001</td><td class="r">-0,10</td><td class="r">0,10</td></tr></tbody></table></div>
+<h3>Виртуальная заявка</h3>
+<p><code>ord-856cf7138cdf</code> · FILLED · 100 из 100 шт · VWAP $0,0794 · стоимость $7,9440 · комиссия $0,0731 · всего $8,0170 · баланс после $491,98</p>
+<p class="note">Исполнение виртуальное по снимку стакана; комиссия тейкера по формуле C×rate×p×(1−p); проскальзывание по уровням учтено; реальные заявки не отправляются.</p>
+</section>
+<section id="hypotheses"><h2>4. Гипотезы</h2><ul>
+<li><strong>H1 (ошибки NWP зависят от станции и погоды):</strong> <span class="tag ok">предварительно подтверждается</span> — Brier климатологии 1,11 → ECMWF 0,77 → ансамбль 0,76; MAE климатологии 7,08 °F → ECMWF 2,54 °F. Но рынок на общих датах точнее (Brier 0,34 против 0,65).</li>
+<li><strong>H2 (остаток прогрева внутри дня):</strong> <span class="tag warn">слабый сигнал</span> — MAE 2,35 → 1,82 °F; против внутридневных цен модель Brier 0,74 против рынка 0,32. Нужна собственная запись внутридневных цен.</li>
+<li><strong>H3 (задержка реакции рынка):</strong> <span class="tag warn">не проверялась</span> — публичной истории L2-стакана нет; снимки <code>/book</code> и сделки пишутся с этого прогона; проверка после 2–3 месяцев записи.</li>
+</ul></section>
+<section id="sources"><h2>5. Воспроизводимость и источники</h2>
+<p class="note">Реестр (<code>data/predix.db</code>): stations 9, resolution_profiles 9, events 1848, outcomes 18731, settlements 1819, raw_objects 8039, forecast_runs 2224, forecast_values 105048, observations 28053, experiments 7, market_snapshots 1918, market_price_points 20537, market_trades 9414, daily_actuals 36073, job_runs 12, decisions 1, paper_orders 1, paper_fills 6, ledger 2, weather_series 128, job_alerts 2.</p>
+<ul>
+<li>Аудит: <code>predix audit all</code> → <code>reports/audit/decision.md</code>, <code>market_supply.md</code>, <code>settlement_audit.md</code>, <code>economics.md</code>.</li>
+<li>Сбор: <code>predix ingest contracts|observations|daily-actuals|forecast-eve|market|prices</code>; ежедневное задание <code>predix job daily</code>.</li>
+<li>Оценка: <code>predix evaluate mvp --start 2026-11-01 --end 2026-12-21 --train-start 2026-08-20 --second-model gfs_global</code> → <code>reports/eval/mvp_report.md</code>.</li>
+<li>Решение: <code>predix decide --event-slug highest-temperature-in-nyc-on-december-24-2026</code> → <code>reports/decisions/</code>.</li>
+<li>Источники данных: Polymarket Gamma / CLOB / data-api v2, IEM ASOS, NCEI, Open-Meteo Single Runs (ECMWF IFS, GFS), NWS, Aviation Weather.</li>
+</ul>
+<p class="note">Ограничения: один город (KLGA) и один сезон; короткое пересечение с рынком; рыночная цена — точка истории, не mid стакана; издержки вне оценок MVP; итоговый тест с заранее зафиксированными критериями не проводился.</p>
+</section>
+</main><footer>Predix Weather · автоотчёт <code>predix dashboard</code> · 2026-12-23 13:18 UTC</footer></body></html>

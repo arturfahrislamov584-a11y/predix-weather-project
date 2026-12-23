@@ -1,0 +1,19 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.env
+
+# тяжёлые и пересоздаваемые данные (не в git; регенерируются командами из README)
+data/raw/
+data/logs/
+data/predix.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# служебное
+.pages-git/
+site/.office-verify/

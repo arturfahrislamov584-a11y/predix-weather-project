@@ -1,0 +1,17 @@
+{
+  "params": {
+    "start": "2026-11-01",
+    "workers": 6,
+    "only": []
+  },
+  "tokens": 5126,
+  "errors": [],
+  "counters": {
+    "events": 414,
+    "moments": 1573,
+    "points_new": 17303,
+    "points_existing": 3201,
+    "missing": 0
+  },
+  "elapsed_s": 288.4
+}

@@ -1,0 +1,43 @@
+# ШАБЛОН структуры профиля, а не проверенные правила конкретного события.
+# Диапазоны взяты из примера T01 ТЗ. Перед использованием заполнить
+# rules_text дословным текстом правил события, зафиксировать его хеш и
+# подтвердить профиль вручную (status перевести в RULES_VERIFIED только после проверки).
+profile_id: klga_daily_max
+version: 1
+station_id: KLGA
+product: "суточный максимум температуры по данным станции KLGA (уточнить продукт и источник при аудите)"
+unit: F
+precision: 0
+rounding: null
+aggregation: max
+day_boundary: local_midnight
+rules_url: "https://polymarket.com/event/highest-temperature-in-nyc-on-february-19-2026"
+rules_text: null
+rules_text_sha256: null
+status: RULES_PARSED
+label_validation: UNVALIDATED
+outcomes:
+  - outcome_id: le_57
+    label: "≤57°F"
+    lower: null
+    upper: 57
+    lower_inclusive: false
+    upper_inclusive: true
+    unit: F
+    sort_order: 1
+  - outcome_id: "58_59"
+    label: "58–59°F"
+    lower: 58
+    upper: 59
+    lower_inclusive: true
+    upper_inclusive: true
+    unit: F
+    sort_order: 2
+  - outcome_id: ge_60
+    label: "≥60°F"
+    lower: 60
+    upper: null
+    lower_inclusive: true
+    upper_inclusive: false
+    unit: F
+    sort_order: 3

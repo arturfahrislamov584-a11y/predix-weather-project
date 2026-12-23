@@ -1,0 +1,129 @@
+﻿series_id,slug,title,kind,recurrence,active,closed,volume24hr,checked_at
+10026,temperature-increase,Temperature Increase,climate,monthly,True,False,246.2,2026-12-23
+10025,hottest-month,Hottest Month,climate,monthly,True,False,,2026-12-23
+10372,123hottest-month-on-record,123Hottest month on record,climate,daily,True,False,,2026-12-23
+10827,hottest-year-on-record,hottest year on record,climate,daily,True,False,,2026-12-23
+10828,second-hottest-year-on-record,second hottest year on record,climate,daily,True,False,,2026-12-23
+11367,austin-daily-weather,Austin Daily Weather,daily_max_temp,daily,True,False,55644.899621,2026-12-23
+10727,dallas-daily-weather,Dallas Daily Weather,daily_max_temp,daily,True,False,51131.305455,2026-12-23
+10902,wellington-daily-weather,Wellington Daily Weather,daily_max_temp,daily,True,False,44963.057889,2026-12-23
+10741,shanghai-daily-weather,Shanghai Daily Weather,daily_max_temp,daily,True,False,43577.565911,2026-12-23
+11314,singapore-daily-weather,Singapore Daily Weather,daily_max_temp,daily,True,False,40700.852731,2026-12-23
+10742,seoul-daily-weather,Seoul Daily Weather,daily_max_temp,daily,True,False,40421.756978,2026-12-23
+10740,tokyo-daily-weather,Tokyo Daily Weather,daily_max_temp,daily,True,False,38996.743552,2026-12-23
+11369,houston-daily-weather,Houston Daily Weather,daily_max_temp,daily,True,False,38974.312484,2026-12-23
+11312,hong-kong-daily-weather,Hong Kong Daily Weather,daily_max_temp,daily,True,False,38730.872266,2026-12-23
+11364,wuhan-daily-weather,Wuhan Daily Weather,daily_max_temp,daily,True,False,37942.760636,2026-12-23
+10743,toronto-daily-weather,Toronto Daily Weather,daily_max_temp,daily,True,False,37281.952191,2026-12-23
+11343,milan-daily-weather,Milan Daily Weather,daily_max_temp,daily,True,False,36831.658912,2026-12-23
+11529,guangzhou-daily-weather,Guangzhou Daily Weather,daily_max_temp,daily,True,False,35956.56886,2026-12-23
+11272,munich-daily-weather,Munich Daily Weather,daily_max_temp,daily,True,False,34807.587822,2026-12-23
+11168,paris-daily-weather,Paris Daily Weather,daily_max_temp,daily,True,False,33551.825488,2026-12-23
+11530,karachi-daily-weather,Karachi Daily Weather,daily_max_temp,daily,True,False,32412.559304,2026-12-23
+10006,london-daily-weather,London Daily Weather,daily_max_temp,daily,True,False,31712.235438,2026-12-23
+11507,amsterdam-daily-weather,Amsterdam Daily Weather,daily_max_temp,daily,True,False,30176.040026,2026-12-23
+10726,chicago-daily-weather,Chicago Daily Weather,daily_max_temp,daily,True,False,29269.985049,2026-12-23
+11370,los-angeles-daily-weather,Los Angeles Daily Weather,daily_max_temp,daily,True,False,28850.898235,2026-12-23
+11516,cape-town-daily-weather,Cape Town Daily Weather,daily_max_temp,daily,True,False,28080.805533,2026-12-23
+10744,buenos-aires-daily-weather,Buenos Aires Daily Weather,daily_max_temp,daily,True,False,27610.517308,2026-12-23
+11342,warsaw-daily-weather,Warsaw Daily Weather,daily_max_temp,daily,True,False,27599.418334,2026-12-23
+10900,ankara-daily-weather,Ankara Daily Weather,daily_max_temp,daily,True,False,27303.45222,2026-12-23
+10728,miami-daily-weather,Miami Daily Weather,daily_max_temp,daily,True,False,26962.91763,2026-12-23
+11363,beijing-daily-weather,Beijing Daily Weather,daily_max_temp,daily,True,False,25921.209776,2026-12-23
+11271,lucknow-daily-weather,Lucknow Daily Weather,daily_max_temp,daily,True,False,25655.324611,2026-12-23
+11508,helsinki-daily-weather,Helsinki Daily Weather,daily_max_temp,daily,True,False,24866.085299,2026-12-23
+11295,tel-aviv-daily-weather,Tel Aviv Daily Weather,daily_max_temp,daily,True,False,24358.292017,2026-12-23
+11365,chengdu-daily-weather,Chengdu Daily Weather,daily_max_temp,daily,True,False,24248.364325,2026-12-23
+11345,madrid-daily-weather,Madrid Daily Weather,daily_max_temp,daily,True,False,23809.754007,2026-12-23
+11366,shenzhen-daily-weather,Shenzhen Daily Weather,daily_max_temp,daily,True,False,22215.537347,2026-12-23
+11426,moscow-daily-weather,Moscow Daily Weather,daily_max_temp,daily,True,False,21564.019515,2026-12-23
+11510,kuala-lumpur-daily-weather,Kuala Lumpur Daily Weather,daily_max_temp,daily,True,False,21334.970078,2026-12-23
+11346,taipei-daily-weather,Taipei Daily Weather,daily_max_temp,daily,True,False,20765.039904,2026-12-23
+10005,nyc-daily-weather,NYC Daily Weather,daily_max_temp,daily,True,False,20193.606407,2026-12-23
+11514,jeddah-daily-weather,Jeddah Daily Weather,daily_max_temp,daily,True,False,20128.004084,2026-12-23
+11428,mexico-city-daily-weather,Mexico City Daily Weather,daily_max_temp,daily,True,False,19339.814562,2026-12-23
+11506,busan-daily-weather,Busan Daily Weather,daily_max_temp,daily,True,False,19279.42494,2026-12-23
+11362,chongqing-daily-weather,Chongqing Daily Weather,daily_max_temp,daily,True,False,18538.998618,2026-12-23
+11531,manila-daily-weather,Manila Daily Weather,daily_max_temp,daily,True,False,18483.165877,2026-12-23
+10739,atlanta-daily-weather,Atlanta Daily Weather,daily_max_temp,daily,True,False,16735.365769,2026-12-23
+11169,sao-paulo-daily-weather,Sao Paulo Daily Weather,daily_max_temp,daily,True,False,15990.068769,2026-12-23
+11427,istanbul-daily-weather,Istanbul Daily Weather,daily_max_temp,daily,True,False,15758.601611,2026-12-23
+10734,seattle-daily-weather,Seattle Daily Weather,daily_max_temp,daily,True,False,14710.253501,2026-12-23
+10730,denver-daily-weather,Denver Daily Weather,daily_max_temp,daily,True,False,13544.882392,2026-12-23
+11590,qingdao-daily-weather,Qingdao Daily Weather,daily_max_temp,daily,True,False,13411.404138,2026-12-23
+11371,san-francisco-daily-weather,San Francisco Daily Weather,daily_max_temp,daily,True,False,13342.284768,2026-12-23
+11509,panama-daily-weather,Panama Daily Weather,daily_max_temp,daily,True,False,8526.271635,2026-12-23
+10115,dubai-daily-weather,Dubai Daily Weather,daily_max_temp,daily,True,False,,2026-12-23
+10725,la-daily-weather,LA Daily Weather,daily_max_temp,daily,True,False,,2026-12-23
+10729,phoenix-daily-weather,Phoenix Daily Weather,daily_max_temp,daily,True,False,,2026-12-23
+10735,boston-daily-weather,Boston Daily Weather,daily_max_temp,daily,True,False,,2026-12-23
+10736,minneapolis-daily-weather,Minneapolis Daily Weather,daily_max_temp,daily,True,False,,2026-12-23
+10901,auckland-daily-weather,Auckland Daily Weather,daily_max_temp,daily,True,False,,2026-12-23
+11511,jakarta-daily-weather,Jakarta Daily Weather,daily_max_temp,daily,True,False,,2026-12-23
+11515,lagos-daily-weather,Lagos Daily Weather,daily_max_temp,daily,True,False,,2026-12-23
+11587,jinan-daily-weather,Jinan Daily Weather,daily_max_temp,daily,True,False,,2026-12-23
+12541,zhengzhou-daily-weather,Zhengzhou Daily Weather,daily_max_temp,daily,True,False,,2026-12-23
+11546,hong-kong-daily-lowest-temperature,Hong Kong Daily Lowest Temperature,daily_min_temp,daily,True,False,13797.383301,2026-12-23
+11547,miami-daily-lowest-temperature,Miami Daily Lowest Temperature,daily_min_temp,daily,True,False,10062.272374,2026-12-23
+11534,seoul-daily-lowest-temperature,Seoul Daily Lowest Temperature,daily_min_temp,daily,True,False,9798.992741,2026-12-23
+11545,paris-daily-lowest-temperature,Paris Daily Lowest Temperature,daily_min_temp,daily,True,False,9739.080264,2026-12-23
+12734,karachi-daily-lowest-temperature,Karachi Daily Lowest Temperature,daily_min_temp,daily,True,False,9259.305906,2026-12-23
+11532,london-daily-lowest-temperature,London Daily Lowest Temperature,daily_min_temp,daily,True,False,8826.961536,2026-12-23
+11535,tokyo-daily-lowest-temperature,Tokyo Daily Lowest Temperature,daily_min_temp,daily,True,False,8400.285102,2026-12-23
+11536,nyc-daily-lowest-temperature,NYC Daily Lowest Temperature,daily_min_temp,daily,True,False,7794.148508,2026-12-23
+12701,wellington-daily-lowest-temperature,Wellington Daily Lowest Temperature,daily_min_temp,daily,True,False,4461.738776,2026-12-23
+12703,munich-daily-lowest-temperature,Munich Daily Lowest Temperature,daily_min_temp,daily,True,False,4033.12171,2026-12-23
+11533,shanghai-daily-lowest-temperature,Shanghai Daily Lowest Temperature,daily_min_temp,daily,True,False,3921.473796,2026-12-23
+12713,chengdu-daily-lowest-temperature,Chengdu Daily Lowest Temperature,daily_min_temp,daily,True,False,3836.079206,2026-12-23
+12711,beijing-daily-lowest-temperature,Beijing Daily Lowest Temperature,daily_min_temp,daily,True,False,3794.825958,2026-12-23
+12708,warsaw-daily-lowest-temperature,Warsaw Daily Lowest Temperature,daily_min_temp,daily,True,False,3731.111761,2026-12-23
+12714,shenzhen-daily-lowest-temperature,Shenzhen Daily Lowest Temperature,daily_min_temp,daily,True,False,3275.267177,2026-12-23
+12725,helsinki-daily-lowest-temperature,Helsinki Daily Lowest Temperature,daily_min_temp,daily,True,False,2771.397135,2026-12-23
+12724,amsterdam-daily-lowest-temperature,Amsterdam Daily Lowest Temperature,daily_min_temp,daily,True,False,2603.806337,2026-12-23
+12720,moscow-daily-lowest-temperature,Moscow Daily Lowest Temperature,daily_min_temp,daily,True,False,2417.506381,2026-12-23
+12728,jeddah-daily-lowest-temperature,Jeddah Daily Lowest Temperature,daily_min_temp,daily,True,False,2406.08263,2026-12-23
+12718,los-angeles-daily-lowest-temperature,Los Angeles Daily Lowest Temperature,daily_min_temp,daily,True,False,2321.441497,2026-12-23
+12706,milan-daily-lowest-temperature,Milan Daily Lowest Temperature,daily_min_temp,daily,True,False,2226.393658,2026-12-23
+12693,sao-paulo-daily-lowest-temperature,Sao Paulo Daily Lowest Temperature,daily_min_temp,daily,True,False,1872.324456,2026-12-23
+12700,ankara-daily-lowest-temperature,Ankara Daily Lowest Temperature,daily_min_temp,daily,True,False,1834.357736,2026-12-23
+12715,austin-daily-lowest-temperature,Austin Daily Lowest Temperature,daily_min_temp,daily,True,False,1678.89518,2026-12-23
+12722,mexico-city-daily-lowest-temperature,Mexico City Daily Lowest Temperature,daily_min_temp,daily,True,False,1504.066546,2026-12-23
+12694,buenos-aires-daily-lowest-temperature,Buenos Aires Daily Lowest Temperature,daily_min_temp,daily,True,False,,2026-12-23
+12695,toronto-daily-lowest-temperature,Toronto Daily Lowest Temperature,daily_min_temp,daily,True,False,,2026-12-23
+12696,seattle-daily-lowest-temperature,Seattle Daily Lowest Temperature,daily_min_temp,daily,True,False,,2026-12-23
+12697,dallas-daily-lowest-temperature,Dallas Daily Lowest Temperature,daily_min_temp,daily,True,False,,2026-12-23
+12698,atlanta-daily-lowest-temperature,Atlanta Daily Lowest Temperature,daily_min_temp,daily,True,False,,2026-12-23
+12699,chicago-daily-lowest-temperature,Chicago Daily Lowest Temperature,daily_min_temp,daily,True,False,,2026-12-23
+12702,lucknow-daily-lowest-temperature,Lucknow Daily Lowest Temperature,daily_min_temp,daily,True,False,,2026-12-23
+12704,tel-aviv-daily-lowest-temperature,Tel Aviv Daily Lowest Temperature,daily_min_temp,daily,True,False,,2026-12-23
+12705,singapore-daily-lowest-temperature,Singapore Daily Lowest Temperature,daily_min_temp,daily,True,False,,2026-12-23
+12707,madrid-daily-lowest-temperature,Madrid Daily Lowest Temperature,daily_min_temp,daily,True,False,,2026-12-23
+12709,taipei-daily-lowest-temperature,Taipei Daily Lowest Temperature,daily_min_temp,daily,True,False,,2026-12-23
+12710,chongqing-daily-lowest-temperature,Chongqing Daily Lowest Temperature,daily_min_temp,daily,True,False,,2026-12-23
+12712,wuhan-daily-lowest-temperature,Wuhan Daily Lowest Temperature,daily_min_temp,daily,True,False,,2026-12-23
+12716,denver-daily-lowest-temperature,Denver Daily Lowest Temperature,daily_min_temp,daily,True,False,,2026-12-23
+12717,houston-daily-lowest-temperature,Houston Daily Lowest Temperature,daily_min_temp,daily,True,False,,2026-12-23
+12719,san-francisco-daily-lowest-temperature,San Francisco Daily Lowest Temperature,daily_min_temp,daily,True,False,,2026-12-23
+12721,istanbul-daily-lowest-temperature,Istanbul Daily Lowest Temperature,daily_min_temp,daily,True,False,,2026-12-23
+12723,busan-daily-lowest-temperature,Busan Daily Lowest Temperature,daily_min_temp,daily,True,False,,2026-12-23
+12726,panama-city-daily-lowest-temperature,Panama Daily Lowest Temperature,daily_min_temp,daily,True,False,,2026-12-23
+12727,kuala-lumpur-daily-lowest-temperature,Kuala Lumpur Daily Lowest Temperature,daily_min_temp,daily,True,False,,2026-12-23
+12729,cape-town-daily-lowest-temperature,Cape Town Daily Lowest Temperature,daily_min_temp,daily,True,False,,2026-12-23
+12730,guangzhou-daily-lowest-temperature,Guangzhou Daily Lowest Temperature,daily_min_temp,daily,True,False,,2026-12-23
+12731,jinan-daily-lowest-temperature,Jinan Daily Lowest Temperature,daily_min_temp,daily,True,False,,2026-12-23
+12732,qingdao-daily-lowest-temperature,Qingdao Daily Lowest Temperature,daily_min_temp,daily,True,False,,2026-12-23
+12733,zhengzhou-daily-lowest-temperature,Zhengzhou Daily Lowest Temperature,daily_min_temp,daily,True,False,,2026-12-23
+12735,manila-daily-lowest-temperature,Manila Daily Lowest Temperature,daily_min_temp,daily,True,False,,2026-12-23
+10731,hurricane-landfall-us,Hurricane Landfall US,hurricane,monthly,True,False,,2026-12-23
+10732,hurricane-form,Hurricane Form,hurricane,daily,True,False,,2026-12-23
+10737,named-storm-forms-before-hurricane-season,Named storm forms before hurricane season,hurricane,annual,True,False,,2026-12-23
+12533,daily-rain-location,Daily Rain Location,rain,daily,True,False,8619.919937,2026-12-23
+12687,rain-daily,Where Will It Rain Today?,rain,daily,True,False,6530.503713,2026-12-23
+12744,monthly-precipitation,Monthly Precipitation,rain,monthly,True,False,644.860123,2026-12-23
+10997,ny-precipitation,NY Precipitation,rain,monthly,True,False,,2026-12-23
+10998,seattle-precipitation,Seattle Precipitation,rain,monthly,True,False,,2026-12-23
+11419,london-precipitation,London Precipitation,rain,monthly,True,False,,2026-12-23
+11420,seoul-precipitation,Seoul Precipitation,rain,monthly,True,False,,2026-12-23
+11421,hong-kong-precipitation,Hong Kong Precipitation,rain,monthly,True,False,,2026-12-23
+12231,monthly-precipitation-in-seattle,Monthly Precipitation in Seattle,rain,monthly,True,False,,2026-12-23
+12233,monthly-precipitation-in-london,Monthly Precipitation in London,rain,monthly,True,False,,2026-12-23

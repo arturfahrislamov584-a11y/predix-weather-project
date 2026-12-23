@@ -1,0 +1,24 @@
+# Теневой режим (спринт 5 плана v2): запись стаканов, сделок, наблюдений и цен as_of.
+# Данные не восстанавливаются задним числом — запись идёт с момента запуска (2026-12-23).
+series:
+  - {series_id: 10005, station: configs/stations/klga.yaml}
+  - {series_id: 11367, station: configs/stations/kaus.yaml}
+  - {series_id: 10727, station: configs/stations/kdal.yaml}
+  - {series_id: 10726, station: configs/stations/kord.yaml}
+  - {series_id: 10728, station: configs/stations/kmia.yaml}
+  - {series_id: 10734, station: configs/stations/ksea.yaml}
+  - {series_id: 10730, station: configs/stations/kden.yaml}
+  - {series_id: 10739, station: configs/stations/katl.yaml}
+  - {series_id: 11369, station: configs/stations/khou.yaml}
+intraday:
+  bbo_levels: 5              # топ-N уровней в BBO-снимке (каждые 5 минут)
+  full_every_minutes: 30     # полный стакан раз в 30 минут (:00 и :30)
+  decision_window_minutes: 15  # ±15 минут от моментов решения — всегда полный стакан
+  decision_moments_local: ["T-1 12:00", "T-1 18:00", "T 08:00", "T 12:00"]
+  trades_limit: 200
+prices:
+  lookback_minutes: 30       # окно дозаписи моментов, если запуск был пропущен
+  moments_local: ["T-1 12:00", "T-1 18:00", "T 08:00", "T 12:00"]
+alerts:
+  intraday_stale_minutes: 15
+  prices_stale_minutes: 45

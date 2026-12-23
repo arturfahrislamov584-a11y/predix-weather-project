@@ -1,0 +1,11 @@
+station_id: KATL
+name: "Hartsfield-Jackson Atlanta International Airport"
+external_ids:
+  icao: KATL
+  iem: ATL
+latitude: 33.6367
+longitude: -84.4281
+elevation_m: 313.0
+timezone: America/New_York
+active_from: null
+active_to: null
