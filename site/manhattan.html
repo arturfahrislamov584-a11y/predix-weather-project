@@ -248,6 +248,35 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .sum b.pos{color:var(--copper)}
 .sum b.neg{color:var(--slate)}
 .note{font-size:13px;color:var(--muted);line-height:1.45}
+.field-hint{font-size:13px;color:var(--muted);margin:0 0 2px;line-height:1.45}
+.range-scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:-4px 0 8px;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.chip{min-height:44px;padding:8px 14px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:2px;font-variant-numeric:tabular-nums}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip:hover{border-color:var(--ink)}
+.calc-sentence{margin:0 0 14px;font-size:16px;line-height:1.5;color:var(--ink)}
+.calc-sentence b{font-variant-numeric:tabular-nums}
+.share-hero{border:1px solid var(--copper);background:#fbf1e9;padding:16px 18px;border-radius:2px;display:flex;flex-direction:column;gap:2px;margin-bottom:12px}
+.share-hero>span{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--copper)}
+.share-hero>b{font-size:34px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--ink)}
+.share-hero>b.pos{color:var(--copper)}
+.share-hero>b.neg{color:var(--slate)}
+.share-hero small{font-size:13px;color:var(--muted)}
+.share-hero.neg{border-color:var(--slate);background:#eef1f3}
+.share-hero.neg>span{color:var(--slate)}
+.split-bar{display:flex;height:10px;border-radius:2px;overflow:hidden;margin:2px 0 8px;background:rgba(32,39,36,.08)}
+.split-bar i{display:block;height:100%}
+.split-bar .inv{width:80%;background:var(--copper)}
+.split-bar .team{width:20%;background:var(--slate)}
+.share-hero.neg+.split-bar .inv{background:var(--slate)}
+.split-legend{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:-2px 0 10px}
+.adv{list-style:none;margin:0 0 36px;padding:0}
+.adv-card{border:1px solid var(--line2);background:#fff;padding:20px 20px 16px;border-radius:2px;display:flex;flex-direction:column;gap:8px}
+.adv-card.hot{border-color:var(--copper);background:#fbf1e9}
+.adv-n{font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--copper);font-variant-numeric:tabular-nums}
+.adv-card b{font-family:var(--serif);font-size:21px;line-height:1.2}
+.adv-card p{margin:0;font-size:14px;color:var(--muted);line-height:1.5}
+@media (max-width:700px){.share-hero>b{font-size:28px}}
 .controls .note{margin:0 0 6px}
 .calc-wrap{overflow-x:auto}
 .calc-table{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 8px;font-variant-numeric:tabular-nums}
@@ -585,6 +614,12 @@ html{scroll-behavior:auto}
       <h2 id="pilot-h" class="col-7">Пилот на виртуальном счёте: фиксируем прогноз и каждое решение</h2>
       <p class="col-5 lead">Согласуем период проверки, правила фиксации и формат отчёта до старта. Реальные деньги не используются.</p>
     </div>
+    <ul class="adv grid12 reveal" aria-label="Что получает инвестор">
+      <li class="adv-card hot col-3"><span class="adv-n">01</span><b>80% прибыли пилота</b><p>Ваша доля от результата. Команде остаётся 20% — за модель, данные и инфраструктуру.</p></li>
+      <li class="adv-card col-3"><span class="adv-n">02</span><b>Пилот без вложений</b><p>Сначала проверка на виртуальном счёте: реальные деньги не вносятся, правила и журнал открыты.</p></li>
+      <li class="adv-card col-3"><span class="adv-n">03</span><b>Доля за помощь в реализации</b><p>Помогаете привлекать капитал, подключаете связи или развиваете проект — размер доли обсуждается отдельно и фиксируется до старта.</p></li>
+      <li class="adv-card col-3"><span class="adv-n">04</span><b>Вы видите каждую сделку</b><p>Журнал решений, момент фиксации прогноза и правила сверки — прозрачны с первого дня.</p></li>
+    </ul>
     <ul class="terms grid12 reveal">
       <li class="col-3"><b>Виртуальный счёт</b><span>Учитываются те же цены и издержки, но реальные деньги не вносятся.</span></li>
       <li class="col-3"><b>Момент фиксации прогноза</b><span>Прогноз фиксируется в 12:00 по местному времени города, до расчёта события, и не меняется задним числом.</span></li>
@@ -593,18 +628,33 @@ html{scroll-behavior:auto}
     </ul>
     <div class="calc-block grid12 reveal">
       <div class="col-7 controls">
-        <h3>Калькулятор долей</h3>
-        <p class="note">Иллюстрация, не прогноз доходности.</p>
+        <h3>Калькулятор: сколько вы получите</h3>
+        <p class="note">Иллюстрация, не прогноз доходности. Доли 80/20 применяются к результату пилота.</p>
         <label for="capRange">Капитал пилота <output id="capOut" for="capRange">$25 000</output></label>
+        <p class="field-hint">Расчётная сумма на виртуальном счёте — реальные деньги не вносятся.</p>
         <input type="range" id="capRange" min="5000" max="100000" step="1000" value="25000" aria-label="Капитал пилота" aria-valuetext="$25 000">
-        <label for="resRange">Условный результат <output id="resOut" for="resRange">0%</output></label>
-        <input type="range" id="resRange" min="-20" max="40" step="1" value="0" aria-label="Условный результат в процентах" aria-valuetext="0%">
+        <label for="resRange">Результат пилота за период <output id="resOut" for="resRange">+10%</output></label>
+        <p class="field-hint">Сколько пилот заработал (+) или потерял (−) в % от капитала.</p>
+        <input type="range" id="resRange" min="-20" max="40" step="1" value="10" aria-label="Результат пилота в процентах от капитала" aria-valuetext="+10%">
+        <div class="range-scale" aria-hidden="true"><span>−20% · убыток</span><span>0%</span><span>+40% · прибыль</span></div>
+        <div class="chips" role="group" aria-label="Быстрые сценарии результата">
+          <button type="button" class="chip" id="chipNeg10" data-res="-10" aria-pressed="false">−10%</button>
+          <button type="button" class="chip" id="chip0" data-res="0" aria-pressed="false">0%</button>
+          <button type="button" class="chip" id="chip10" data-res="10" aria-pressed="true">+10%</button>
+          <button type="button" class="chip" id="chip20" data-res="20" aria-pressed="false">+20%</button>
+        </div>
       </div>
       <div class="col-5 calc-results">
-        <div class="sum"><span>Итог пилота</span><b id="outTotal">$0</b></div>
-        <div class="sum inv"><span>Инвестор · 80%</span><b id="outInv">$0</b></div>
-        <div class="sum"><span>Команда · 20%</span><b id="outTeam">$0</b></div>
-        <p class="note" id="outWord" style="margin-top:12px">Нулевой сценарий: ни прибыли, ни убытка.</p>
+        <p class="calc-sentence" id="calcSentence">При капитале $25 000 и результате +10% пилот заработает <b>$2 500</b>.</p>
+        <div class="share-hero" id="shareHero">
+          <span>Ваша доля · инвестор · 80%</span>
+          <b id="outInv" class="pos">+$2 000</b>
+          <small id="outInvWord">прибыль инвестора</small>
+        </div>
+        <div class="split-bar" aria-hidden="true"><i class="inv"></i><i class="team"></i></div>
+        <p class="split-legend" aria-hidden="true"><span>Инвестор · 80%</span><span>Команда · 20%</span></p>
+        <div class="sum"><span>Команда · 20%</span><b id="outTeam">+$500</b></div>
+        <div class="sum"><span>Итог пилота</span><b id="outTotal">+$2 500</b></div>
       </div>
     </div>
     <div class="calc-wrap">
@@ -692,7 +742,7 @@ html{scroll-behavior:auto}
   <div class="wrap cta-in">
     <p class="eyebrow">Пилот</p>
     <h2 id="cta-h">Обсудить пилот</h2>
-    <p>Согласуем период проверки, правила фиксации и формат отчёта. Пилот идёт на виртуальном счёте — реальные деньги не используются.</p>
+    <p>Согласуем период проверки, правила фиксации и формат отчёта. Доля инвестора — 80% прибыли пилота; за помощь в реализации предусмотрена отдельная доля по договорённости. Пилот идёт на виртуальном счёте.</p>
     <div class="cta-actions">
       <a class="btn" href="index.html">Обсудить пилот ↗</a>
       <a class="link" href="index.html">Исследовательская версия →</a>
@@ -876,32 +926,51 @@ html{scroll-behavior:auto}
   var outTotal = doc.getElementById('outTotal');
   var outInv = doc.getElementById('outInv');
   var outTeam = doc.getElementById('outTeam');
-  var outWord = doc.getElementById('outWord');
+  var outInvWord = doc.getElementById('outInvWord');
+  var calcSentence = doc.getElementById('calcSentence');
+  var shareHero = doc.getElementById('shareHero');
+  var chips = Array.prototype.slice.call(doc.querySelectorAll('.chip'));
   function group(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
   function fmtMoney(v) {
     var abs = group(Math.round(Math.abs(v)));
     return (v > 0 ? '+' : (v < 0 ? '−' : '')) + '$' + abs;
   }
+  function fmtAbs(v) { return '$' + group(Math.round(Math.abs(v))); }
   function fmtPct(v) { return (v > 0 ? '+' : (v < 0 ? '−' : '')) + Math.abs(v) + '%'; }
   function updateCalc() {
     var c = Number(cap.value), r = Number(res.value);
     var total = c * r / 100, inv = total * 0.8, team = total * 0.2;
+    var cls = total > 0 ? 'pos' : (total < 0 ? 'neg' : '');
     capOut.textContent = '$' + group(c);
     resOut.textContent = fmtPct(r);
     outTotal.textContent = fmtMoney(total);
     outInv.textContent = fmtMoney(inv);
     outTeam.textContent = fmtMoney(team);
-    var cls = total > 0 ? 'pos' : (total < 0 ? 'neg' : '');
     [outTotal, outInv, outTeam].forEach(function (el) {
       el.classList.remove('pos', 'neg');
       if (cls) el.classList.add(cls);
     });
-    outWord.textContent = total > 0
-      ? 'Сценарий роста: доли 80/20 применяются к прибыли.'
-      : (total < 0 ? 'Сценарий убытка: доли 80/20 применяются к убытку.' : 'Нулевой сценарий: ни прибыли, ни убытка.');
+    shareHero.classList.toggle('neg', total < 0);
+    outInvWord.textContent = total > 0 ? 'прибыль инвестора' : (total < 0 ? 'убыток инвестора' : 'результат инвестора');
+    if (total > 0) {
+      calcSentence.innerHTML = 'При капитале $' + group(c) + ' и результате ' + fmtPct(r) + ' пилот заработает <b>' + fmtAbs(total) + '</b>.';
+    } else if (total < 0) {
+      calcSentence.innerHTML = 'При капитале $' + group(c) + ' и результате ' + fmtPct(r) + ' пилот потеряет <b>' + fmtAbs(total) + '</b>.';
+    } else {
+      calcSentence.innerHTML = 'При капитале $' + group(c) + ' и результате 0% пилот не заработает и не потеряет.';
+    }
+    chips.forEach(function (chip) {
+      chip.setAttribute('aria-pressed', Number(chip.getAttribute('data-res')) === r ? 'true' : 'false');
+    });
     cap.setAttribute('aria-valuetext', '$' + group(c));
     res.setAttribute('aria-valuetext', fmtPct(r));
   }
+  chips.forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      res.value = chip.getAttribute('data-res');
+      updateCalc();
+    });
+  });
   cap.addEventListener('input', updateCalc);
   res.addEventListener('input', updateCalc);
   updateCalc();
