@@ -277,6 +277,23 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .adv-card b{font-family:var(--serif);font-size:21px;line-height:1.2}
 .adv-card p{margin:0;font-size:14px;color:var(--muted);line-height:1.5}
 @media (max-width:700px){.share-hero>b{font-size:28px}}
+.scenario-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 14px}
+.scenario-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:58px;padding:9px 12px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;cursor:pointer;border-radius:2px;text-align:left}
+.scenario-btn b{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
+.scenario-btn small{font-size:12px;color:var(--muted)}
+.scenario-btn[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.scenario-btn[aria-selected="true"] small{color:rgba(255,255,255,.75)}
+.scenario-btn:hover{border-color:var(--ink)}
+.scenario-btn[aria-selected="true"]:hover{border-color:var(--ink)}
+.share-row{display:grid;grid-template-columns:1.12fr .88fr;gap:12px;margin:0 0 12px;align-items:stretch}
+.share-row .share-hero{margin-bottom:0}
+.share-mini{border:1px solid var(--line2);background:#fff;padding:16px 18px;border-radius:2px;display:flex;flex-direction:column;gap:2px}
+.share-mini>span{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.share-mini>b{font-size:26px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--ink)}
+.share-mini>b.pos{color:var(--copper)}
+.share-mini>b.neg{color:var(--slate)}
+.share-mini small{font-size:13px;color:var(--muted)}
+@media (max-width:700px){.scenario-tabs{grid-template-columns:repeat(2,1fr)}.share-row{grid-template-columns:1fr}}
 .controls .note{margin:0 0 6px}
 .calc-wrap{overflow-x:auto}
 .calc-table{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 8px;font-variant-numeric:tabular-nums}
@@ -626,49 +643,43 @@ html{scroll-behavior:auto}
       <li class="col-3"><b>Журнал решений</b><span>Каждое решение: событие, вероятность модели, цена, размер и причина — записывается в журнал.</span></li>
       <li class="col-3"><b>Правила сверки</b><span>Исход определяется по официальным наблюдениям станции из правил рынка; расчёт сверяется один в один.</span></li>
     </ul>
-    <div class="calc-block grid12 reveal">
-      <div class="col-7 controls">
-        <h3>Калькулятор: сколько вы получите</h3>
-        <p class="note">Иллюстрация, не прогноз доходности. Доли 80/20 применяются к результату пилота.</p>
-        <label for="capRange">Капитал пилота <output id="capOut" for="capRange">$25 000</output></label>
-        <p class="field-hint">Расчётная сумма на виртуальном счёте — реальные деньги не вносятся.</p>
-        <input type="range" id="capRange" min="5000" max="100000" step="1000" value="25000" aria-label="Капитал пилота" aria-valuetext="$25 000">
-        <label for="resRange">Результат пилота за период <output id="resOut" for="resRange">+10%</output></label>
-        <p class="field-hint">Сколько пилот заработал (+) или потерял (−) в % от капитала.</p>
-        <input type="range" id="resRange" min="-20" max="40" step="1" value="10" aria-label="Результат пилота в процентах от капитала" aria-valuetext="+10%">
-        <div class="range-scale" aria-hidden="true"><span>−20% · убыток</span><span>0%</span><span>+40% · прибыль</span></div>
-        <div class="chips" role="group" aria-label="Быстрые сценарии результата">
-          <button type="button" class="chip" id="chipNeg10" data-res="-10" aria-pressed="false">−10%</button>
-          <button type="button" class="chip" id="chip0" data-res="0" aria-pressed="false">0%</button>
-          <button type="button" class="chip" id="chip10" data-res="10" aria-pressed="true">+10%</button>
-          <button type="button" class="chip" id="chip20" data-res="20" aria-pressed="false">+20%</button>
+    <div class="calc-block grid12 reveal" id="calc">
+      <div class="col-5 controls">
+        <h3>Сколько вы получите</h3>
+        <p class="note">Капитал пилота — $25 000 на виртуальном счёте. Выберите результат за период — покажем, сколько получите вы и сколько команда. Иллюстрация, не прогноз доходности.</p>
+        <div class="scenario-tabs" role="tablist" aria-label="Результат пилота за период">
+          <button type="button" class="scenario-btn" id="scNeg10" role="tab" aria-selected="false" data-res="-10" tabindex="-1"><b>−10%</b><small>убыток</small></button>
+          <button type="button" class="scenario-btn" id="sc0" role="tab" aria-selected="false" data-res="0" tabindex="-1"><b>0%</b><small>без прибыли</small></button>
+          <button type="button" class="scenario-btn" id="sc10" role="tab" aria-selected="true" data-res="10" tabindex="0"><b>+10%</b><small>прибыль</small></button>
+          <button type="button" class="scenario-btn" id="sc20" role="tab" aria-selected="false" data-res="20" tabindex="-1"><b>+20%</b><small>прибыль</small></button>
         </div>
-      </div>
-      <div class="col-5 calc-results">
-        <p class="calc-sentence" id="calcSentence">При капитале $25 000 и результате +10% пилот заработает <b>$2 500</b>.</p>
-        <div class="share-hero" id="shareHero">
-          <span>Ваша доля · инвестор · 80%</span>
-          <b id="outInv" class="pos">+$2 000</b>
-          <small id="outInvWord">прибыль инвестора</small>
+        <p class="calc-sentence" id="calcSentence" aria-live="polite">На капитал $25 000 пилот заработал <b>+$2 500</b> (+10%). Ваша доля 80% — <b>+$2 000</b>, доля команды 20% — <b>+$500</b>.</p>
+        <div class="share-row">
+          <div class="share-hero" id="shareHero">
+            <span>Вы получаете · инвестор · 80%</span>
+            <b id="outInv" class="pos">+$2 000</b>
+            <small id="outInvWord">прибыль инвестора</small>
+          </div>
+          <div class="share-mini">
+            <span>Команда · 20%</span>
+            <b id="outTeam">+$500</b>
+            <small>доля команды</small>
+          </div>
         </div>
-        <div class="split-bar" aria-hidden="true"><i class="inv"></i><i class="team"></i></div>
-        <p class="split-legend" aria-hidden="true"><span>Инвестор · 80%</span><span>Команда · 20%</span></p>
-        <div class="sum"><span>Команда · 20%</span><b id="outTeam">+$500</b></div>
         <div class="sum"><span>Итог пилота</span><b id="outTotal">+$2 500</b></div>
       </div>
+      <div class="col-7">
+        <figure class="chart-card">
+          <figcaption>
+            <h3 class="chart-t">Кто сколько получит</h3>
+            <p class="chart-meta">Суммы в долларах от результата пилота · инвестор 80% / команда 20%</p>
+          </figcaption>
+          <div class="chart-box short"><canvas id="splitChart" role="img" aria-label="Столбчатая диаграмма: вы получаете +$2 000, команда получает +$500"></canvas></div>
+          <p class="chart-vals" id="splitVals"><span><i class="dot copper" aria-hidden="true"></i>Вы · инвестор 80% <b>+$2 000</b></span><span><i class="dot slate" aria-hidden="true"></i>Команда 20% <b>+$500</b></span></p>
+          <p class="note">Доли 80/20 применяются к результату пилота. Для убытка предполагается такое же распределение — условия подтвердим в правилах пилота.</p>
+        </figure>
+      </div>
     </div>
-    <div class="calc-wrap">
-      <table class="calc-table">
-        <caption class="sr">Примеры расчёта долей при капитале $25 000</caption>
-        <thead><tr><th>Капитал</th><th>Сценарий</th><th>Итог</th><th>Инвестор 80%</th><th>Команда 20%</th></tr></thead>
-        <tbody>
-          <tr><td>$25 000</td><td>−10%</td><td class="neg">−$2 500</td><td class="neg">−$2 000</td><td class="neg">−$500</td></tr>
-          <tr><td>$25 000</td><td>0%</td><td>$0</td><td>$0</td><td>$0</td></tr>
-          <tr><td>$25 000</td><td>+10%</td><td class="pos">+$2 500</td><td class="pos">+$2 000</td><td class="pos">+$500</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="note">Для отрицательного сценария предполагается такое же распределение убытка (80/20); условия нужно подтвердить в правилах пилота. Доли применяются к результату пилота.</p>
   </div>
 </section>
 <section class="sec" id="plan" aria-labelledby="plan-h">
@@ -919,61 +930,72 @@ html{scroll-behavior:auto}
   if (mqMobile && mqMobile.addEventListener) mqMobile.addEventListener('change', placePanel);
   selectStep(0);
 
-  var cap = doc.getElementById('capRange');
-  var res = doc.getElementById('resRange');
-  var capOut = doc.getElementById('capOut');
-  var resOut = doc.getElementById('resOut');
-  var outTotal = doc.getElementById('outTotal');
-  var outInv = doc.getElementById('outInv');
-  var outTeam = doc.getElementById('outTeam');
-  var outInvWord = doc.getElementById('outInvWord');
+  var scenBtns = Array.prototype.slice.call(doc.querySelectorAll('.scenario-btn'));
   var calcSentence = doc.getElementById('calcSentence');
   var shareHero = doc.getElementById('shareHero');
-  var chips = Array.prototype.slice.call(doc.querySelectorAll('.chip'));
+  var outInv = doc.getElementById('outInv');
+  var outInvWord = doc.getElementById('outInvWord');
+  var outTeam = doc.getElementById('outTeam');
+  var outTotal = doc.getElementById('outTotal');
+  var splitVals = doc.getElementById('splitVals');
+  var splitCanvas = doc.getElementById('splitChart');
+  var splitChart = null;
+  var CAPITAL = 25000;
   function group(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
   function fmtMoney(v) {
     var abs = group(Math.round(Math.abs(v)));
     return (v > 0 ? '+' : (v < 0 ? '−' : '')) + '$' + abs;
   }
-  function fmtAbs(v) { return '$' + group(Math.round(Math.abs(v))); }
   function fmtPct(v) { return (v > 0 ? '+' : (v < 0 ? '−' : '')) + Math.abs(v) + '%'; }
-  function updateCalc() {
-    var c = Number(cap.value), r = Number(res.value);
-    var total = c * r / 100, inv = total * 0.8, team = total * 0.2;
+  function updateScenario() {
+    var active = scenBtns.filter(function (b) { return b.getAttribute('aria-selected') === 'true'; })[0];
+    var r = active ? Number(active.getAttribute('data-res')) : 10;
+    var total = CAPITAL * r / 100, inv = total * 0.8, team = total * 0.2;
     var cls = total > 0 ? 'pos' : (total < 0 ? 'neg' : '');
-    capOut.textContent = '$' + group(c);
-    resOut.textContent = fmtPct(r);
-    outTotal.textContent = fmtMoney(total);
     outInv.textContent = fmtMoney(inv);
     outTeam.textContent = fmtMoney(team);
-    [outTotal, outInv, outTeam].forEach(function (el) {
+    outTotal.textContent = fmtMoney(total);
+    [outInv, outTeam, outTotal].forEach(function (el) {
       el.classList.remove('pos', 'neg');
       if (cls) el.classList.add(cls);
     });
     shareHero.classList.toggle('neg', total < 0);
     outInvWord.textContent = total > 0 ? 'прибыль инвестора' : (total < 0 ? 'убыток инвестора' : 'результат инвестора');
     if (total > 0) {
-      calcSentence.innerHTML = 'При капитале $' + group(c) + ' и результате ' + fmtPct(r) + ' пилот заработает <b>' + fmtAbs(total) + '</b>.';
+      calcSentence.innerHTML = 'На капитал $25 000 пилот заработал <b>' + fmtMoney(total) + '</b> (' + fmtPct(r) + '). Ваша доля 80% — <b>' + fmtMoney(inv) + '</b>, доля команды 20% — <b>' + fmtMoney(team) + '</b>.';
     } else if (total < 0) {
-      calcSentence.innerHTML = 'При капитале $' + group(c) + ' и результате ' + fmtPct(r) + ' пилот потеряет <b>' + fmtAbs(total) + '</b>.';
+      calcSentence.innerHTML = 'На капитал $25 000 пилот потерял <b>' + fmtMoney(total) + '</b> (' + fmtPct(r) + '). Ваша доля 80% — <b>' + fmtMoney(inv) + '</b>, доля команды 20% — <b>' + fmtMoney(team) + '</b>.';
     } else {
-      calcSentence.innerHTML = 'При капитале $' + group(c) + ' и результате 0% пилот не заработает и не потеряет.';
+      calcSentence.innerHTML = 'На капитал $25 000 пилот ничего не заработал и не потерял (0%). Доли 80/20 — $0.';
     }
-    chips.forEach(function (chip) {
-      chip.setAttribute('aria-pressed', Number(chip.getAttribute('data-res')) === r ? 'true' : 'false');
-    });
-    cap.setAttribute('aria-valuetext', '$' + group(c));
-    res.setAttribute('aria-valuetext', fmtPct(r));
+    if (splitVals) {
+      splitVals.innerHTML = '<span><i class="dot copper" aria-hidden="true"></i>Вы · инвестор 80% <b>' + fmtMoney(inv) + '</b></span><span><i class="dot slate" aria-hidden="true"></i>Команда 20% <b>' + fmtMoney(team) + '</b></span>';
+    }
+    if (splitChart) {
+      var maxAbs = Math.max(Math.abs(inv), Math.abs(team), 100);
+      splitChart.data.datasets[0].data = [inv, team];
+      splitChart.options.scales.x.min = total < 0 ? -maxAbs * 1.45 : 0;
+      splitChart.options.scales.x.max = total < 0 ? 0 : maxAbs * 1.45;
+      splitChart.update();
+      splitCanvas.setAttribute('aria-label', 'Столбчатая диаграмма: вы получаете ' + fmtMoney(inv) + ', команда получает ' + fmtMoney(team));
+    }
   }
-  chips.forEach(function (chip) {
-    chip.addEventListener('click', function () {
-      res.value = chip.getAttribute('data-res');
-      updateCalc();
+  scenBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      scenBtns.forEach(function (b) {
+        b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+        b.tabIndex = b === btn ? 0 : -1;
+      });
+      updateScenario();
+    });
+    btn.addEventListener('keydown', function (e) {
+      var idx = scenBtns.indexOf(btn), next = null;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (idx + 1) % scenBtns.length;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (idx - 1 + scenBtns.length) % scenBtns.length;
+      if (next !== null) { e.preventDefault(); scenBtns[next].focus(); scenBtns[next].click(); }
     });
   });
-  cap.addEventListener('input', updateCalc);
-  res.addEventListener('input', updateCalc);
-  updateCalc();
+  updateScenario();
 
   if (window.Chart) {
     Chart.defaults.font.family = 'Manrope, system-ui, sans-serif';
@@ -1027,6 +1049,51 @@ html{scroll-behavior:auto}
         data: { labels: ['Климат. норма', 'Прогноз NWP', 'С поправкой'], datasets: [{ data: [6.2, 2.5, 2.1], backgroundColor: ['#B9B3A8', '#56616A', '#93482B'], borderRadius: 2, barThickness: 26 }] },
         options: barOpts(7, 2)
       });
+    }
+    var splitPlugin = {
+      id: 'mhSplitLabels',
+      afterDatasetsDraw: function (chart) {
+        var ctx = chart.ctx;
+        chart.data.datasets.forEach(function (ds, i) {
+          var meta = chart.getDatasetMeta(i);
+          meta.data.forEach(function (bar, idx) {
+            var v = Number(ds.data[idx]) || 0;
+            if (!isFinite(bar.x)) return;
+            var lab = (v > 0 ? '+' : (v < 0 ? '−' : '')) + '$' + String(Math.round(Math.abs(v))).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+            ctx.save();
+            ctx.font = '800 15px Manrope, system-ui, sans-serif';
+            ctx.fillStyle = v < 0 ? '#56616A' : '#202724';
+            ctx.textAlign = v >= 0 ? 'left' : 'right';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(lab, bar.x + (v >= 0 ? 10 : -10), bar.y);
+            ctx.restore();
+          });
+        });
+      }
+    };
+    if (splitCanvas) {
+      splitChart = new Chart(splitCanvas, {
+        type: 'bar',
+        plugins: [splitPlugin],
+        data: {
+          labels: ['Вы · инвестор 80%', 'Команда · 20%'],
+          datasets: [{ data: [2000, 500], backgroundColor: ['#93482B', '#56616A'], borderRadius: 2, barThickness: 34 }]
+        },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          animation: anim,
+          layout: { padding: { right: 16, left: 16 } },
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: function (ctx) { return ' ' + String(ctx.parsed.x).replace('.', ',') + ' $'; } } }
+          },
+          scales: {
+            x: { beginAtZero: true, min: 0, max: 2800, ticks: { display: false }, grid: { color: 'rgba(32,39,36,.08)' }, border: { display: false } },
+            y: { grid: { display: false }, ticks: { font: { family: 'Manrope, system-ui, sans-serif', size: 13, weight: '600' }, color: '#202724' }, border: { display: false } }
+          }
+        }
+      });
+      updateScenario();
     }
   }
 
