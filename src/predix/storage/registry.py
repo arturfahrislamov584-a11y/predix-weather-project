@@ -9,7 +9,7 @@ from pathlib import Path
 
 from ..audit.http import RawResponse
 from ..audit.polymarket import outcome_winner
-from ..audit.ranges import parse_range_label
+from ..audit.ranges import parse_range_label, parse_range_label_with_unit
 from ..domain.models import ResolutionProfile, Station
 
 TABLES = [
@@ -281,20 +281,22 @@ class Registry:
         now = utc_now()
         count = 0
         for idx, m in enumerate(markets):
-            bounds = parse_range_label(m.get("label"))
-            lower = bounds[0] if bounds else None
-            upper = bounds[1] if bounds else None
+            parsed = parse_range_label_with_unit(m.get("label"))
+            lower = parsed[0] if parsed else None
+            upper = parsed[1] if parsed else None
+            unit = parsed[2] if parsed else (m.get("unit") or "F")
+            exact = parsed[3] if parsed else False
             self.conn.execute(
                 """
                 INSERT INTO outcomes(event_id, outcome_id, label, question, lower, upper,
                     lower_inclusive, upper_inclusive, unit, sort_order, market_id, condition_id,
                     token_yes, token_no, tick_size, min_order_size, volume, neg_risk, fees_enabled,
                     fee_rate, fee_taker_only, accepting_orders, closed, winner, resolution_source, updated_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'F', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(event_id, outcome_id) DO UPDATE SET
                     label=excluded.label, question=excluded.question, lower=excluded.lower,
                     upper=excluded.upper, lower_inclusive=excluded.lower_inclusive,
-                    upper_inclusive=excluded.upper_inclusive, sort_order=excluded.sort_order,
+                    upper_inclusive=excluded.upper_inclusive, unit=excluded.unit, sort_order=excluded.sort_order,
                     market_id=excluded.market_id, condition_id=excluded.condition_id,
                     token_yes=excluded.token_yes, token_no=excluded.token_no,
                     tick_size=excluded.tick_size, min_order_size=excluded.min_order_size,
@@ -312,7 +314,8 @@ class Registry:
                     str(lower) if lower is not None else None,
                     str(upper) if upper is not None else None,
                     1 if lower is not None else 0,
-                    1 if upper is not None else 0,
+                    0 if (exact or upper is None) else 1,
+                    unit,
                     idx + 1,
                     str(m.get("market_id")),
                     m.get("condition_id"),

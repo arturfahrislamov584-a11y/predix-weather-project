@@ -51,6 +51,14 @@ def _dec_or_none(value) -> Decimal | None:
         return None
 
 
+def _row_unit(row) -> str:
+    try:
+        value = row["unit"]
+    except (IndexError, KeyError):
+        return "F"
+    return str(value).upper() if value else "F"
+
+
 def _outcomes_from_rows(rows) -> tuple[list[Outcome], list[str]]:
     """Строки outcomes → модели Outcome и список неразобранных подписей."""
     outcomes: list[Outcome] = []
@@ -69,7 +77,7 @@ def _outcomes_from_rows(rows) -> tuple[list[Outcome], list[str]]:
                 upper=hi,
                 lower_inclusive=bool(r["lower_inclusive"]) if lo is not None else False,
                 upper_inclusive=bool(r["upper_inclusive"]) if hi is not None else False,
-                unit="F",
+                unit=_row_unit(r),
                 sort_order=int(r["sort_order"]) if r["sort_order"] is not None else idx + 1,
             )
         )

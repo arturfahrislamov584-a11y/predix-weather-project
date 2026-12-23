@@ -1,0 +1,11 @@
+# Кандидат для международного города (°C). Внешние идентификаторы и правила уточняются при аудите.
+station_id: NZWN
+name: "Wellington International Airport"
+external_ids:
+  icao: NZWN
+latitude: -41.3272
+longitude: 174.8053
+elevation_m: 12.0
+timezone: Pacific/Auckland
+active_from: null
+active_to: null
