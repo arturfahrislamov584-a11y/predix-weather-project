@@ -1,0 +1,106 @@
+# Профиль по подписям рынков серии tokyo-daily-weather (Polymarket), событие 23.12.2026:
+# «7°C or below», «8°C» … «16°C», «17°C or higher». Станция — Tokyo Haneda Airport (RJTT).
+# Текст правил не зафиксирован, статус RULES_PARSED; RULES_VERIFIED ставит только человек после проверки.
+profile_id: rjtt_daily_max
+version: 1
+station_id: RJTT
+product: "суточный максимум температуры по данным станции RJTT (Tokyo Haneda Airport), °C"
+unit: C
+precision: 0
+rounding: null
+aggregation: max
+day_boundary: local_midnight
+rules_url: "https://polymarket.com/event/highest-temperature-in-tokyo-on-december-23-2026"
+rules_text: null
+rules_text_sha256: null
+status: RULES_PARSED
+label_validation: UNVALIDATED
+outcomes:
+  - outcome_id: le_7
+    label: "7°C or below"
+    lower: null
+    upper: 7
+    lower_inclusive: false
+    upper_inclusive: true
+    unit: C
+    sort_order: 1
+  - outcome_id: "8"
+    label: "8°C"
+    lower: 8
+    upper: 9
+    lower_inclusive: true
+    upper_inclusive: false
+    unit: C
+    sort_order: 2
+  - outcome_id: "9"
+    label: "9°C"
+    lower: 9
+    upper: 10
+    lower_inclusive: true
+    upper_inclusive: false
+    unit: C
+    sort_order: 3
+  - outcome_id: "10"
+    label: "10°C"
+    lower: 10
+    upper: 11
+    lower_inclusive: true
+    upper_inclusive: false
+    unit: C
+    sort_order: 4
+  - outcome_id: "11"
+    label: "11°C"
+    lower: 11
+    upper: 12
+    lower_inclusive: true
+    upper_inclusive: false
+    unit: C
+    sort_order: 5
+  - outcome_id: "12"
+    label: "12°C"
+    lower: 12
+    upper: 13
+    lower_inclusive: true
+    upper_inclusive: false
+    unit: C
+    sort_order: 6
+  - outcome_id: "13"
+    label: "13°C"
+    lower: 13
+    upper: 14
+    lower_inclusive: true
+    upper_inclusive: false
+    unit: C
+    sort_order: 7
+  - outcome_id: "14"
+    label: "14°C"
+    lower: 14
+    upper: 15
+    lower_inclusive: true
+    upper_inclusive: false
+    unit: C
+    sort_order: 8
+  - outcome_id: "15"
+    label: "15°C"
+    lower: 15
+    upper: 16
+    lower_inclusive: true
+    upper_inclusive: false
+    unit: C
+    sort_order: 9
+  - outcome_id: "16"
+    label: "16°C"
+    lower: 16
+    upper: 17
+    lower_inclusive: true
+    upper_inclusive: false
+    unit: C
+    sort_order: 10
+  - outcome_id: ge_17
+    label: "17°C or higher"
+    lower: 17
+    upper: null
+    lower_inclusive: true
+    upper_inclusive: false
+    unit: C
+    sort_order: 11

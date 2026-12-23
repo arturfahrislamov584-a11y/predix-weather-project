@@ -1,0 +1,11 @@
+# Кандидат для международного города (°C). Внешние идентификаторы и правила уточняются при аудите.
+station_id: RJTT
+name: "Tokyo Haneda Airport"
+external_ids:
+  icao: RJTT
+latitude: 35.5494
+longitude: 139.7798
+elevation_m: 6.0
+timezone: Asia/Tokyo
+active_from: null
+active_to: null

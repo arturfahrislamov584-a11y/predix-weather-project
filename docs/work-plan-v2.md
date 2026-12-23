@@ -7,7 +7,7 @@
 > `job intraday` / `job prices` / `job daily-cities`, расписание `scripts/schedule_shadow_mode.ps1`, миграция 0005);
 > спринт 4 — сделано 2026-12-23 (NO-покупка через книгу NO-токена, лимит риска на событие из `go_no_go.yaml`,
 > `predix reconcile` с SETTLEMENT/VOID/DISPUTED/MISSING, T09–T12, 79 тестов); спринт 6 — начат: `predix evaluate h3` и предварительный отчёт `reports/eval/h3.md` (окно final_test пока не заморожено — по плану оно фиксируется перед стартом итогового теста);
-> международные города °C — Wellington (NZWN): парсер °C, профиль nzwn_daily_max v1, контракты, факты IEM ASOS 2025–2026, прогнозы ECMWF+GFS, оценка MVP (reports/eval/mvp_nzwn.md); остальные города °C и min-temp серии — не начаты.
+> международные города °C — Wellington (NZWN): парсер °C, профиль nzwn_daily_max v1, контракты, факты IEM ASOS 2025–2026, прогнозы ECMWF+GFS, оценка MVP (reports/eval/mvp_nzwn.md); добавлен Tokyo (RJTT): профиль rjtt_daily_max v1, 30/30 аудит, оценка MVP (reports/eval/mvp_rjtt.md); остальные города °C и min-temp серии — не начаты.
 
 - Дата: 2026-12-23 (после разведки рынков `reports/landscape/market_landscape.md`).
 - Основание: этапы 0–3 закрыты в объёме MVP по одному городу KLGA/NYC (см. `reports/PROJECT_OVERVIEW.md`).
