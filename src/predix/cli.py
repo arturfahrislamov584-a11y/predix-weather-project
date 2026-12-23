@@ -1000,3 +1000,29 @@ def dashboard_cmd(out_path: Path, db_path: Path) -> None:
 
     path = write_dashboard(out_path, data_dir=Path("data"), db_path=db_path)
     click.echo(f"written: {path}")
+
+
+@evaluate.command("h3")
+@click.option("--start", "start_s", required=True, help="Начало окна (UTC), YYYY-MM-DD")
+@click.option("--end", "end_s", required=True, help="Конец окна (UTC), YYYY-MM-DD (включительно)")
+@click.option("--window-min", type=int, default=30, show_default=True, help="Окно реакции, минуты")
+@click.option("--max-lag-min", type=int, default=120, show_default=True,
+              help="Максимальная задержка появления наблюдения в системе, минуты")
+@click.option("--db", "db_path", type=_DB_PATH, default=Path("data/predix.db"), show_default=True)
+def evaluate_h3_cmd(start_s: str, end_s: str, window_min: int, max_lag_min: int, db_path: Path) -> None:
+    """H3: реакция цен на новые наблюдения METAR (задержка/проскальзывание), предварительно."""
+    import json as _json
+    from datetime import date as _date
+
+    from .models.h3 import run_h3_evaluation
+    from .storage.registry import Registry
+
+    registry = Registry(db_path)
+    res = run_h3_evaluation(
+        registry, start=_date.fromisoformat(start_s), end=_date.fromisoformat(end_s),
+        window_minutes=window_min, max_lag_minutes=max_lag_min,
+        out_dir=Path("reports/eval"), data_dir=Path("data/eval"),
+    )
+    click.echo("written: reports/eval/h3.md")
+    click.echo(_json.dumps(res["summary"], ensure_ascii=False, default=str))
+    registry.close()

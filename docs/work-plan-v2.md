@@ -6,7 +6,7 @@
 > город на T-1 12:00, H1 и H2 в `reports/eval/mvp_multi_city.md`); спринт 5 — запущено (теневой режим:
 > `job intraday` / `job prices` / `job daily-cities`, расписание `scripts/schedule_shadow_mode.ps1`, миграция 0005);
 > спринт 4 — сделано 2026-12-23 (NO-покупка через книгу NO-токена, лимит риска на событие из `go_no_go.yaml`,
-> `predix reconcile` с SETTLEMENT/VOID/DISPUTED/MISSING, T09–T12, 79 тестов); спринт 6 (H3, итоговый тест) — впереди;
+> `predix reconcile` с SETTLEMENT/VOID/DISPUTED/MISSING, T09–T12, 79 тестов); спринт 6 — начат: `predix evaluate h3` и предварительный отчёт `reports/eval/h3.md` (окно final_test пока не заморожено — по плану оно фиксируется перед стартом итогового теста);
 > международные города °C и min-temp серии — не начаты.
 
 - Дата: 2026-12-23 (после разведки рынков `reports/landscape/market_landscape.md`).
