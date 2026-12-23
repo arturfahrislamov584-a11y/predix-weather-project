@@ -34,6 +34,7 @@ TABLES = [
     "ledger",
     "weather_series",
     "job_alerts",
+    "order_settlements",
 ]
 
 
@@ -787,10 +788,11 @@ class Registry:
         return row is not None
 
     # --- decisions / paper trading -----------------------------------------
-    def latest_market_snapshots(self, event_id: str) -> list[dict]:
-        """Последние снимки YES-книг всех диапазонов события (один fetched_at)."""
+    def latest_market_snapshots(self, event_id: str, side: str = "YES") -> list[dict]:
+        """Последние снимки книг всех диапазонов события для стороны YES или NO (один fetched_at)."""
         row = self.conn.execute(
-            "SELECT MAX(fetched_at) AS ts FROM market_snapshots WHERE event_id=?", (event_id,)
+            "SELECT MAX(fetched_at) AS ts FROM market_snapshots WHERE event_id=? AND side=?",
+            (event_id, side),
         ).fetchone()
         if not row or not row["ts"]:
             return []
@@ -799,9 +801,9 @@ class Registry:
             SELECT outcome_id, token_id, fetched_at, source_ts, best_bid, best_ask,
                    bids_json, asks_json
             FROM market_snapshots
-            WHERE event_id=? AND side='YES' AND fetched_at=?
+            WHERE event_id=? AND side=? AND fetched_at=?
             """,
-            (event_id, row["ts"]),
+            (event_id, side, row["ts"]),
         ).fetchall()
         out = []
         for r in rows:
@@ -900,3 +902,49 @@ class Registry:
             "SELECT * FROM decisions ORDER BY created_at DESC LIMIT ?", (limit,)
         ).fetchall()
         return [dict(r) for r in rows]
+
+    # --- simulator v2: идемпотентность ledger и расчёты заявок -------------
+    def ledger_has_entry(self, entry_type: str, order_id: str) -> bool:
+        row = self.conn.execute(
+            "SELECT 1 FROM ledger WHERE entry_type=? AND order_id=? LIMIT 1",
+            (entry_type, order_id),
+        ).fetchone()
+        return row is not None
+
+    def last_ledger_entry_id(self, entry_type: str, order_id: str) -> int | None:
+        row = self.conn.execute(
+            "SELECT id FROM ledger WHERE entry_type=? AND order_id=? ORDER BY id DESC LIMIT 1",
+            (entry_type, order_id),
+        ).fetchone()
+        return int(row["id"]) if row else None
+
+    def list_paper_orders(self) -> list[dict]:
+        rows = self.conn.execute(
+            "SELECT * FROM paper_orders ORDER BY created_at, order_id"
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+    def upsert_order_settlement(self, record: dict) -> None:
+        self.conn.execute(
+            """
+            INSERT INTO order_settlements(order_id, event_id, status, winner_outcome_id, payout,
+                pnl, ledger_entry_id, note, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(order_id) DO UPDATE SET
+                status=excluded.status, winner_outcome_id=excluded.winner_outcome_id,
+                payout=excluded.payout, pnl=excluded.pnl,
+                ledger_entry_id=excluded.ledger_entry_id, note=excluded.note
+            """,
+            (
+                record["order_id"], record["event_id"], record["status"],
+                record.get("winner_outcome_id"), record.get("payout"), record.get("pnl"),
+                record.get("ledger_entry_id"), record.get("note"), record.get("created_at"),
+            ),
+        )
+        self.conn.commit()
+
+    def get_order_settlement(self, order_id: str) -> dict | None:
+        row = self.conn.execute(
+            "SELECT * FROM order_settlements WHERE order_id=?", (order_id,)
+        ).fetchone()
+        return dict(row) if row else None

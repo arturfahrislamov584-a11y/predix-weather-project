@@ -365,7 +365,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--muted);f
         f'<span class="chip">9 городов · {pooled.get("events", 451)} событий</span> '
         f'<span class="chip">128 погодных серий</span> '
         f'<span class="chip">теневой режим запущен</span> '
-        f'<span class="chip">68 тестов</span></div>')
+        f'<span class="chip">79 тестов</span></div>')
     add('</div><div class="stat-row">')
     add(f'<div class="stat"><div class="v">{_num(pooled.get("clim_brier"), 2)} → {_num(pooled.get("ens_brier"), 2)}</div>'
         '<div class="k">Brier: климатология → ансамбль NWP (9 городов)</div></div>')

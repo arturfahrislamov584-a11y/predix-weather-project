@@ -8,6 +8,8 @@ from decimal import Decimal
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import yaml
+
 from ..audit.timeutil import iso_utc, parse_utc
 from ..models.mvp import (
     climatology_sample,
@@ -19,7 +21,7 @@ from ..models.mvp import (
 )
 from ..storage.registry import Registry
 from .costs import validate_probabilities
-from .valuation import evaluate_buy_yes
+from .valuation import evaluate_buy_no, evaluate_buy_yes
 
 
 def _dec(value) -> Decimal | None:
@@ -36,6 +38,38 @@ def _station_timezone(registry: Registry, station_id: str) -> str:
         "SELECT timezone FROM stations WHERE station_id=?", (station_id,)
     ).fetchone()
     return row["timezone"] if row else "America/New_York"
+
+
+def _rules_reasons(registry: Registry, ev_row, require_verified_rules: bool) -> list[str]:
+    """Проверка статуса профиля правил события (T09: противоречивые/непроверенные правила)."""
+    row = registry.conn.execute(
+        "SELECT status FROM resolution_profiles WHERE profile_id=? AND version=?",
+        (ev_row["profile_id"], ev_row["profile_version"]),
+    ).fetchone()
+    if row is None:
+        return ["RULES_NOT_FOUND"]
+    if row["status"] == "REVIEW_REQUIRED":
+        return ["RULES_REVIEW_REQUIRED"]
+    if require_verified_rules and row["status"] != "RULES_VERIFIED":
+        return ["RULES_NOT_VERIFIED"]
+    return []
+
+
+def _max_event_cost(risk_config, bankroll_d: Decimal) -> Decimal | None:
+    """Лимит полной стоимости заявки на событие из configs/go_no_go.yaml (% банка)."""
+    if not risk_config:
+        return None
+    path = Path(risk_config)
+    if not path.exists():
+        return None
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        pct = (data.get("risk") or {}).get("max_loss_per_event_pct_of_bankroll")
+        if pct is None:
+            return None
+        return (bankroll_d * Decimal(str(pct)) / Decimal(100)).quantize(Decimal("0.01"))
+    except Exception:  # noqa: BLE001 - при сбое конфига не блокируем решение
+        return None
 
 
 def _latest_forecast_max(
@@ -182,15 +216,22 @@ def run_decide(
     max_snapshot_age_hours: float = 2.0,
     allow_partial: bool = True,
     limit_price=None,
+    side: str = "auto",
+    require_verified_rules: bool = False,
+    risk_config: str | Path | None = Path("configs/go_no_go.yaml"),
     model: str = "ecmwf_ifs",
     second_model: str | None = "gfs_global",
     reports_dir: Path = Path("reports/decisions"),
     data_dir: Path = Path("data/decisions"),
 ) -> dict:
-    """Решение по событию (раздел 8.2 ТЗ): вероятности модели, стакан, EV, лимиты.
+    """Решение по событию (раздел 8.2 ТЗ): вероятности модели, стакан YES/NO, EV, лимиты.
 
+    side: 'auto' — выбирать лучший EV среди покупок YES и NO; 'YES'/'NO' — только эта сторона.
     Решение неизменяемо и идемпотентно: повтор с тем же ключом возвращает прежнее.
     """
+    side_mode = str(side).upper()
+    if side_mode not in ("AUTO", "YES", "NO"):
+        raise ValueError(f"invalid side: {side!r} (expected auto|YES|NO)")
     dt = parse_utc(decision_at) if decision_at else datetime.now(timezone.utc)
     if dt is None:
         raise ValueError(f"invalid decision_at: {decision_at!r}")
@@ -209,7 +250,9 @@ def run_decide(
     min_ev_d = Decimal(str(min_ev))
 
     ev_row = registry.conn.execute(
-        "SELECT event_id, slug, end_at, station_id FROM events WHERE event_id=?", (event_id,)
+        "SELECT event_id, slug, end_at, station_id, profile_id, profile_version "
+        "FROM events WHERE event_id=?",
+        (event_id,),
     ).fetchone()
     if ev_row is None:
         raise ValueError(f"event not found: {event_id}")
@@ -217,25 +260,47 @@ def run_decide(
     tz_name = _station_timezone(registry, station_id)
     slug = ev_row["slug"]
 
-    snapshots = registry.latest_market_snapshots(event_id)
-    reasons: list[str] = []
+    yes_snaps = registry.latest_market_snapshots(event_id, "YES")
+    no_snaps = registry.latest_market_snapshots(event_id, "NO")
+    reasons: list[str] = list(_rules_reasons(registry, ev_row, require_verified_rules))
     rows: list[dict] = []
     probs_info = None
     prob_source = None
+    probs: list[float] | None = None
     chosen = None
     status = "NO_TRADE"
+    max_event_cost = _max_event_cost(risk_config, bankroll_d)
 
-    if not snapshots:
+    tok_rows = registry.conn.execute(
+        "SELECT outcome_id, token_yes, token_no FROM outcomes WHERE event_id=?", (event_id,)
+    ).fetchall()
+    cur_tokens = {r["outcome_id"]: (r["token_yes"], r["token_no"]) for r in tok_rows}
+    yes_by_outcome = {s["outcome_id"]: s for s in yes_snaps}
+    no_by_outcome = {s["outcome_id"]: s for s in no_snaps}
+
+    if not yes_snaps:
+        reasons.append("BOOK_MISSING")
+    elif side_mode == "NO" and not no_snaps:
         reasons.append("BOOK_MISSING")
     else:
-        fetched = parse_utc(snapshots[0]["fetched_at"])
+        fetched = parse_utc(yes_snaps[0]["fetched_at"])
         age_h = (dt - fetched).total_seconds() / 3600 if fetched else None
         if age_h is None or age_h > max_snapshot_age_hours:
             reasons.append("DATA_STALE")
-        if reasons:
-            snapshots = []
+        # T09: смена токена или неполный набор книг → NO_TRADE до повторной синхронизации
+        for oid, (ty, tn) in cur_tokens.items():
+            sy = yes_by_outcome.get(oid)
+            if sy is not None and ty and sy.get("token_id") != ty:
+                reasons.append("TOKEN_CHANGED")
+            sn = no_by_outcome.get(oid)
+            if sn is not None and tn and sn.get("token_id") != tn:
+                reasons.append("TOKEN_CHANGED")
+        expected_yes = sum(1 for oid, (ty, _) in cur_tokens.items() if ty)
+        if expected_yes and len(yes_snaps) < expected_yes:
+            reasons.append("BOOK_GAP")
+    reasons = list(dict.fromkeys(reasons))
 
-    if not any(r in reasons for r in ("BOOK_MISSING", "DATA_STALE")):
+    if not reasons:
         probs_info = event_model_probabilities(
             registry, event_id=event_id, station_id=station_id, timezone_name=tz_name,
             model=model, second_model=second_model,
@@ -257,7 +322,6 @@ def run_decide(
                     reasons.append("MODEL_DISTRIBUTION_INVALID")
 
             if not reasons:
-                snap_by_outcome = {s["outcome_id"]: s for s in snapshots}
                 effective_fee = fee_rate
                 if effective_fee is None:
                     fee_row = registry.conn.execute(
@@ -267,69 +331,127 @@ def run_decide(
                     effective_fee = Decimal(fee_row["fee_rate"]) if fee_row and fee_row["fee_rate"] else Decimal("0")
 
                 for idx, outcome in enumerate(outcomes):
-                    snap = snap_by_outcome.get(outcome["outcome_id"])
-                    prob = probs[idx]
-                    row = {
-                        "outcome_id": outcome["outcome_id"],
-                        "label": outcome["label"],
-                        "prob": prob,
-                        "market": None,
-                        "valuation": None,
-                        "edge_vs_ask": None,
-                    }
-                    if snap is not None and snap.get("asks"):
+                    oid = outcome["outcome_id"]
+                    p_yes = Decimal(str(probs[idx]))
+                    p_no = Decimal(1) - p_yes
+                    options = []
+                    for side_name, snap, prob_side in (
+                        ("YES", yes_by_outcome.get(oid), p_yes),
+                        ("NO", no_by_outcome.get(oid), p_no),
+                    ):
+                        if side_name == "YES" and side_mode == "NO":
+                            continue
+                        if side_name == "NO" and side_mode == "YES":
+                            continue
+                        if not snap or not snap.get("asks"):
+                            continue
                         asks = [
                             {"price": Decimal(str(lv["price"])), "size": Decimal(str(lv["size"]))}
                             for lv in snap["asks"]
                         ]
                         asks.sort(key=lambda x: x["price"])
                         best_ask = asks[0]["price"]
-                        val = evaluate_buy_yes(
-                            size_d, prob, asks, fee_rate=effective_fee,
-                            limit_price=_dec(limit_price), allow_partial=allow_partial,
+                        if side_name == "YES":
+                            val = evaluate_buy_yes(
+                                size_d, p_yes, asks, fee_rate=effective_fee,
+                                limit_price=_dec(limit_price), allow_partial=allow_partial,
+                            )
+                        else:
+                            val = evaluate_buy_no(
+                                size_d, p_no, asks, fee_rate=effective_fee,
+                                limit_price=_dec(limit_price), allow_partial=allow_partial,
+                            )
+                        options.append(
+                            {
+                                "side": side_name,
+                                "edge_vs_ask": float(prob_side - best_ask),
+                                "valuation": val,
+                                "market": {
+                                    "fetched_at": snap["fetched_at"],
+                                    "best_bid": snap.get("best_bid"),
+                                    "best_ask": str(best_ask),
+                                    "n_ask_levels": len(asks),
+                                },
+                            }
                         )
-                        row["market"] = {
-                            "fetched_at": snap["fetched_at"],
-                            "best_bid": snap.get("best_bid"),
-                            "best_ask": str(best_ask),
-                            "n_ask_levels": len(asks),
-                        }
-                        row["edge_vs_ask"] = float(Decimal(str(prob)) - best_ask)
-                        row["valuation"] = val
+                    row = {
+                        "outcome_id": oid,
+                        "label": outcome["label"],
+                        "prob": probs[idx],
+                        "prob_no": float(p_no),
+                        "side": None,
+                        "market": None,
+                        "valuation": None,
+                        "edge_vs_ask": None,
+                        "options": options,
+                    }
+                    if options:
+                        best_opt = max(options, key=lambda o: o["valuation"]["ev"])
+                        row.update(
+                            {
+                                "side": best_opt["side"],
+                                "market": best_opt["market"],
+                                "valuation": best_opt["valuation"],
+                                "edge_vs_ask": best_opt["edge_vs_ask"],
+                            }
+                        )
                     rows.append(row)
 
-                if not any(r["valuation"] and r["valuation"]["filled"] > 0 for r in rows):
+                if not any(o["valuation"]["filled"] > 0 for r in rows for o in r["options"]):
                     reasons.append("INSUFFICIENT_DEPTH")
                 else:
-                    eligible = [
-                        r for r in rows
-                        if r["valuation"]
-                        and r["valuation"]["filled"] > 0
-                        and r["edge_vs_ask"] is not None
-                        and Decimal(str(r["edge_vs_ask"])) >= min_edge_d
-                        and r["valuation"]["ev"] >= min_ev_d
-                        and r["valuation"]["total_cost"] <= bankroll_d
-                    ]
+                    eligible = []
+                    for r in rows:
+                        for opt in r["options"]:
+                            val = opt["valuation"]
+                            if val["filled"] <= 0 or opt["edge_vs_ask"] is None:
+                                continue
+                            if Decimal(str(opt["edge_vs_ask"])) < min_edge_d:
+                                continue
+                            if val["ev"] < min_ev_d:
+                                continue
+                            if val["total_cost"] > bankroll_d:
+                                continue
+                            eligible.append(
+                                {
+                                    "row": r,
+                                    "side": opt["side"],
+                                    "edge_vs_ask": opt["edge_vs_ask"],
+                                    "market": opt["market"],
+                                    "valuation": val,
+                                }
+                            )
+                    if eligible and max_event_cost is not None:
+                        risk_ok = [
+                            c for c in eligible if c["valuation"]["total_cost"] <= max_event_cost
+                        ]
+                        if not risk_ok:
+                            reasons.append("RISK_LIMIT_EXCEEDED")
+                        eligible = risk_ok
                     if not eligible:
-                        reasons.append("NO_EDGE")
+                        if not reasons:
+                            reasons.append("NO_EDGE")
                     else:
-                        chosen = max(eligible, key=lambda r: r["valuation"]["ev"])
+                        chosen = max(eligible, key=lambda c: c["valuation"]["ev"])
 
     order_record = None
     ledger_balance = None
+    chosen_outcome_id = chosen["row"]["outcome_id"] if chosen else None
+    chosen_label = chosen["row"]["label"] if chosen else None
+    chosen_side = chosen["side"] if chosen else None
     if chosen is not None:
         val = chosen["valuation"]
         status = "PAPER_ORDER"
         order_id = "ord-" + hashlib.sha256(
-            f"{decision_id}|{chosen['outcome_id']}".encode("utf-8")
+            f"{decision_id}|{chosen_outcome_id}|{chosen_side}".encode("utf-8")
         ).hexdigest()[:12]
         order_status = "FILLED" if val["full_fill"] else "PARTIAL"
         order_record = {
             "order_id": order_id,
             "decision_id": decision_id,
             "event_id": event_id,
-            "outcome_id": chosen["outcome_id"],
-            "side": "YES",
+            "outcome_id": chosen_outcome_id,
+            "side": chosen_side,
             "requested_size": int(size_d),
             "limit_price": str(limit_price) if limit_price is not None else None,
             "status": order_status,
@@ -343,11 +465,45 @@ def run_decide(
         }
         if registry.conn.execute("SELECT COUNT(*) AS c FROM ledger").fetchone()["c"] == 0:
             registry.add_ledger_entry("DEPOSIT", bankroll_d, note="initial virtual bankroll")
-        ledger_balance = registry.add_ledger_entry(
-            "BUY", -val["total_cost"], order_id=order_id, event_id=event_id,
-            note=f"buy {val['filled']} YES {chosen['label']} @ {val['vwap']}",
-        )
+        if registry.ledger_has_entry("BUY", order_id):
+            # T10: повтор после сбоя между списанием и фиксацией не списывает дважды
+            ledger_balance = registry.ledger_balance()
+        else:
+            ledger_balance = registry.add_ledger_entry(
+                "BUY", -val["total_cost"], order_id=order_id, event_id=event_id,
+                note=f"buy {val['filled']} {chosen_side} {chosen_label} @ {val['vwap']}",
+            )
         registry.save_paper_order(order_record, order_record["fills"])
+
+    forecast_payload = {
+        "day": probs_info["day"].isoformat() if probs_info else None,
+        "run_time": probs_info["run_time"] if probs_info else None,
+        "T": probs_info["T"] if probs_info else None,
+        "T2": probs_info["T2"] if probs_info else None,
+        "errors_n": probs_info["errors_n"] if probs_info else None,
+    }
+    # T12: хеш входов (вероятности, выпуск, книги) — для проверки воспроизводимости
+    snap_signature = sorted(
+        (s["outcome_id"], s["token_id"], s["fetched_at"], len(s.get("asks") or []))
+        for s in (yes_snaps + no_snaps)
+    )
+    canon_inputs = {
+        "event_id": event_id,
+        "decision_at": decision_at_iso,
+        "strategy_id": strategy_id,
+        "size": str(size_d),
+        "bankroll": str(bankroll_d),
+        "min_edge": str(min_edge_d),
+        "min_ev": str(min_ev_d),
+        "side_mode": side_mode,
+        "prob_source": prob_source,
+        "probs": [round(float(p), 12) for p in probs] if probs is not None else None,
+        "forecast": forecast_payload,
+        "snapshots": snap_signature,
+    }
+    inputs_hash = hashlib.sha256(
+        json.dumps(canon_inputs, ensure_ascii=False, sort_keys=True, default=str).encode("utf-8")
+    ).hexdigest()
 
     payload = {
         "decision_id": decision_id,
@@ -362,21 +518,18 @@ def run_decide(
         "fee_rate": str(fee_rate) if fee_rate is not None else None,
         "min_edge": str(min_edge_d),
         "min_ev": str(min_ev_d),
+        "side": side_mode,
         "prob_source": prob_source,
         "probabilities": {
             "outcomes": [o["outcome_id"] for o in (probs_info["outcomes"] if probs_info else [])],
             "labels": [o["label"] for o in (probs_info["outcomes"] if probs_info else [])],
             **{k: v for k, v in (probs_info["probs"].items() if probs_info else [])},
         },
-        "forecast": {
-            "day": probs_info["day"].isoformat() if probs_info else None,
-            "run_time": probs_info["run_time"] if probs_info else None,
-            "T": probs_info["T"] if probs_info else None,
-            "T2": probs_info["T2"] if probs_info else None,
-            "errors_n": probs_info["errors_n"] if probs_info else None,
-        },
+        "forecast": forecast_payload,
         "rows": rows,
-        "chosen_outcome_id": chosen["outcome_id"] if chosen else None,
+        "inputs_hash": inputs_hash,
+        "chosen_outcome_id": chosen_outcome_id,
+        "chosen_side": chosen_side,
         "order": order_record,
         "ledger_balance_after": str(ledger_balance) if ledger_balance is not None else None,
         "created_at": iso_utc(datetime.now(timezone.utc)),
@@ -391,13 +544,14 @@ def run_decide(
         "status": status,
         "reasons_json": json.dumps(reasons, ensure_ascii=False),
         "requested_size": int(size_d),
-        "best_outcome_id": payload["chosen_outcome_id"],
+        "best_outcome_id": chosen_outcome_id,
         "edge": str(chosen["edge_vs_ask"]) if chosen else None,
         "ev": str(chosen["valuation"]["ev"]) if chosen else None,
         "worst_loss": str(chosen["valuation"]["worst_loss"]) if chosen else None,
         "inputs_json": json.dumps(
-            {"snapshot": snapshots[0]["fetched_at"] if snapshots else None,
-             "prob_source": prob_source, "forecast": payload["forecast"]},
+            {"snapshot": yes_snaps[0]["fetched_at"] if yes_snaps else None,
+             "prob_source": prob_source, "forecast": forecast_payload,
+             "inputs_hash": inputs_hash},
             ensure_ascii=False, default=str,
         ),
         "payload_json": json.dumps(payload, ensure_ascii=False, default=str),
@@ -423,7 +577,7 @@ def render_decision_report(payload: dict) -> str:
     add("")
     add(f"- Событие: `{payload['event_slug']}` ({payload['event_id']})")
     add(f"- Момент решения (UTC): {payload['decision_at']}; стратегия: {payload['strategy_id']}")
-    add(f"- Запрошено: {payload['size']} шт YES; банк: ${payload['bankroll']}; "
+    add(f"- Запрошено: {payload['size']} шт; сторона: {payload.get('side', 'auto')}; банк: ${payload['bankroll']}; "
         f"порог edge ≥ {payload['min_edge']}, EV ≥ ${payload['min_ev']}")
     anc = payload.get("forecast") or {}
     add(f"- Прогноз: день {anc.get('day')}, выпуск {anc.get('run_time')}; "
@@ -437,16 +591,16 @@ def render_decision_report(payload: dict) -> str:
     source = payload.get("prob_source")
     add("## Диапазоны")
     add("")
-    add("| Диапазон | p модели | bid | ask | edge | заполнено | стоимость $ | комиссия $ | полная $ | EV $ |")
-    add("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
+    add("| Диапазон | сторона | p модели | bid | ask | edge | заполнено | стоимость $ | комиссия $ | полная $ | EV $ |")
+    add("|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
     for row in payload.get("rows", []):
         idx = next((i for i, oid in enumerate(probs.get("outcomes", [])) if oid == row["outcome_id"]), None)
         prob = row["prob"] if row["prob"] is not None else (probs.get(source, [])[idx] if idx is not None else None)
         mkt = row.get("market") or {}
         val = row.get("valuation") or {}
         add(
-            f"| {row['label']} | {_fmt(prob)} | {mkt.get('best_bid', '—')} | {mkt.get('best_ask', '—')} | "
-            f"{_fmt(row.get('edge_vs_ask'))} | {val.get('filled', '—')} | "
+            f"| {row['label']} | {row.get('side') or '—'} | {_fmt(prob)} | {mkt.get('best_bid', '—')} | "
+            f"{mkt.get('best_ask', '—')} | {_fmt(row.get('edge_vs_ask'))} | {val.get('filled', '—')} | "
             f"{_fmt(val.get('cost'), 4)} | {_fmt(val.get('fee'), 4)} | {_fmt(val.get('total_cost'), 4)} | "
             f"{_fmt(val.get('ev'), 4)} |"
         )
@@ -455,7 +609,8 @@ def render_decision_report(payload: dict) -> str:
         o = payload["order"]
         add("## Виртуальная заявка")
         add("")
-        add(f"- order_id: `{o['order_id']}`; статус: {o['status']}; исполнено {o['filled']} из {o['requested_size']} шт")
+        add(f"- order_id: `{o['order_id']}`; сторона: {o.get('side', 'YES')}; статус: {o['status']}; "
+            f"исполнено {o['filled']} из {o['requested_size']} шт")
         add(f"- VWAP: ${o['vwap']}; стоимость: ${o['cost']}; комиссия: ${o['fee']}; полная: ${o['total_cost']}")
         add(f"- Уровни: " + ", ".join(f"{f['size']}@{f['price']}" for f in o["fills"]))
         add(f"- Баланс после: ${payload.get('ledger_balance_after')}")

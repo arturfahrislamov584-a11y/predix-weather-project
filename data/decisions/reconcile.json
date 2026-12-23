@@ -1,0 +1,37 @@
+{
+  "created_at": "2026-12-23T13:35:44Z",
+  "counters": {
+    "orders": 1,
+    "filled_orders": 1,
+    "settled": 0,
+    "won": 0,
+    "lost": 0,
+    "pending": 1,
+    "void": 0,
+    "disputed": 0,
+    "missing": 0,
+    "ambiguous": 0,
+    "payout_total": "0",
+    "realized_pnl": "0",
+    "ledger_balance": "491.982954"
+  },
+  "items": [
+    {
+      "order_id": "ord-856cf7138cdf",
+      "decision_id": "polymarket:1600771|edge_ensemble_v1|2026-12-23T06:45:32Z",
+      "event_id": "polymarket:1600771",
+      "event_slug": "highest-temperature-in-nyc-on-december-24-2026",
+      "outcome_id": "7980105",
+      "outcome_label": "60°F to 61°F",
+      "side": "YES",
+      "filled": 100,
+      "total_cost": "8.017046",
+      "settlement_status": "PENDING",
+      "winner_outcome_id": null,
+      "winner_label": null,
+      "payout": null,
+      "pnl": null,
+      "note": "ожидает расчёта события"
+    }
+  ]
+}

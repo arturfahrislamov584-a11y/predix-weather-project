@@ -132,7 +132,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--muted);f
 <div class="hero"><div>
 <h1>Погодные рынки:<br>от аудита до бумажной заявки</h1>
 <p class="lead">Как публичный прогноз погоды (ECMWF, GFS) и статистика станций соотносятся с ценами дневных температурных рынков Polymarket — и где рынок всё ещё точнее нас.</p>
-<div><span class="chip">Этапы 0–3 · <b>MVP</b></span> <span class="chip">9 городов · 451 событий</span> <span class="chip">128 погодных серий</span> <span class="chip">теневой режим запущен</span> <span class="chip">68 тестов</span></div>
+<div><span class="chip">Этапы 0–3 · <b>MVP</b></span> <span class="chip">9 городов · 451 событий</span> <span class="chip">128 погодных серий</span> <span class="chip">теневой режим запущен</span> <span class="chip">79 тестов</span></div>
 </div><div class="stat-row">
 <div class="stat"><div class="v">1,07 → 0,77</div><div class="k">Brier: климатология → ансамбль NWP (9 городов)</div></div>
 <div class="stat"><div class="v">0,60 / 0,77</div><div class="k">Brier на общих датах: рынок / ансамбль</div></div>
@@ -295,9 +295,9 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--muted);f
 <div class="tile"><div class="k">Значения NWP</div><div class="v">105 048</div><div class="s"><code>forecast_values</code></div></div>
 <div class="tile"><div class="k">Суточные факты</div><div class="v">36 073</div><div class="s"><code>daily_actuals</code></div></div>
 <div class="tile"><div class="k">Цены as_of</div><div class="v">20 537</div><div class="s"><code>market_price_points</code></div></div>
-<div class="tile"><div class="k">Снимки стакана</div><div class="v">1 738</div><div class="s"><code>market_snapshots</code></div></div>
-<div class="tile"><div class="k">Сделки</div><div class="v">9 401</div><div class="s"><code>market_trades</code></div></div>
-<div class="tile"><div class="k">Эксперименты</div><div class="v">5</div><div class="s"><code>experiments</code></div></div>
+<div class="tile"><div class="k">Снимки стакана</div><div class="v">2 632</div><div class="s"><code>market_snapshots</code></div></div>
+<div class="tile"><div class="k">Сделки</div><div class="v">9 548</div><div class="s"><code>market_trades</code></div></div>
+<div class="tile"><div class="k">Эксперименты</div><div class="v">7</div><div class="s"><code>experiments</code></div></div>
 </div>
 <pre><code>.venv\Scripts\predix.exe audit rules           # правила городов: разбиение + сверка итогов
 .venv\Scripts\predix.exe ingest series          # 128 погодных серий

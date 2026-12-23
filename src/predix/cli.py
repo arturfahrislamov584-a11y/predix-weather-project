@@ -906,14 +906,19 @@ def evaluate_cities_cmd(
 @click.option("--min-ev", type=float, default=0.50, show_default=True)
 @click.option("--limit-price", type=float, default=None)
 @click.option("--allow-partial/--no-allow-partial", default=True, show_default=True)
+@click.option("--side", type=click.Choice(["auto", "YES", "NO"], case_sensitive=False),
+              default="auto", show_default=True, help="Сторона: auto (лучший EV), YES или NO")
+@click.option("--require-verified-rules", is_flag=True, default=False,
+              help="Требовать статус RULES_VERIFIED у профиля правил (иначе RULES_NOT_VERIFIED)")
 @click.option("--second-model", default="gfs_global", show_default=True)
 @click.option("--db", "db_path", type=_DB_PATH, default=Path("data/predix.db"), show_default=True)
 def decide_cmd(
     event_slug: str | None, event_id: str | None, decision_at: str | None, size: int,
     bankroll: float, min_edge: float, min_ev: float, limit_price: float | None,
-    allow_partial: bool, second_model: str, db_path: Path,
+    allow_partial: bool, side: str, require_verified_rules: bool, second_model: str,
+    db_path: Path,
 ) -> None:
-    """Решение по событию: вероятности модели против стакана, EV, риск-лимиты, бумажная заявка."""
+    """Решение по событию: вероятности модели против стакана YES/NO, EV, риск-лимиты, бумажная заявка."""
     import json as _json
 
     from .execution.paper import run_decide
@@ -933,7 +938,8 @@ def decide_cmd(
     payload = run_decide(
         registry, event_id=event_id, decision_at=decision_at, size=size,
         bankroll=bankroll, min_edge=min_edge, min_ev=min_ev,
-        limit_price=limit_price, allow_partial=allow_partial, second_model=second_model,
+        limit_price=limit_price, allow_partial=allow_partial, side=side,
+        require_verified_rules=require_verified_rules, second_model=second_model,
     )
     click.echo(_json.dumps({
         "decision_id": payload["decision_id"],
@@ -941,10 +947,31 @@ def decide_cmd(
         "reasons": payload["reasons"],
         "prob_source": payload["prob_source"],
         "chosen_outcome_id": payload["chosen_outcome_id"],
+        "chosen_side": payload.get("chosen_side"),
+        "inputs_hash": payload.get("inputs_hash"),
         "order": payload.get("order"),
         "report": payload.get("report_path"),
         "reused": payload.get("reused", False),
     }, ensure_ascii=False, default=str))
+    registry.close()
+
+
+@main.command("reconcile")
+@click.option("--out", "out_path", type=_DB_PATH, default=Path("reports/decisions/reconcile.md"),
+              show_default=True, help="Markdown-сводка")
+@click.option("--data", "data_dir", type=_DB_PATH, default=Path("data/decisions"), show_default=True)
+@click.option("--db", "db_path", type=_DB_PATH, default=Path("data/predix.db"), show_default=True)
+def reconcile_cmd(out_path: Path, data_dir: Path, db_path: Path) -> None:
+    """Сверка бумажных заявок с расчётами событий: SETTLEMENT в ledger, сводка VOID/DISPUTED/MISSING."""
+    import json as _json
+
+    from .execution.reconcile import run_reconcile
+    from .storage.registry import Registry
+
+    registry = Registry(db_path)
+    result = run_reconcile(registry, out_dir=out_path.parent, data_dir=data_dir)
+    click.echo("written: " + str(out_path))
+    click.echo(_json.dumps(result["counters"], ensure_ascii=False, default=str))
     registry.close()
 
 

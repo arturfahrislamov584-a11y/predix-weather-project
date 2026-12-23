@@ -161,6 +161,26 @@ powershell -ExecutionPolicy Bypass -File scripts\schedule_shadow_mode.ps1 -Remov
 .\.venv\Scripts\predix.exe audit rules       # → reports/audit/rules_cities.md + data/audit/rules_cities.json
 ```
 
+## Симулятор v2 и reconcile (спринт 4)
+
+```powershell
+.\.venv\Scripts\predix.exe decide --event-slug highest-temperature-in-nyc-on-december-24-2026 --side auto
+.\.venv\Scripts\predix.exe decide --event-slug <slug> --require-verified-rules
+.\.venv\Scripts\predix.exe reconcile    # → reports/decisions/reconcile.md + data/decisions/reconcile.json
+```
+
+- `run_decide`: выбор стороны YES/NO (`--side auto|YES|NO`); цена NO берётся из книги NO-токена
+  (`evaluate_buy_no`, дополнение вероятности 1−p); лимит полной стоимости на событие — из
+  `configs/go_no_go.yaml` (`risk.max_loss_per_event_pct_of_bankroll`, 2% банка → `RISK_LIMIT_EXCEEDED`);
+  проверки T09 до расчёта: `TOKEN_CHANGED`, `BOOK_GAP`, `RULES_REVIEW_REQUIRED` / `RULES_NOT_FOUND` /
+  `RULES_NOT_VERIFIED` (при `--require-verified-rules`), `DATA_STALE`; `inputs_hash` в payload — хеш входов
+  для воспроизводимости (T12); повтор после сбоя между списанием и фиксацией не списывает дважды (T10).
+- `predix reconcile`: для RESOLVED-событий — выплата по позиции (YES платит, если выиграл его диапазон;
+  NO — если не выиграл), запись `SETTLEMENT` в ledger идемпотентно; VOID/DISPUTED/MISSING/AMBIGUOUS
+  фиксируются в `order_settlements` и в сводке без выплаты и без «выдуманного возврата»; PENDING перепроверяется.
+- Миграция `0006_simulator_v2.sql` (таблица `order_settlements`). Тесты T09–T12 — `tests/unit/test_simulator_v2.py`;
+  всего **79 passed**. Живой reconcile 2026-12-23: 1 заявка (YES 60–61°F, 100 шт) — `PENDING`, баланс $491,98.
+
 ## Дашборд
 
 ```powershell

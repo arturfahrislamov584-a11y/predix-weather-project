@@ -213,3 +213,6 @@
   расписанию (алерты зафиксировали паузу при спящей машине). Тесты: 68 passed.
 - Сайт обновлён и перепроверен (`site.cjs check` ok; `verify` OK на 1440 и 390 px, 11 действий интерфейса) и
   опубликован на GitHub Pages.
+
+- **Симулятор v2 (спринт 4, 2026-12-23)**: `run_decide` выбирает YES/NO по EV, лимит риска на событие из `go_no_go.yaml`, проверки T09 (TOKEN_CHANGED, BOOK_GAP, RULES_*), T10 (идемпотентность ledger), T12 (`inputs_hash`); `predix reconcile` → `reports/decisions/reconcile.md` (RESOLVED → SETTLEMENT, VOID/DISPUTED/MISSING без выплат). Живой reconcile: 1 заявка PENDING, баланс ,98. Тесты: 79 passed.
+

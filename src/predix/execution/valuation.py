@@ -70,29 +70,63 @@ def evaluate_buy_yes(
     }
 
 
+def evaluate_buy_no(
+    size,
+    probability_no,
+    no_asks: list[dict],
+    *,
+    fee_rate=Decimal(0),
+    limit_price=None,
+    allow_partial: bool = True,
+    fee_override=None,
+) -> dict:
+    """Оценка покупки NO-токена диапазона (раздел 8.1 ТЗ: дополнение вероятности).
+
+    Бинарная выплата $1, если диапазон НЕ выиграл; ``probability_no`` = 1 − p(диапазона);
+    цена берётся из книги NO-токена соответствующего диапазона. Механика книги та же,
+    что у ``evaluate_buy_yes``.
+    """
+    return evaluate_buy_yes(
+        size,
+        probability_no,
+        no_asks,
+        fee_rate=fee_rate,
+        limit_price=limit_price,
+        allow_partial=allow_partial,
+        fee_override=fee_override,
+    )
+
+
 def evaluate_portfolio(
     positions: list[dict],
     outcome_probabilities: dict[str, Decimal | float],
     *,
     payout=Decimal(1),
 ) -> dict:
-    """Сценарная оценка портфеля YES-позиций по всем исходам события (раздел 8.1).
+    """Сценарная оценка портфеля позиций YES/NO по всем исходам события (раздел 8.1).
 
-    positions: [{outcome_id, size, cost}] где cost — полная стоимость позиции.
+    positions: [{outcome_id, size, cost, side?}] где cost — полная стоимость позиции,
+    side — 'YES' (по умолчанию) или 'NO'. YES платит, если выиграл его диапазон;
+    NO по диапазону платит, если диапазон НЕ выиграл.
     outcome_probabilities: {outcome_id: вероятность} по полному набору исходов.
     """
     payout_d = Decimal(str(payout))
     total_cost = sum(
         (Decimal(str(p["cost"])) for p in positions), Decimal(0)
     )
-    size_by_outcome: dict[str, Decimal] = {}
-    for p in positions:
-        oid = p["outcome_id"]
-        size_by_outcome[oid] = size_by_outcome.get(oid, Decimal(0)) + Decimal(str(p["size"]))
 
     scenarios = []
     for outcome_id, prob in outcome_probabilities.items():
-        payout_s = size_by_outcome.get(outcome_id, Decimal(0)) * payout_d
+        payout_s = Decimal(0)
+        for p in positions:
+            side = str(p.get("side") or "YES").upper()
+            size = Decimal(str(p["size"]))
+            if side == "NO":
+                if outcome_id != p["outcome_id"]:
+                    payout_s += size * payout_d
+            else:
+                if outcome_id == p["outcome_id"]:
+                    payout_s += size * payout_d
         prob_d = Decimal(str(prob))
         scenarios.append(
             {
