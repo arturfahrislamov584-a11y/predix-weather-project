@@ -18,7 +18,7 @@ def main() -> None:
     client = HttpClient(raw_dir=ROOT / "data" / "raw", timeout=150.0, retries=4, backoff=3.0, min_interval=2.0)
     out = ingest_daily_actuals(
         registry, client, station_code="NZWN", station_id="NZWN",
-        timezone_name="Pacific/Auckland", start=date(2026, 11, 1), end=date(2026, 12, 26),
+        timezone_name="Pacific/Auckland", start=date(2025, 1, 1), end=date(2026, 12, 26),
     )
     print("daily_actuals NZWN:", out)
     rows = registry.conn.execute(

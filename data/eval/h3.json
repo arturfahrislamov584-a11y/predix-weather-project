@@ -6,8 +6,8 @@
     "max_lag_minutes": 120
   },
   "summary": {
-    "n_fresh_observations": 69,
-    "n_matched_events": 69,
+    "n_fresh_observations": 90,
+    "n_matched_events": 90,
     "n_with_reaction": 23,
     "tvd_after": {
       "n": 23,
@@ -24,8 +24,8 @@
   "stations": [
     {
       "station_id": "KATL",
-      "n_fresh": 9,
-      "n_matched": 9,
+      "n_fresh": 13,
+      "n_matched": 13,
       "n_reaction": 4,
       "tvd_after": {
         "n": 4,
@@ -40,8 +40,8 @@
     },
     {
       "station_id": "KAUS",
-      "n_fresh": 8,
-      "n_matched": 8,
+      "n_fresh": 10,
+      "n_matched": 10,
       "n_reaction": 4,
       "tvd_after": {
         "n": 4,
@@ -56,8 +56,8 @@
     },
     {
       "station_id": "KDAL",
-      "n_fresh": 7,
-      "n_matched": 7,
+      "n_fresh": 9,
+      "n_matched": 9,
       "n_reaction": 2,
       "tvd_after": {
         "n": 2,
@@ -72,8 +72,8 @@
     },
     {
       "station_id": "KDEN",
-      "n_fresh": 8,
-      "n_matched": 8,
+      "n_fresh": 10,
+      "n_matched": 10,
       "n_reaction": 1,
       "tvd_after": {
         "n": 1,
@@ -88,8 +88,8 @@
     },
     {
       "station_id": "KHOU",
-      "n_fresh": 8,
-      "n_matched": 8,
+      "n_fresh": 10,
+      "n_matched": 10,
       "n_reaction": 4,
       "tvd_after": {
         "n": 4,
@@ -104,8 +104,8 @@
     },
     {
       "station_id": "KLGA",
-      "n_fresh": 7,
-      "n_matched": 7,
+      "n_fresh": 9,
+      "n_matched": 9,
       "n_reaction": 2,
       "tvd_after": {
         "n": 2,
@@ -120,8 +120,8 @@
     },
     {
       "station_id": "KMIA",
-      "n_fresh": 6,
-      "n_matched": 6,
+      "n_fresh": 9,
+      "n_matched": 9,
       "n_reaction": 2,
       "tvd_after": {
         "n": 2,
@@ -136,8 +136,8 @@
     },
     {
       "station_id": "KORD",
-      "n_fresh": 10,
-      "n_matched": 10,
+      "n_fresh": 12,
+      "n_matched": 12,
       "n_reaction": 4,
       "tvd_after": {
         "n": 4,
@@ -152,8 +152,8 @@
     },
     {
       "station_id": "KSEA",
-      "n_fresh": 6,
-      "n_matched": 6,
+      "n_fresh": 8,
+      "n_matched": 8,
       "n_reaction": 0,
       "tvd_after": null,
       "tvd_control": null
@@ -914,6 +914,237 @@
       "first_seen_at": "2026-12-23T15:11:43+00:00",
       "lag_min": 18.7,
       "value": "60.00",
+      "event_id": "polymarket:1595665",
+      "n_outcomes": 11,
+      "tvd_after": null,
+      "tvd_control": null
+    },
+    {
+      "station_id": "KMIA",
+      "observed_at": "2026-12-23T15:47:00+00:00",
+      "first_seen_at": "2026-12-23T15:55:08+00:00",
+      "lag_min": 8.1,
+      "value": "80.60",
+      "event_id": "polymarket:1595662",
+      "n_outcomes": 11,
+      "tvd_after": null,
+      "tvd_control": null
+    },
+    {
+      "station_id": "KLGA",
+      "observed_at": "2026-12-23T15:51:00+00:00",
+      "first_seen_at": "2026-12-23T16:04:25+00:00",
+      "lag_min": 13.4,
+      "value": "58.00",
+      "event_id": "polymarket:1595649",
+      "n_outcomes": 11,
+      "tvd_after": null,
+      "tvd_control": null
+    },
+    {
+      "station_id": "KORD",
+      "observed_at": "2026-12-23T15:51:00+00:00",
+      "first_seen_at": "2026-12-23T16:05:16+00:00",
+      "lag_min": 14.3,
+      "value": "51.00",
+      "event_id": "polymarket:1595663",
+      "n_outcomes": 11,
+      "tvd_after": null,
+      "tvd_control": null
+    },
+    {
+      "station_id": "KATL",
+      "observed_at": "2026-12-23T15:52:00+00:00",
+      "first_seen_at": "2026-12-23T16:07:42+00:00",
+      "lag_min": 15.7,
+      "value": "60.00",
+      "event_id": "polymarket:1595661",
+      "n_outcomes": 11,
+      "tvd_after": null,
+      "tvd_control": null
+    },
+    {
+      "station_id": "KAUS",
+      "observed_at": "2026-12-23T15:53:00+00:00",
+      "first_seen_at": "2026-12-23T16:04:30+00:00",
+      "lag_min": 11.5,
+      "value": "50.00",
+      "event_id": "polymarket:1595664",
+      "n_outcomes": 11,
+      "tvd_after": null,
+      "tvd_control": null
+    },
+    {
+      "station_id": "KDAL",
+      "observed_at": "2026-12-23T15:53:00+00:00",
+      "first_seen_at": "2026-12-23T16:04:39+00:00",
+      "lag_min": 11.7,
+      "value": "44.00",
+      "event_id": "polymarket:1595660",
+      "n_outcomes": 11,
+      "tvd_after": null,
+      "tvd_control": null
+    },
+    {
+      "station_id": "KMIA",
+      "observed_at": "2026-12-23T15:53:00+00:00",
+      "first_seen_at": "2026-12-23T16:05:53+00:00",
+      "lag_min": 12.9,
+      "value": "82.00",
+      "event_id": "polymarket:1595662",
+      "n_outcomes": 11,
+      "tvd_after": null,
+      "tvd_control": null
+    },
+    {
+      "station_id": "KSEA",
+      "observed_at": "2026-12-23T15:53:00+00:00",
+      "first_seen_at": "2026-12-23T16:06:33+00:00",
+      "lag_min": 13.6,
+      "value": "38.00",
+      "event_id": "polymarket:1596117",
+      "n_outcomes": 11,
+      "tvd_after": null,
+      "tvd_control": null
+    },
+    {
+      "station_id": "KDEN",
+      "observed_at": "2026-12-23T15:53:00+00:00",
+      "first_seen_at": "2026-12-23T16:07:13+00:00",
+      "lag_min": 14.2,
+      "value": "15.00",
+      "event_id": "polymarket:1596118",
+      "n_outcomes": 11,
+      "tvd_after": null,
+      "tvd_control": null
+    },
+    {
+      "station_id": "KHOU",
+      "observed_at": "2026-12-23T15:53:00+00:00",
+      "first_seen_at": "2026-12-23T16:07:42+00:00",
+      "lag_min": 14.7,
+      "value": "61.00",
+      "event_id": "polymarket:1595665",
+      "n_outcomes": 11,
+      "tvd_after": null,
+      "tvd_control": null
+    },
+    {
+      "station_id": "KATL",
+      "observed_at": "2026-12-23T16:15:00+00:00",
+      "first_seen_at": "2026-12-23T16:27:02+00:00",
+      "lag_min": 12.0,
+      "value": "61.00",
+      "event_id": "polymarket:1595661",
+      "n_outcomes": 11,
+      "tvd_after": null,
+      "tvd_control": null
+    },
+    {
+      "station_id": "KATL",
+      "observed_at": "2026-12-23T16:40:00+00:00",
+      "first_seen_at": "2026-12-23T16:54:04+00:00",
+      "lag_min": 14.1,
+      "value": "61.00",
+      "event_id": "polymarket:1595661",
+      "n_outcomes": 11,
+      "tvd_after": null,
+      "tvd_control": null
+    },
+    {
+      "station_id": "KLGA",
+      "observed_at": "2026-12-23T16:51:00+00:00",
+      "first_seen_at": "2026-12-23T17:05:36+00:00",
+      "lag_min": 14.6,
+      "value": "62.00",
+      "event_id": "polymarket:1595649",
+      "n_outcomes": 11,
+      "tvd_after": null,
+      "tvd_control": null
+    },
+    {
+      "station_id": "KORD",
+      "observed_at": "2026-12-23T16:51:00+00:00",
+      "first_seen_at": "2026-12-23T17:05:59+00:00",
+      "lag_min": 15.0,
+      "value": "53.00",
+      "event_id": "polymarket:1595663",
+      "n_outcomes": 11,
+      "tvd_after": null,
+      "tvd_control": null
+    },
+    {
+      "station_id": "KATL",
+      "observed_at": "2026-12-23T16:52:00+00:00",
+      "first_seen_at": "2026-12-23T17:07:20+00:00",
+      "lag_min": 15.3,
+      "value": "61.00",
+      "event_id": "polymarket:1595661",
+      "n_outcomes": 11,
+      "tvd_after": null,
+      "tvd_control": null
+    },
+    {
+      "station_id": "KAUS",
+      "observed_at": "2026-12-23T16:53:00+00:00",
+      "first_seen_at": "2026-12-23T17:05:48+00:00",
+      "lag_min": 12.8,
+      "value": "52.00",
+      "event_id": "polymarket:1595664",
+      "n_outcomes": 11,
+      "tvd_after": null,
+      "tvd_control": null
+    },
+    {
+      "station_id": "KDAL",
+      "observed_at": "2026-12-23T16:53:00+00:00",
+      "first_seen_at": "2026-12-23T17:05:53+00:00",
+      "lag_min": 12.9,
+      "value": "43.00",
+      "event_id": "polymarket:1595660",
+      "n_outcomes": 11,
+      "tvd_after": null,
+      "tvd_control": null
+    },
+    {
+      "station_id": "KMIA",
+      "observed_at": "2026-12-23T16:53:00+00:00",
+      "first_seen_at": "2026-12-23T17:06:39+00:00",
+      "lag_min": 13.7,
+      "value": "82.00",
+      "event_id": "polymarket:1595662",
+      "n_outcomes": 11,
+      "tvd_after": null,
+      "tvd_control": null
+    },
+    {
+      "station_id": "KSEA",
+      "observed_at": "2026-12-23T16:53:00+00:00",
+      "first_seen_at": "2026-12-23T17:06:41+00:00",
+      "lag_min": 13.7,
+      "value": "38.00",
+      "event_id": "polymarket:1596117",
+      "n_outcomes": 11,
+      "tvd_after": null,
+      "tvd_control": null
+    },
+    {
+      "station_id": "KDEN",
+      "observed_at": "2026-12-23T16:53:00+00:00",
+      "first_seen_at": "2026-12-23T17:07:19+00:00",
+      "lag_min": 14.3,
+      "value": "17.00",
+      "event_id": "polymarket:1596118",
+      "n_outcomes": 11,
+      "tvd_after": null,
+      "tvd_control": null
+    },
+    {
+      "station_id": "KHOU",
+      "observed_at": "2026-12-23T16:53:00+00:00",
+      "first_seen_at": "2026-12-23T17:07:25+00:00",
+      "lag_min": 14.4,
+      "value": "61.00",
       "event_id": "polymarket:1595665",
       "n_outcomes": 11,
       "tvd_after": null,

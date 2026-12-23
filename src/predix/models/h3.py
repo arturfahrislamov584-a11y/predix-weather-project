@@ -87,7 +87,7 @@ def run_h3_evaluation(
         e = _dt(r["end_at"])
         if e is None:
             continue
-        day = e.astimezone(_tz(tz_by_station.get(r["station_id"]))).date().isoformat()
+        day = e.date().isoformat()  # дата события Polymarket = endDate (UTC)
         events_by_key[(r["station_id"], day)] = r["event_id"]
 
     fresh: list[dict] = []

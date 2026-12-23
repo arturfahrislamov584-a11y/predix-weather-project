@@ -766,6 +766,7 @@ def _fmt(x, digits: int = 3) -> str:
 
 def render_mvp_report(result: dict) -> str:
     p = result["params"]
+    unit = p.get("unit", "F")
     d = result["dataset"]
     m = result["metrics"]
     lines: list[str] = []
@@ -778,7 +779,7 @@ def render_mvp_report(result: dict) -> str:
     add(f"- Климатология: окно ±{p['clim_half_window_days']} дн., прошлые данные {d['climatology_years']['min']} … {d['climatology_years']['max']} ({d['climatology_years']['days']} сут)")
     add(f"- Walk-forward: обучение только на датах строго раньше оцениваемой (минимум {p['min_train']} пар).")
     add(f"- Допущения: {p['rounding_assumption']}; log loss с отсечкой p ≥ {p['clip']:g}; "
-        "актуал — суточный максимум °F по IEM ASOS (часовые METAR + SPECIAL).")
+        f"актуал — суточный максимум °{unit} по IEM ASOS (часовые METAR + SPECIAL).")
     add("")
     add("## 1. Данные")
     add("")
@@ -789,7 +790,7 @@ def render_mvp_report(result: dict) -> str:
     add("")
     add("## 2. Точечные прогнозы")
     add("")
-    add("| Модель | n | MAE, °F | RMSE, °F | Bias, °F |")
+    add(f"| Модель | n | MAE, °{unit} | RMSE, °{unit} | Bias, °{unit} |")
     add("|---|---:|---:|---:|---:|")
     point_rows = [
         ("climatology_median", "Климатология (медиана окна)"),
@@ -866,8 +867,9 @@ def render_mvp_report(result: dict) -> str:
     if ref:
         add("## 5. Эталонное событие (последнее в окне)")
         add("")
-        add(f"Событие `{ref['slug']}` за {ref['day']}: факт суточный максимум **{ref['Y']:.0f}°F**, "
-            f"выпуск {ref['T'] if ref['T'] is not None else '—'}°F (сырой максимум по шагам).")
+        t_ref = f"{ref['T']:.1f}" if ref['T'] is not None else "—"
+        add(f"Событие `{ref['slug']}` за {ref['day']}: факт суточный максимум **{ref['Y']:.1f}°{unit}**, "
+            f"выпуск {t_ref}°{unit} (сырой максимум по шагам).")
         add("")
         add("| Диапазон | Климатология | NWP + эмпир. ошибки | Факт |")
         add("|---|---:|---:|---:|")
@@ -887,8 +889,8 @@ def render_mvp_report(result: dict) -> str:
     add(f"- CRPS: климатология {_fmt(m['clim']['crps'])} → NWP+ошибки {_fmt(m['nwp']['crps'])}; "
         f"Brier: {_fmt(m['clim']['brier'])} → {_fmt(m['nwp']['brier'])}; "
         f"log loss: {_fmt(m['clim']['logloss'])} → {_fmt(m['nwp']['logloss'])}.")
-    add(f"- Точечные: MAE климатологии {_fmt(m['climatology_median']['mae'], 2)} °F, "
-        f"NWP сырой {_fmt(m['nwp_raw']['mae'], 2)} °F, с поправкой bias {_fmt(m['nwp_bias_adjusted']['mae'], 2)} °F.")
+    add(f"- Точечные: MAE климатологии {_fmt(m['climatology_median']['mae'], 2)} °{unit}, "
+        f"NWP сырой {_fmt(m['nwp_raw']['mae'], 2)} °{unit}, с поправкой bias {_fmt(m['nwp_bias_adjusted']['mae'], 2)} °{unit}.")
     bl = result["blocks"]
     if bl.get("blocks"):
         add(f"- По {len(bl['blocks'])} временным блокам NWP лучше климатологии по Brier в "
@@ -922,8 +924,8 @@ def render_mvp_report(result: dict) -> str:
     h2m = result.get("intraday_H2_vs_market") or {}
     if h2.get("n"):
         add(f"- Решение в {h2['decision_hour_local']}:00 локально; дней: {h2['n']}; "
-            f"MAE персистентности (M) {_fmt(h2['mae_persistence'], 2)} °F; "
-            f"MAE «M + медиана прошлых R» {_fmt(h2['mae_median_R'], 2)} °F; средний остаток R {_fmt(h2['mean_R'], 2)} °F.")
+            f"MAE персистентности (M) {_fmt(h2['mae_persistence'], 2)} °{unit}; "
+            f"MAE «M + медиана прошлых R» {_fmt(h2['mae_median_R'], 2)} °{unit}; средний остаток R {_fmt(h2['mean_R'], 2)} °{unit}.")
     if h2m.get("n"):
         mod = h2m["model"]
         add(f"- Вероятности диапазонов из сценариев M + прошлые R (n={h2m['n']}): "

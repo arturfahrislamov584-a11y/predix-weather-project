@@ -277,7 +277,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--muted);f
 </div>
 <ol class="steps">
 <li><strong>Спринт 0 — сделано:</strong> <code>configs/go_no_go.yaml</code> с зафиксированными критериями, реестр 128 погодных серий, миграция 0004 (ключ города в прогнозах).</li>
-<li><strong>Спринт 1 — сделано (США):</strong> 8 городов (Austin, Dallas, Chicago, Miami, Seattle, Denver, Atlanta, Houston) + KLGA: станции, контракты, аудит правил (<code>reports/audit/rules_cities.md</code>): разбиение диапазонов корректно в 1817 из 1818 событий, сверка с фактом IEM ASOS — 1710 из 1729 (98,9%). У KDEN до 23.10.2026 правила называли другую станцию (Buckley, KBKF) — найдено аудитом.</li>
+<li><strong>Спринт 1 — сделано (США):</strong> 8 городов (Austin, Dallas, Chicago, Miami, Seattle, Denver, Atlanta, Houston) + KLGA: станции, контракты, аудит правил (<code>reports/audit/rules_cities.md</code>): разбиение диапазонов корректно в 1817 из 1818 событий, сверка с фактом IEM ASOS — 1711 из 1729 (99,0%). У KDEN до 23.10.2026 правила называли другую станцию (Buckley, KBKF) — найдено аудитом.</li>
 <li><strong>Спринт 2–3 — сделано:</strong> 451 событие, 4007 суточных фактов и ~490 выпусков ECMWF+GFS на город; цены <code>as_of</code> на T-1 12:00 локально по ≈50 датам на город (451 событий); мультигородская оценка H1 и H2: NWP лучше климатологии 9/9, рынок лучше ансамбля 9/9.</li>
 <li><strong>Спринт 5 — запущено:</strong> теневой режим (Планировщик Windows): BBO top-5 каждые 5 минут, полный стакан каждые 30 минут и у моментов решения, сделки, наблюдения IEM, цены <code>as_of</code> в 4 момента решения, ежедневное обслуживание 9 городов; журнал <code>job_runs</code> и алерты <code>missed_run</code>.</li>
 <li><strong>Дальше:</strong> международные города в °C (London, Paris, Tokyo, Shanghai, Seoul, Singapore, Wellington), серии дневного минимума, симулятор v2 (NO, портфели, reconcile, T09–T12), 7+ дней записи без пропусков и H3 после 2–3 месяцев записи.</li>
@@ -287,16 +287,16 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--muted);f
 <section class="block" id="data"><p class="eyebrow">06 · Данные и воспроизводимость</p>
 <h2>Что лежит в реестре и как это повторить</h2>
 <div class="tiles">
-<div class="tile"><div class="k">Станции</div><div class="v">9</div><div class="s"><code>stations</code></div></div>
+<div class="tile"><div class="k">Станции</div><div class="v">10</div><div class="s"><code>stations</code></div></div>
 <div class="tile"><div class="k">Погодные серии</div><div class="v">128</div><div class="s"><code>weather_series</code></div></div>
-<div class="tile"><div class="k">События</div><div class="v">1 848</div><div class="s"><code>events</code></div></div>
-<div class="tile"><div class="k">Диапазоны</div><div class="v">18 731</div><div class="s"><code>outcomes</code></div></div>
-<div class="tile"><div class="k">Выпуски NWP</div><div class="v">2 224</div><div class="s"><code>forecast_runs</code></div></div>
-<div class="tile"><div class="k">Значения NWP</div><div class="v">105 048</div><div class="s"><code>forecast_values</code></div></div>
-<div class="tile"><div class="k">Суточные факты</div><div class="v">36 073</div><div class="s"><code>daily_actuals</code></div></div>
-<div class="tile"><div class="k">Цены as_of</div><div class="v">20 537</div><div class="s"><code>market_price_points</code></div></div>
-<div class="tile"><div class="k">Снимки стакана</div><div class="v">2 632</div><div class="s"><code>market_snapshots</code></div></div>
-<div class="tile"><div class="k">Сделки</div><div class="v">9 548</div><div class="s"><code>market_trades</code></div></div>
+<div class="tile"><div class="k">События</div><div class="v">1 880</div><div class="s"><code>events</code></div></div>
+<div class="tile"><div class="k">Диапазоны</div><div class="v">19 083</div><div class="s"><code>outcomes</code></div></div>
+<div class="tile"><div class="k">Выпуски NWP</div><div class="v">2 390</div><div class="s"><code>forecast_runs</code></div></div>
+<div class="tile"><div class="k">Значения NWP</div><div class="v">112 824</div><div class="s"><code>forecast_values</code></div></div>
+<div class="tile"><div class="k">Суточные факты</div><div class="v">36 796</div><div class="s"><code>daily_actuals</code></div></div>
+<div class="tile"><div class="k">Цены as_of</div><div class="v">20 669</div><div class="s"><code>market_price_points</code></div></div>
+<div class="tile"><div class="k">Снимки стакана</div><div class="v">9 952</div><div class="s"><code>market_snapshots</code></div></div>
+<div class="tile"><div class="k">Сделки</div><div class="v">10 635</div><div class="s"><code>market_trades</code></div></div>
 <div class="tile"><div class="k">Эксперименты</div><div class="v">7</div><div class="s"><code>experiments</code></div></div>
 </div>
 <pre><code>.venv\Scripts\predix.exe audit rules           # правила городов: разбиение + сверка итогов

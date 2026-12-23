@@ -21,7 +21,7 @@ def main() -> None:
     station = load_station(ROOT / "configs" / "stations" / "nzwn.yaml")
     raw_client = HttpClient(raw_dir=ROOT / "data" / "raw")
     out = ingest_city_forecasts(
-        registry, raw_client, station, date(2026, 10, 1), date(2026, 12, 21),
+        registry, raw_client, station, date(2026, 10, 1), date(2026, 12, 23),
         ("ecmwf_ifs", "gfs_global"),
     )
     print("forecasts NZWN:", json.dumps(out, ensure_ascii=False, default=str))
