@@ -77,15 +77,32 @@ def station_point(registry: Registry, station_id: str) -> str | None:
 
 def load_outcomes(registry: Registry, event_id: str) -> list[dict]:
     rows = registry.conn.execute(
-        "SELECT outcome_id, label, lower, upper FROM outcomes WHERE event_id=? ORDER BY sort_order",
+        "SELECT outcome_id, label, lower, upper, unit FROM outcomes WHERE event_id=? ORDER BY sort_order",
         (event_id,),
     ).fetchall()
     out = []
     for r in rows:
         lo = int(Decimal(r["lower"])) if r["lower"] not in (None, "") else None
         hi = int(Decimal(r["upper"])) if r["upper"] not in (None, "") else None
-        out.append({"outcome_id": r["outcome_id"], "label": r["label"], "lower": lo, "upper": hi})
+        out.append({
+            "outcome_id": r["outcome_id"], "label": r["label"], "lower": lo, "upper": hi,
+            "unit": (str(r["unit"]).upper() if r["unit"] else "F"),
+        })
     return out
+
+
+def station_outcome_unit(registry: Registry, station_id: str) -> str:
+    """Единица диапазонов станции (°F/°C) по первой записи outcomes."""
+    row = registry.conn.execute(
+        "SELECT o.unit AS unit FROM outcomes o JOIN events e ON e.event_id=o.event_id "
+        "WHERE e.station_id=? AND o.unit IS NOT NULL AND o.unit<>'' LIMIT 1",
+        (station_id,),
+    ).fetchone()
+    return str(row["unit"]).upper() if row is not None and row["unit"] else "F"
+
+
+def _f_to_c(v: float) -> float:
+    return (v - 32.0) * 5.0 / 9.0
 
 
 def event_defs(
@@ -107,7 +124,7 @@ def event_defs(
         end_dt = parse_utc(r["end_at"])
         if end_dt is None:
             continue
-        day = end_dt.astimezone(tz).date()
+        day = end_dt.date()  # дата события Polymarket = endDate (UTC); для UTC+13 местный день +1
         if start <= day <= end:
             out.append(
                 {"event_id": r["event_id"], "day": day, "winner": r["winner"], "slug": r["slug"]}
@@ -222,6 +239,9 @@ def evaluate_mvp(
     clip: float = CLIP,
 ) -> dict:
     actuals = load_daily_actuals(registry, station_id)
+    unit = station_outcome_unit(registry, station_id)
+    if unit == "C":
+        actuals = {d: _f_to_c(v) for d, v in actuals.items()}
     point = station_point(registry, station_id)
     effective_train_start = train_start or start
     events = event_defs(
@@ -258,6 +278,11 @@ def evaluate_mvp(
             if second_model
             else None
         )
+        if unit == "C":
+            if T is not None:
+                T = _f_to_c(T)
+            if T2 is not None:
+                T2 = _f_to_c(T2)
         rows.append(
             {
                 **ev,
@@ -360,7 +385,8 @@ def evaluate_mvp(
             "clim_half_window_days": clim_half_window,
             "min_train": min_train,
             "clip": clip,
-            "rounding_assumption": "непрерывные сценарии округляются до целого °F half-up",
+            "unit": unit,
+            "rounding_assumption": f"непрерывные сценарии округляются до целого °{unit} half-up",
         },
         "dataset": {
             "events_in_window": sum(1 for r in rows if r["is_test"]),
@@ -554,6 +580,9 @@ def evaluate_intraday_vs_market(
     на тот же внутридневной момент (as_of T decision_hour_local)."""
     tz = ZoneInfo(timezone_name)
     actuals = load_daily_actuals(registry, station_id)
+    unit = station_outcome_unit(registry, station_id)
+    if unit == "C":
+        actuals = {d: _f_to_c(v) for d, v in actuals.items()}
     events = event_defs(
         registry, station_id=station_id, start=start, end=end, timezone_name=timezone_name
     )
@@ -572,7 +601,10 @@ def evaluate_intraday_vs_market(
         if dt is None:
             continue
         dl = dt.astimezone(tz)
-        per_day.setdefault(dl.date(), []).append((dl.hour + dl.minute / 60.0, float(r["value"])))
+        valuation = float(r["value"])
+        if unit == "C":
+            valuation = _f_to_c(valuation)
+        per_day.setdefault(dl.date(), []).append((dl.hour + dl.minute / 60.0, valuation))
 
     hist_r: list[float] = []
     items: list[dict] = []
@@ -665,6 +697,9 @@ def evaluate_intraday_quick(
     """Предварительная проверка H2: T_final = M + R по наблюдениям до decision_hour_local."""
     tz = ZoneInfo(timezone_name)
     actuals = load_daily_actuals(registry, station_id)
+    unit = station_outcome_unit(registry, station_id)
+    if unit == "C":
+        actuals = {d: _f_to_c(v) for d, v in actuals.items()}
     rows = registry.conn.execute(
         """
         SELECT observed_at, value FROM observations
@@ -678,8 +713,11 @@ def evaluate_intraday_quick(
         if dt is None:
             continue
         dt_local = dt.astimezone(tz)
+        value_local = float(r["value"])
+        if unit == "C":
+            value_local = _f_to_c(value_local)
         per_day.setdefault(dt_local.date(), []).append(
-            (dt_local.hour + dt_local.minute / 60.0, float(r["value"]))
+            (dt_local.hour + dt_local.minute / 60.0, value_local)
         )
 
     hist_r: list[float] = []
