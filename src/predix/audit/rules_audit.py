@@ -113,9 +113,9 @@ def audit_station_rules(registry: Registry, station_id: str, timezone_name: str)
         end_dt = parse_utc(r["end_at"])
         if end_dt is None:
             continue
-        day = end_dt.astimezone(tz).date()
+        day = end_dt.date()  # дата события в правилах Polymarket = дата end_at в UTC (для °C-городов местный день может быть следующим)
         orows = registry.conn.execute(
-            "SELECT outcome_id, label, lower, upper, lower_inclusive, upper_inclusive, sort_order "
+            "SELECT outcome_id, label, lower, upper, lower_inclusive, upper_inclusive, unit, sort_order "
             "FROM outcomes WHERE event_id=? ORDER BY sort_order",
             (r["event_id"],),
         ).fetchall()
@@ -123,7 +123,11 @@ def audit_station_rules(registry: Registry, station_id: str, timezone_name: str)
         issues = check_partition(outcomes, precision=0) if outcomes else ["no parsed outcomes"]
         hint = station_hint_from_rules(r["description"])
         station_mismatch = hint is not None and hint != station_id
-        actual = actuals.get(day.isoformat())
+        actual_f = actuals.get(day.isoformat())
+        unit = outcomes[0].unit if outcomes else "F"
+        actual = None
+        if actual_f is not None:
+            actual = (actual_f - 32.0) * 5.0 / 9.0 if unit == "C" else actual_f
         computed = (
             _winner_for_value(outcomes, actual)
             if (actual is not None and not issues and not unparsed and not station_mismatch)
@@ -145,7 +149,9 @@ def audit_station_rules(registry: Registry, station_id: str, timezone_name: str)
                 "partition_issues": issues,
                 "station_hint": hint,
                 "station_mismatch": station_mismatch,
-                "actual_f": actual,
+                "actual_f": actual_f,
+                "actual": actual,
+                "unit": unit,
                 "computed_winner": computed,
                 "official_winner": official,
                 "agree": agree,
@@ -189,6 +195,8 @@ def audit_station_rules(registry: Registry, station_id: str, timezone_name: str)
                 "slug": e["slug"],
                 "day": e["day"],
                 "actual_f": e["actual_f"],
+                "actual": e["actual"],
+                "unit": e["unit"],
                 "computed": e["computed_winner"],
                 "official": e["official_winner"],
             }
@@ -307,7 +315,10 @@ def render_rules_report(result: dict) -> str:
             continue
         any_dis = True
         for d in s["disagreements"]:
-            add(f"- {s['station_id']} {d['slug']}: факт {d['actual_f']} °F → {d['computed']}, "
+            val = d.get("actual", d["actual_f"])
+            unit = d.get("unit", "F")
+            shown = f"{val:.2f}" if isinstance(val, (int, float)) else str(val)
+            add(f"- {s['station_id']} {d['slug']}: факт {shown} °{unit} → {d['computed']}, "
                 f"официально {d['official']}")
     if not any_dis:
         add("- нет")
