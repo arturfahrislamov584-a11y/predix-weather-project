@@ -34,7 +34,9 @@ try {
     & git "--git-dir=$gitDir" "--work-tree=$site" config user.name $login
     & git "--git-dir=$gitDir" "--work-tree=$site" config user.email "$login@users.noreply.github.com"
 
-    & git "--git-dir=$gitDir" "--work-tree=$site" add index.html .nojekyll
+    $files = @("index.html", ".nojekyll")
+    if (Test-Path (Join-Path $site "investors.html")) { $files += "investors.html" }
+    & git "--git-dir=$gitDir" "--work-tree=$site" add @files
     $dirty = & git "--git-dir=$gitDir" "--work-tree=$site" status --porcelain
     if ($dirty) {
         & git "--git-dir=$gitDir" "--work-tree=$site" commit -m "Predix Weather research site: update $(Get-Date -Format 'yyyy-MM-dd HH:mm')" | Out-Null

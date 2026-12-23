@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predix Weather — инвесторам: погодные рынки, прогноз против цены</title>
+<meta name="description" content="Predix Weather: инвестиционная презентация исследовательского проекта. Погодные рынки Polymarket, собственная оценка вероятностей, честные цифры, предлагаемая доля инвестора.">
+<link rel="stylesheet" href="assets/fonts.css">
+<style>
+:root{
+  --bg:#071019; --bg2:#0b1a26; --ink:#eaf4f1; --muted:#93aaa5; --teal:#2dd4bf; --teal2:#8feee0;
+  --gold:#f6bd4b; --violet:#8b7cf6; --rose:#e8685a; --blue:#58a6e8;
+  --line:rgba(255,255,255,.09); --glass:rgba(255,255,255,.045); --glass2:rgba(255,255,255,.07);
+  --r:20px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Manrope",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;overflow-x:hidden}
+h1,h2,h3,.disp{font-family:"Unbounded","Manrope",system-ui,Arial,sans-serif;font-weight:700;line-height:1.12;margin:0}
+a{color:var(--teal)}
+.wrap{max-width:1140px;margin:0 auto;padding:0 22px;position:relative;z-index:1}
+
+/* фон: сияние + сетка */
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(110px);opacity:.5;animation:float 18s ease-in-out infinite alternate}
+.b1{width:560px;height:560px;background:#0e8f84;top:-160px;left:-120px}
+.b2{width:520px;height:520px;background:#3a2f86;top:26%;right:-160px;animation-delay:-6s}
+.b3{width:460px;height:460px;background:#8a5a14;bottom:-160px;left:28%;opacity:.32;animation-delay:-11s}
+@keyframes float{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(40px,-30px,0) scale(1.12)}}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(900px 620px at 50% 20%,#000 30%,transparent 85%)}
+
+/* шапка */
+header.top{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rgba(7,16,25,.72);border-bottom:1px solid var(--line)}
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--teal),var(--gold));z-index:60}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:18px;height:64px}
+.brand{font-family:"Unbounded",sans-serif;font-size:14px;letter-spacing:.05em;font-weight:700;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.brand i{width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 30% 30%,var(--teal2),var(--teal));box-shadow:0 0 16px var(--teal);display:inline-block}
+.nav nav{display:flex;gap:22px;font-size:14px;flex-wrap:wrap}
+.nav nav a{color:var(--muted);text-decoration:none}
+.nav nav a:hover{color:var(--ink)}
+.cta-sm{background:linear-gradient(120deg,var(--teal),#1aa79b);color:#04201d;font-weight:800;padding:9px 16px;border-radius:99px;text-decoration:none;font-size:13.5px;white-space:nowrap}
+@media (max-width:900px){.nav nav{display:none}}
+
+/* hero */
+.hero{padding:74px 0 40px;position:relative}
+.hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:38px;align-items:center}
+@media (max-width:900px){.hero-grid{grid-template-columns:1fr}}
+.pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--glass);border-radius:99px;padding:7px 13px;font-size:12.5px;color:var(--muted);letter-spacing:.03em}
+.pill b{color:var(--teal)}
+.hero h1{font-size:clamp(32px,5.4vw,62px);margin:20px 0 18px;letter-spacing:-.01em}
+.grad{background:linear-gradient(90deg,var(--teal2),var(--teal) 55%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:clamp(16px,1.5vw,19px);color:#c6d9d4;max-width:640px;margin:0 0 26px}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:99px;text-decoration:none;font-weight:800;font-size:15px;border:1px solid transparent;transition:transform .2s ease,box-shadow .2s ease}
+.btn:hover{transform:translateY(-2px)}
+.btn.primary{background:linear-gradient(120deg,var(--teal),#17a293);color:#03201d;box-shadow:0 10px 34px rgba(45,212,191,.28)}
+.btn.ghost{border-color:rgba(255,255,255,.2);color:var(--ink);background:var(--glass)}
+.gauge-card{background:var(--glass);border:1px solid var(--line);border-radius:26px;padding:22px;backdrop-filter:blur(10px);box-shadow:0 24px 70px rgba(0,0,0,.35)}
+.gauge-box{position:relative;width:min(280px,80vw);height:min(280px,80vw);margin:0 auto}
+.gauge-box canvas{width:100%!important;height:100%!important}
+.gauge-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+.gauge-mid b{font-family:"Unbounded",sans-serif;font-size:44px;line-height:1;color:var(--teal2)}
+.gauge-mid span{font-size:12.5px;color:var(--muted);margin-top:6px;max-width:140px}
+.gauge-cap{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);margin-top:14px;padding-top:14px;font-size:13.5px;color:var(--muted)}
+.gauge-cap b{color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:46px}
+@media (max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);padding:18px 18px 16px}
+.stat .v{font-family:"Unbounded",sans-serif;font-size:clamp(22px,2.6vw,32px);color:#fff;line-height:1.05}
+.stat .k{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.45}
+
+/* бегущая строка */
+.marquee{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:44px;background:rgba(255,255,255,.025)}
+.marquee .track{display:flex;gap:44px;white-space:nowrap;padding:13px 0;width:max-content;animation:mq 28s linear infinite;font-size:13.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.marquee b{color:var(--teal2);font-weight:700}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* секции */
+section.sec{padding:92px 0 10px;position:relative}
+.eyebrow{display:flex;align-items:center;gap:10px;color:var(--teal2);font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;font-weight:800;margin-bottom:14px}
+.eyebrow i{font-style:normal;font-family:"Unbounded",sans-serif;color:var(--muted);font-weight:600}
+h2{font-size:clamp(26px,3.6vw,44px);margin-bottom:18px;letter-spacing:-.01em}
+.sec .sub{font-size:17px;color:#c6d9d4;max-width:760px;margin:0 0 30px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);padding:20px 20px 18px;backdrop-filter:blur(8px);transition:transform .25s ease,border-color .25s ease}
+.card:hover{transform:translateY(-3px);border-color:rgba(45,212,191,.35)}
+.card h3{font-size:19px;margin-bottom:8px}
+.card p{color:var(--muted);font-size:14.5px;margin:0}
+.card .big{font-family:"Unbounded",sans-serif;font-size:28px;color:var(--teal2);margin-bottom:6px}
+.tag{display:inline-block;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--gold);margin-bottom:8px}
+
+/* шаги */
+.steps-nav{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.step-btn{font:inherit;cursor:pointer;background:var(--glass);border:1px solid var(--line);color:var(--ink);padding:11px 16px;border-radius:99px;display:flex;gap:9px;align-items:center;font-weight:700;font-size:14.5px;transition:background .2s ease,border-color .2s ease}
+.step-btn b{font-family:"Unbounded",sans-serif;color:var(--teal2)}
+.step-btn[aria-selected="true"]{background:linear-gradient(120deg,rgba(45,212,191,.25),rgba(45,212,191,.08));border-color:rgba(45,212,191,.55)}
+.step-panel{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);padding:22px 24px;font-size:16px;color:#d5e5e1;min-height:92px}
+.step-panel h3{font-size:21px;margin-bottom:8px;color:#fff}
+
+/* графики */
+.chart-card{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px 16px;backdrop-filter:blur(8px)}
+.chart-card h3{font-size:18px;margin-bottom:4px}
+.chart-card .cs{font-size:13px;color:var(--muted);margin-bottom:14px}
+.chart-box{position:relative;height:250px}
+.chart-box.sm{height:210px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:860px){.two{grid-template-columns:1fr}}
+.note{font-size:13.5px;color:var(--muted);margin:12px 0 0;line-height:1.55}
+.honest{border-left:3px solid var(--gold);background:rgba(246,189,75,.08);border-radius:0 14px 14px 0;padding:14px 18px;font-size:14.5px;color:#eadfc4;margin-top:14px}
+.legend{list-style:none;padding:0;margin:14px 0 0;font-size:14px}
+.legend li{display:flex;align-items:center;gap:9px;padding:4px 0;color:#cfdfda}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.legend b{margin-left:auto;font-variant-numeric:tabular-nums}
+.donut-wrap{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+.donut-box{position:relative;width:210px;height:210px;flex:0 0 auto}
+.donut-box canvas{width:100%!important;height:100%!important}
+.kinds-list{flex:1 1 230px;margin:0}
+
+/* сделка */
+.payoff{margin-top:14px;display:grid;gap:12px}
+.payoff .row{display:grid;grid-template-columns:minmax(130px,220px) 1fr 110px;gap:12px;align-items:center;font-size:14px}
+.payoff .t{height:14px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden}
+.payoff .t i{display:block;height:100%;border-radius:99px}
+.payoff b{text-align:right;font-variant-numeric:tabular-nums}
+@media (max-width:640px){.payoff .row{grid-template-columns:1fr 80px;grid-template-areas:"n b" "t t"}.payoff .row span{grid-area:n}.payoff .row b{grid-area:b}.payoff .row .t{grid-area:t}}
+
+/* доля инвестора */
+.sliders{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:8px}
+@media (max-width:860px){.sliders{grid-template-columns:1fr}}
+.sl label{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:14.5px;margin-bottom:8px}
+.sl label output{color:var(--teal2);font-family:"Unbounded",sans-serif;font-size:15px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--gold));outline:none;margin:8px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:4px solid var(--teal);box-shadow:0 0 0 6px rgba(45,212,191,.18);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:4px solid var(--teal);cursor:pointer}
+.outs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+@media (max-width:640px){.outs{grid-template-columns:1fr}}
+.out{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.out .k{font-size:12.5px;color:var(--muted)}
+.out .v{font-family:"Unbounded",sans-serif;font-size:24px;margin-top:4px;color:#fff}
+.out .v.teal{color:var(--teal2)}.out .v.gold{color:var(--gold)}
+
+/* таймлайн */
+.timeline{list-style:none;margin:16px 0 0;padding:0}
+.timeline li{position:relative;padding:0 0 22px 46px}
+.timeline li::before{content:"";position:absolute;left:13px;top:8px;bottom:-4px;width:2px;background:rgba(255,255,255,.12)}
+.timeline li:last-child::before{display:none}
+.timeline .dot{position:absolute;left:0;top:2px;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;background:rgba(255,255,255,.08);color:var(--muted)}
+.timeline li.done .dot{background:var(--teal);color:#04201d}
+.timeline li.now .dot{background:var(--gold);color:#3a2905}
+.timeline b{font-size:17px;display:block}
+.timeline span{font-size:14.5px;color:var(--muted)}
+.badge{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;padding:2px 9px;border-radius:99px;margin-left:8px;vertical-align:middle}
+.badge.done{background:rgba(45,212,191,.18);color:var(--teal2)}
+.badge.now{background:rgba(246,189,75,.18);color:var(--gold)}
+.badge.next{background:rgba(255,255,255,.1);color:var(--muted)}
+
+/* риски */
+.risk{background:var(--glass);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:14px;padding:16px 18px}
+.risk b{display:block;margin-bottom:4px}
+.risk span{font-size:14.5px;color:var(--muted)}
+
+/* CTA/футер */
+.cta{margin-top:80px;background:linear-gradient(120deg,rgba(45,212,191,.16),rgba(139,124,246,.14));border:1px solid rgba(45,212,191,.35);border-radius:28px;padding:40px 34px;text-align:center}
+.cta h2{margin-bottom:10px}
+.cta p{color:#cfe3de;max-width:640px;margin:0 auto 22px}
+footer{margin-top:70px;border-top:1px solid var(--line);padding:28px 0 40px;font-size:13px;color:var(--muted);line-height:1.6}
+footer b{color:var(--ink)}
+footer a{color:var(--teal2)}
+
+/* reveal */
+.reveal{opacity:1}
+@media (prefers-reduced-motion:reduce){
+  .blob,.marquee .track{animation:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="grid"></div></div>
+<div id="progress"></div>
+
+<header class="top"><div class="wrap nav">
+  <div class="brand"><i></i>PREDIX · WEATHER</div>
+  <nav aria-label="Разделы">
+    <a href="#how">Механика</a><a href="#market">Рынок</a><a href="#numbers">Цифры</a>
+    <a href="#trade">Сделка</a><a href="#share">Доля</a><a href="#plan">План</a><a href="#risks">Риски</a>
+  </nav>
+  <a class="cta-sm" href="#cta">Обсудить пилот</a>
+</div></header>
+
+<main class="wrap">
+
+<section class="hero" id="top">
+  <div class="hero-grid">
+    <div>
+      <span class="pill"><b>●</b> Инвесторская презентация · виртуальный счёт · данные на 23.12.2026</span>
+      <h1>Цена знает погоду.<br><span class="grad">Мы знаем, когда она ошибается.</span></h1>
+      <p class="lead">Polymarket каждый день торгует температурой в десятках городов мира. Мы считаем вероятности по открытым погодным моделям и покупаем ставки там, где рынок ошибся в цене. Пока — на виртуальном счёте.</p>
+      <div class="btns">
+        <a class="btn primary" href="#numbers">Смотреть цифры ↓</a>
+        <a class="btn ghost" href="#share">Доля инвестора</a>
+      </div>
+    </div>
+    <div class="gauge-card">
+      <div class="gauge-box">
+        <canvas id="heroGauge" aria-label="Кольцо: оценка вероятности нашей модели против цены рынка"></canvas>
+        <div class="gauge-mid"><b id="gaugeVal">39,7%</b><span>наша оценка вероятности диапазона</span></div>
+      </div>
+      <div class="gauge-cap"><span>Цена рынка: <b id="gaugeMkt">7,2¢</b></span><span>пример: Нью-Йорк, 60–61 °F, 24.12</span></div>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="v"><span data-count="613" data-dec="0">0</span> тыс.</div><div class="k">$ оборот погодных рынков за сутки (Polymarket)</div></div>
+    <div class="stat"><div class="v"><span data-count="128" data-dec="0">0</span></div><div class="k">погодных рынков-серий: 59 городов на максимум, 51 на минимум и др.</div></div>
+    <div class="stat"><div class="v"><span data-count="9" data-dec="0">0</span> городов · <span data-count="451" data-dec="0">0</span> событий</div><div class="k">проверка на исторических данных США, ноябрь–декабрь 2026</div></div>
+    <div class="stat"><div class="v"><span data-count="2.5" data-dec="1">0</span>×</div><div class="k">точнее прогноз температуры, чем «средняя за 10 лет»</div></div>
+  </div>
+</section>
+</main>
+
+<div class="marquee" aria-hidden="true"><div class="track" id="mqTrack"></div></div>
+
+<main class="wrap">
+<section class="sec" id="how">
+  <div class="eyebrow"><i>01</i> Механика</div>
+  <h2>Как устроен заработок на погодных ставках</h2>
+  <p class="sub">Одно событие — это набор диапазонов: «≤57 °F», «58–59 °F», … «≥60 °F». Каждый диапазон — отдельная ставка ценой от $0 до $1: угадали — платит $1, не угадали — $0. Значит, цена ставки = вероятность, которую назначил рынок.</p>
+  <div class="steps-nav" role="tablist" aria-label="Этапы">
+    <button type="button" class="step-btn" id="step-1" role="tab" aria-selected="true" data-step="1"><b>1</b> Данные</button>
+    <button type="button" class="step-btn" id="step-2" role="tab" aria-selected="false" data-step="2"><b>2</b> Вероятность</button>
+    <button type="button" class="step-btn" id="step-3" role="tab" aria-selected="false" data-step="3"><b>3</b> Сравнение с ценой</button>
+    <button type="button" class="step-btn" id="step-4" role="tab" aria-selected="false" data-step="4"><b>4</b> Проверка</button>
+  </div>
+  <div class="step-panel" id="stepPanel" role="tabpanel" aria-live="polite"></div>
+</section>
+
+<section class="sec" id="market">
+  <div class="eyebrow"><i>02</i> Рынок</div>
+  <h2>Почему погода — удачная ниша</h2>
+  <p class="sub">Погодные события повторяются каждый день, а прогнозы и данные метеостанций публичны и бесплатны. То есть у нас всегда есть чем сравнивать рыночную цену.</p>
+  <div class="two">
+    <div class="chart-card">
+      <h3>Из чего состоят погодные рынки</h3>
+      <div class="cs">128 серий на Polymarket, срез 23.12.2026</div>
+      <div class="donut-wrap">
+        <div class="donut-box"><canvas id="kindsChart" aria-label="Структура погодных серий"></canvas></div>
+        <ul class="legend kinds-list" id="kindsLegend"></ul>
+      </div>
+    </div>
+    <div class="cards" style="grid-template-columns:1fr">
+      <div class="card"><span class="tag">Оборот</span><div class="big">≈$613 тыс. / сутки</div><p>Суммарный оборот погодных событий на Polymarket за 24 часа. Типичное событие Нью-Йорка — около $78 тыс.</p></div>
+      <div class="card"><span class="tag">Комиссии</span><div class="big">1% · p×(1−p)</div><p>Комиссия тейкера биржи — уже учтена в расчёте каждой сделки вместе со спредом и проскальзыванием.</p></div>
+      <div class="card"><span class="tag">Правила</span><div class="big" id="rulesShare">98,9%</div><p>совпадений наших расчётов с официальными итогами. Правила и метеостанции проверяются автоматически.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="numbers">
+  <div class="eyebrow"><i>03</i> Честные цифры</div>
+  <h2>Что уже показывают данные</h2>
+  <p class="sub">Никакой магии: сравниваем нашу оценку вероятности и рыночные цены на 451 событии в 9 городах США.</p>
+  <div class="two">
+    <div class="chart-card reveal">
+      <h3>Насколько точно названа вероятность</h3>
+      <div class="cs">Средняя ошибка оценки (меньше — лучше)</div>
+      <div class="chart-box"><canvas id="accChart" aria-label="Ошибка оценки вероятности: рынок, модель, климат"></canvas></div>
+    </div>
+    <div class="chart-card reveal">
+      <h3>Насколько точно предсказываем температуру</h3>
+      <div class="cs">Средняя ошибка прогноза, °F (меньше — лучше)</div>
+      <div class="chart-box"><canvas id="maeChart" aria-label="Ошибка прогноза температуры: климат, модель, модель с поправкой"></canvas></div>
+    </div>
+  </div>
+  <div class="honest">🔎 <b>Честно:</b> на 451 событии цены рынка в среднем пока точнее нашей модели (0,60 против 0,77). Лёгкой прибыли нет — мы ищем ниши, где рынок ошибается, и копим собственные данные для проверки. При этом прогноз температуры у нас в 2,5 раза точнее простой статистики.</div>
+</section>
+
+<section class="sec" id="trade">
+  <div class="eyebrow"><i>04</i> Деньги</div>
+  <h2>Как это выглядит в сделке</h2>
+  <p class="sub" id="tradeSub">Бумажная заявка: Нью-Йорк, максимальная температура 24 декабря, диапазон 60–61 °F.</p>
+  <div class="cards">
+    <div class="card"><span class="tag">Наша вероятность</span><div class="big" id="tProb">39,7%</div><p>по ансамблю моделей ECMWF + GFS</p></div>
+    <div class="card"><span class="tag">Цена рынка (ask)</span><div class="big" id="tAsk">7,2¢</div><p>рынок оценивает диапазон примерно в 7%</p></div>
+    <div class="card"><span class="tag">Покупка</span><div class="big" id="tBuy">100 ставок</div><p id="tBuyNote">по $0,0794 = $8,02 с комиссией</p></div>
+    <div class="card"><span class="tag">Расчётный выигрыш</span><div class="big" id="tEv">+$31,65</div><p>в среднем на сделку — арифметика вероятности, а не гарантия</p></div>
+  </div>
+  <div class="chart-card" style="margin-top:14px">
+    <h3>Что получится</h3><div class="cs">Ставка платит $1, если диапазон угадан</div>
+    <div class="payoff">
+      <div class="row"><span>Потратили на вход</span><span class="t"><i id="barRisk" style="width:9%;background:var(--rose)"></i></span><b id="tCost">−$8,02</b></div>
+      <div class="row"><span>Если температура попадёт в диапазон</span><span class="t"><i style="width:100%;background:linear-gradient(90deg,var(--teal),var(--teal2))"></i></span><b id="tProfit">+$91,98</b></div>
+    </div>
+    <p class="note">Выплата при угадывании — $100 (100 × $1); если не угадываем — теряем только вход $8,02.</p>
+  </div>
+</section>
+
+<section class="sec" id="share">
+  <div class="eyebrow"><i>05</i> Доля инвестора</div>
+  <h2>Как может делиться прибыль</h2>
+  <p class="sub">Сейчас реальные средства не привлекаются. Ниже — предлагаемая схема для обсуждения; условия зависят от капитала и масштаба пилота.</p>
+  <div class="cards">
+    <div class="card"><span class="tag" style="color:var(--teal2)">Инвестор</span><div class="big" style="color:var(--teal2)">80% прибыли</div><p>Предоставляет торговый капитал. Рискует только вложенной суммой.</p></div>
+    <div class="card"><span class="tag">Команда</span><div class="big" style="color:var(--gold)">20% прибыли</div><p>Разработка, модели, данные, инфраструктура и контроль риска.</p></div>
+    <div class="card"><span class="tag" style="color:var(--rose)">Убыток</span><div class="big" style="color:var(--rose)">до 0</div><p>Ограничен вложенной суммой; при убытке команда вознаграждение не получает.</p></div>
+    <div class="card"><span class="tag" style="color:var(--blue)">Когда</span><div class="big" style="color:var(--blue)">после проверки</div><p>2–3 месяца записи данных и тест на отложенном периоде; пилот — только при положительном результате.</p></div>
+  </div>
+  <div class="chart-card" style="margin-top:14px">
+    <h3>Калькулятор доли</h3><div class="cs">Иллюстрация механики: двигайте ползунки. Это не прогноз и не обещание доходности.</div>
+    <div class="sliders">
+      <div class="sl"><label for="capSlider">Капитал инвестора <output id="capOut">$10 000</output></label>
+        <input type="range" id="capSlider" min="5000" max="100000" step="1000" value="10000"></div>
+      <div class="sl"><label for="pctSlider">Результат торговли за период <output id="pctOut">+10%</output></label>
+        <input type="range" id="pctSlider" min="-20" max="40" step="1" value="10"></div>
+    </div>
+    <div class="outs">
+      <div class="out"><div class="k">Результат за период</div><div class="v" id="outProfit">+$1 000</div></div>
+      <div class="out"><div class="k">Инвестору (80%)</div><div class="v teal" id="outInvestor">+$800</div></div>
+      <div class="out"><div class="k">Команде (20%)</div><div class="v gold" id="outTeam">+$200</div></div>
+    </div>
+    <div class="chart-box sm" style="margin-top:14px"><canvas id="splitChart" aria-label="Как делится результат при разных сценариях"></canvas></div>
+    <p class="note">При отрицательном результате инвестор получает убыток (в пределах капитала), команда — $0.</p>
+  </div>
+</section>
+
+<section class="sec" id="plan">
+  <div class="eyebrow"><i>06</i> План</div>
+  <h2>Что уже сделано и что дальше</h2>
+  <ol class="timeline">
+    <li class="done"><span class="dot">✓</span><b>Аудит рынка<span class="badge done">сделано</span></b><span>128 погодных серий, обороты, комиссии, правила и источники расчёта.</span></li>
+    <li class="done"><span class="dot">✓</span><b>Проверка на исторических данных<span class="badge done">сделано</span></b><span>9 городов США, 451 событие; прогноз температуры точнее простой статистики в 2,5 раза.</span></li>
+    <li class="done"><span class="dot">✓</span><b>Бумажный симулятор<span class="badge done">сделано</span></b><span>Заявки YES/NO, лимиты риска, учёт денег и расчётов при закрытии, тесты T01–T12.</span></li>
+    <li class="now"><span class="dot">●</span><b>Теневой сбор данных<span class="badge now">сейчас</span></b><span id="shadowLine">Каждые 5 минут пишутся стаканы и сделки: 2 632 снимка стакана, 9 548 сделок, 20 537 ценовых точек.</span></li>
+    <li class="next"><span class="dot">○</span><b>Проверка и решение о пилоте<span class="badge next">дальше</span></b><span>Через 2–3 месяца записи — тест на отложенном периоде по заранее зафиксированным критериям, затем 59 городов и другие погодные рынки.</span></li>
+  </ol>
+</section>
+
+<section class="sec" id="risks">
+  <div class="eyebrow"><i>07</i> Риски, о которых честно</div>
+  <h2>Что может пойти не так</h2>
+  <div class="cards">
+    <div class="risk"><b>Рынок пока точнее нас</b><span>На 451 событии средняя ошибка цен рынка 0,60 против 0,77 у модели. Преимущество ещё не доказано.</span></div>
+    <div class="risk"><b>Короткая история</b><span>Проверка — один сезон (ноябрь–декабрь 2026) и один горизонт прогноза. Нужны месяцы наблюдений.</span></div>
+    <div class="risk"><b>Ликвидность и издержки</b><span>В стакане бывает мало заявок; есть спред и комиссия. Часть возможностей исчезнет после издержек.</span></div>
+    <div class="risk"><b>Регулирование</b><span>Торговля на зарубежных платформах требует проверки юридических и налоговых условий в вашей юрисдикции.</span></div>
+    <div class="risk"><b>Проект может не выйти в пилот</b><span>Если тест не пройден — реальные средства не привлекаются. Это исследование, а не фонд и не гарантия дохода.</span></div>
+  </div>
+</section>
+
+<section class="cta" id="cta">
+  <h2>Готовы обсудить пилот?</h2>
+  <p>Покажите исследовательскую версию с деталями и цифрами — или начните с этой страницы. Реальные средства не привлекаются до прохождения теста.</p>
+  <div class="btns" style="justify-content:center">
+    <a class="btn primary" href="index.html">Исследовательская версия →</a>
+    <a class="btn ghost" href="#top">Наверх ↑</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap" style="padding:0">
+    <p><b>Важно.</b> Материал носит информационный характер и является черновиком для обсуждения. Он не является инвестиционной рекомендацией, публичной офертой или предложением ценных бумаг. Проект на исследовательском этапе: торговля ведётся только на виртуальном счёте, реальные средства не принимаются. Любые суммы, доли и сценарии — иллюстрация механики, а не прогноз и не гарантия доходности.</p>
+    <p>Predix Weather · данные на 23.12.2026 · <a href="index.html">подробная исследовательская версия</a></p>
+  </div>
+</footer>
+
+<script src="vendor/chart.umd.min.js"></script>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script>window.DATA = /*__DATA__*/{};</script>
+<script>
+(function(){
+  var D = window.DATA || {};
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fmt = function(x,d){ d=d||0; return Number(x).toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d}); };
+
+  /* ---------- Chart.js ---------- */
+  if (window.Chart) {
+    Chart.defaults.color = '#93aaa5';
+    Chart.defaults.font.family = 'Manrope, system-ui, sans-serif';
+    Chart.defaults.font.size = 13;
+    Chart.defaults.plugins.legend.display = false;
+
+    // hero gauge
+    var gv = document.getElementById('heroGauge');
+    if (gv && D.trade) {
+      new Chart(gv, {type:'doughnut', data:{labels:['Наша оценка','Остальное'],
+        datasets:[{data:[D.trade.prob, Math.max(0,100-D.trade.prob)], backgroundColor:['#2dd4bf','rgba(255,255,255,.08)'], borderWidth:0, hoverOffset:0}]},
+        options:{cutout:'80%', rotation:-90, circumference:360, animation:{duration: reduce?0:1400},
+          plugins:{tooltip:{enabled:false}}}});
+      document.getElementById('gaugeVal').textContent = fmt(D.trade.prob,1)+'%';
+      document.getElementById('gaugeMkt').textContent = fmt(D.trade.ask_c,1)+'¢';
+    }
+
+    // kinds donut
+    var kc = document.getElementById('kindsChart');
+    if (kc && D.kinds) {
+      var keys = ['max','min','rain','climate','hurricane'];
+      var labels = ['Дневной максимум','Дневной минимум','Осадки / дождь','Климатические','Ураганы'];
+      var colors = ['#2dd4bf','#58a6e8','#f6bd4b','#8b7cf6','#e8685a'];
+      var vals = keys.map(function(k){return D.kinds[k]||0;});
+      var legend = document.getElementById('kindsLegend');
+      legend.innerHTML = keys.map(function(k,i){return '<li><i style="background:'+colors[i]+'"></i>'+labels[i]+'<b>'+vals[i]+'</b></li>';}).join('');
+      new Chart(kc, {type:'doughnut', data:{labels:labels, datasets:[{data:vals, backgroundColor:colors, borderWidth:0, hoverOffset:6}]},
+        options:{cutout:'70%', animation:{duration: reduce?0:1100}}});
+    }
+
+    // horizontal bars helper
+    var hbar = function(id, labels, values, colors, maxV) {
+      var el = document.getElementById(id); if (!el) return;
+      new Chart(el, {type:'bar', data:{labels:labels, datasets:[{data:values, backgroundColor:colors, borderRadius:8, barThickness:26}]},
+        options:{indexAxis:'y', animation:{duration: reduce?0:1200}, scales:{
+          x:{beginAtZero:true, max:maxV, grid:{color:'rgba(255,255,255,.07)'}, ticks:{color:'#8ca3a0'}},
+          y:{grid:{display:false}, ticks:{color:'#e3f0ec', font:{weight:'600'}}}}}});
+    };
+    hbar('accChart', ['Цены рынка','Наша модель','Простая статистика'], [D.market_brier, D.ens_brier, D.clim_brier], ['#2dd4bf','#f6bd4b','#8b7cf6'], 1.25);
+    hbar('maeChart', ['Простая статистика','Наша модель','Наша модель (поправка)'], [D.clim_mae, D.nwp_mae, D.nwp_bias], ['#8b7cf6','#f6bd4b','#2dd4bf'], 7.2);
+
+    // split chart
+    var sc = document.getElementById('splitChart');
+    var chartSplit = null;
+    var scenarios = [-20,-10,0,10,20,30,40];
+    var buildSplit = function(cap) {
+      var inv = scenarios.map(function(p){ var v = cap*p/100; return p>0 ? v*0.8 : v; });
+      var team = scenarios.map(function(p){ var v = cap*p/100; return p>0 ? v*0.2 : 0; });
+      if (chartSplit) { chartSplit.data.datasets[0].data = inv; chartSplit.data.datasets[1].data = team; chartSplit.update(); return; }
+      chartSplit = new Chart(sc, {type:'bar', data:{labels:scenarios.map(function(p){return (p>0?'+':'')+p+'%';}),
+        datasets:[{label:'Инвестор', data:inv, backgroundColor:'#2dd4bf', borderRadius:6},
+                  {label:'Команда', data:team, backgroundColor:'#f6bd4b', borderRadius:6}]},
+        options:{animation:{duration: reduce?0:700}, scales:{
+          x:{grid:{display:false}, ticks:{color:'#8ca3a0'}},
+          y:{grid:{color:'rgba(255,255,255,.07)'}, ticks:{color:'#8ca3a0', callback:function(v){return fmt(v,0);}}}}}});
+    };
+    if (sc) buildSplit(10000);
+
+    // calculator
+    var cap = document.getElementById('capSlider'), pct = document.getElementById('pctSlider');
+    var num = function(id, val){ var el = document.getElementById(id); if(el) el.textContent = val; };
+    var money = function(v){ return (v>0?'+':'−')+'$'+fmt(Math.abs(Math.round(v)),0); };
+    var update = function(){
+      var c = Number(cap.value), p = Number(pct.value);
+      var profit = c * p / 100;
+      var inv = profit > 0 ? profit * 0.8 : profit;
+      var team = profit > 0 ? profit * 0.2 : 0;
+      num('capOut', '$'+fmt(c,0));
+      num('pctOut', (p>0?'+':'')+p+'%');
+      num('outProfit', money(profit));
+      num('outInvestor', money(inv));
+      num('outTeam', money(team));
+      if (sc) buildSplit(c);
+    };
+    if (cap && pct) { cap.addEventListener('input', update); pct.addEventListener('input', update); update(); }
+  }
+
+  /* ---------- шаги ---------- */
+  var STEPS = [
+    {t:'Собираем данные', h:'Открытые прогнозы ECMWF и GFS, наблюдения метеостанций, климат за 10 лет, стаканы и сделки рынка.'},
+    {t:'Считаем вероятность', h:'Для каждого диапазона — своя вероятность: сколько раз из 100 наш прогноз даёт такой исход (например, 40%).'},
+    {t:'Сравниваем с ценой', h:'Если рынок просит 7¢ при нашей оценке 40% — покупка выгодна. Бывает и наоборот: тогда покупаем «NO» (ставку против диапазона).'},
+    {t:'Проверяем результат', h:'Виртуальная заявка, учёт денег, расчёт по правилам при закрытии события и честный итог. Лимит риска — 2% банка на событие.'}
+  ];
+  var panel = document.getElementById('stepPanel');
+  var btns = Array.prototype.slice.call(document.querySelectorAll('.step-btn'));
+  var showStep = function(n){
+    var s = STEPS[n-1] || STEPS[0];
+    if (panel) panel.innerHTML = '<h3>'+(n)+'. '+s.t+'</h3><div>'+s.h+'</div>';
+    btns.forEach(function(b,i){ b.setAttribute('aria-selected', String(i===n-1)); });
+  };
+  btns.forEach(function(b,i){ b.addEventListener('click', function(){ showStep(i+1); }); });
+  showStep(1);
+
+  /* ---------- бегущая строка ---------- */
+  var mq = document.getElementById('mqTrack');
+  if (mq) {
+    var items = ['ECMWF IFS','GFS Global','METAR · IEM ASOS','Polymarket Gamma · CLOB','128 погодных серий','59 городов на максимум','каждые 5 минут — снимки стакана и сделок','комиссия 1% · p×(1−p)','9 городов · 451 событие','правила: 98,9% совпадений'];
+    var html = items.map(function(t){ return '<span><b>◆</b> '+t+'</span>'; }).join('');
+    mq.innerHTML = html + html;
+  }
+
+  /* ---------- данные из DATA ---------- */
+  if (D.trade) {
+    var tr = D.trade;
+    document.getElementById('tradeSub').innerHTML = 'Бумажная заявка: Нью-Йорк, максимальная температура 24 декабря, диапазон <b>'+tr.label+'</b>.';
+    document.getElementById('tProb').textContent = fmt(tr.prob,1)+'%';
+    document.getElementById('tAsk').textContent = fmt(tr.ask_c,1)+'¢';
+    document.getElementById('tBuy').textContent = tr.filled+' ставок';
+    document.getElementById('tBuyNote').textContent = 'по $'+fmt(tr.vwap,4)+' = $'+fmt(tr.cost,2)+' с комиссией';
+    document.getElementById('tEv').textContent = '+$'+fmt(tr.ev,2);
+    document.getElementById('tCost').textContent = '−$'+fmt(tr.cost,2);
+    document.getElementById('tProfit').textContent = '+$'+fmt(tr.profit,2);
+    var rb = document.getElementById('barRisk');
+    if (rb) rb.style.width = Math.max(4, Math.round(100*tr.cost/tr.profit))+'%';
+  }
+  if (D.rules_share != null) document.getElementById('rulesShare').textContent = fmt(D.rules_share,1)+'%';
+  if (D.snapshots != null) document.getElementById('shadowLine').textContent =
+    'Каждые 5 минут пишутся стаканы и сделки: '+fmt(D.snapshots,0)+' снимков стакана, '+fmt(D.trades,0)+' сделок, '+fmt(D.points,0)+' ценовых точек.';
+
+  /* ---------- прогресс, счётчики, reveal ---------- */
+  var bar = document.getElementById('progress');
+  var onScroll = function(){
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    if (bar) bar.style.width = (max>0 ? (h.scrollTop/max)*100 : 0)+'%';
+  };
+  window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
+
+  var counters = Array.prototype.slice.call(document.querySelectorAll('[data-count]'));
+  var runCounter = function(el){
+    if (el.dataset.done) return; el.dataset.done = '1';
+    var target = Number(el.getAttribute('data-count')), dec = Number(el.getAttribute('data-dec')||0), start = null;
+    if (reduce) { el.textContent = fmt(target, dec); return; }
+    var dur = 1400;
+    var tick = function(ts){ if(!start) start = ts; var p = Math.min(1,(ts-start)/dur); var e = 1-Math.pow(1-p,3);
+      el.textContent = fmt(target*e, dec); if (p<1) requestAnimationFrame(tick); else el.textContent = fmt(target, dec); };
+    requestAnimationFrame(tick);
+  };
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries){ entries.forEach(function(en){ if(en.isIntersecting){ runCounter(en.target); io.unobserve(en.target); } }); }, {threshold:.4});
+    counters.forEach(function(c){ io.observe(c); });
+  } else { counters.forEach(runCounter); }
+
+  if (window.gsap && window.ScrollTrigger && !reduce) {
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.utils.toArray('.chart-card, .card, .timeline li, .honest, .cta').forEach(function(el){
+      gsap.from(el, {y:26, opacity:0, duration:.7, ease:'power2.out',
+        scrollTrigger:{trigger:el, start:'top 88%', once:true}});
+    });
+  }
+})();
+</script>
+</body>
+</html>

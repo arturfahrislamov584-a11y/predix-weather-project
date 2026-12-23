@@ -356,7 +356,10 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--muted);f
     # ---------- masthead
     add('<header class="mast"><div class="wrap">')
     add('<div class="brand"><div class="label">Predix Weather · исследовательский контур</div>'
-        '<div class="date">Данные на 23.12.2026 · виртуальный капитал · не инвестиционная рекомендация</div></div>')
+        '<div class="date">Данные на 23.12.2026 · виртуальный капитал · не инвестиционная рекомендация</div>'
+        '<div style="margin-top:8px"><a href="investors.html" style="display:inline-block;background:#0e6b63;color:#fff;'
+        'padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;text-decoration:none">'
+        'Версия для инвесторов: простыми словами о проекте, прибыли и доле →</a></div></div>')
     add('<div class="hero"><div>')
     add('<h1>Погодные рынки:<br>от аудита до бумажной заявки</h1>')
     add('<p class="lead">Как публичный прогноз погоды (ECMWF, GFS) и статистика станций соотносятся с ценами '
