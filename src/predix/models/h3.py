@@ -2,7 +2,7 @@
 
 Для каждого свежего наблюдения (появилось в системе не позднее max_lag_minutes после
 фактического времени) находим событие станции на ту же локальную дату и сравниваем
-вектор цен YES-исходов до и после наблюдения. Метрика реакции — total variation
+вектор цен YES-исходов до и после получения данных. Метрика реакции — total variation
 distance (TVD) между ценами до и после; контроль — TVD за то же окно до наблюдения.
 """
 from __future__ import annotations
@@ -63,14 +63,16 @@ def run_h3_evaluation(
     start: date,
     end: date,
     window_minutes: int = 30,
-    max_lag_minutes: int = 120,
+    max_lag_minutes: int = 60,
     out_dir: Path = Path("reports/eval"),
     data_dir: Path = Path("data/eval"),
 ) -> dict:
     con = registry.conn
     start_dt = datetime(start.year, start.month, start.day, tzinfo=timezone.utc)
     end_dt = datetime(end.year, end.month, end.day, tzinfo=timezone.utc) + timedelta(days=1)
-    window = timedelta(minutes=window_minutes)
+    if window_minutes <= 0 or max_lag_minutes < 0:
+        raise ValueError("Invalid observation delay or reaction window")
+    horizons = sorted({15, 30, 60, 180, 300, 900, window_minutes * 60})
 
     tz_by_station = {r["station_id"]: r["timezone"] for r in con.execute("SELECT station_id, timezone FROM stations")}
 
@@ -107,58 +109,52 @@ def run_h3_evaluation(
             "lag_min": round(lag, 1), "value": r["value"],
         })
 
-    snaps: dict[str, dict[str, list[tuple[datetime, float]]]] = {}
+    books = {}
     for r in con.execute(
-        "SELECT event_id, outcome_id, fetched_at, best_bid, best_ask FROM market_snapshots WHERE side = 'YES'"
+        "SELECT event_id,outcome_id,fetched_at,best_bid,best_ask FROM market_snapshots "
+        "WHERE side='YES' AND fetched_at BETWEEN ? AND ? ORDER BY fetched_at",
+        ((start_dt - timedelta(seconds=max(horizons)+900)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+         (end_dt + timedelta(minutes=max_lag_minutes, seconds=max(horizons))).strftime("%Y-%m-%dT%H:%M:%SZ")),
     ):
         t = _dt(r["fetched_at"])
         m = _mid(r["best_bid"], r["best_ask"])
-        if t is None or m is None:
-            continue
-        snaps.setdefault(r["event_id"], {}).setdefault(r["outcome_id"], []).append((t, m))
-    for r in con.execute(
-        "SELECT t.event_id AS event_id, o.outcome_id AS outcome_id, t.traded_at_ts AS ts, t.price AS price "
-        "FROM market_trades t JOIN outcomes o ON o.event_id = t.event_id AND o.token_yes = t.token_id "
-        "WHERE t.price IS NOT NULL"
-    ):
-        try:
-            p_trade = float(r["price"])
-            t_trade = datetime.fromtimestamp(int(r["ts"]), tz=timezone.utc)
-        except (TypeError, ValueError, OSError):
-            continue
-        snaps.setdefault(r["event_id"], {}).setdefault(r["outcome_id"], []).append((t_trade, p_trade))
-    for outcomes in snaps.values():
-        for series in outcomes.values():
-            series.sort(key=lambda x: x[0])
+        if t is not None and m is not None:
+            books.setdefault(r["event_id"], {}).setdefault(t, {})[r["outcome_id"]] = m
 
-    def view(event_id: str, moment: datetime) -> tuple[dict[str, float], datetime | None]:
-        vec: dict[str, float] = {}
-        latest: datetime | None = None
-        for oid, series in snaps.get(event_id, {}).items():
-            price = None
-            used = None
-            for ts, p in series:
-                if ts <= moment:
-                    price = p
-                    used = ts
-                else:
-                    break
-            if price is not None and used is not None:
-                vec[oid] = price
-                if latest is None or used > latest:
-                    latest = used
-        return vec, latest
+    expected = {r["event_id"]: r["n"] for r in con.execute(
+        "SELECT event_id, count(*) AS n FROM outcomes GROUP BY event_id"
+    )}
+
+    def view(event_id, moment, seconds):
+        for ts, vec in reversed(books.get(event_id, {}).items()):
+            if ts > moment:
+                continue
+            if (moment - ts).total_seconds() > min(seconds, 900):
+                break
+            total = sum(vec.values())
+            if len(vec) == expected.get(event_id) and total > 0:
+                return {k: v / total for k, v in vec.items()}, ts
+        return {}, None
 
     rows: list[dict] = []
     for o in fresh:
         local_day = o["observed_at"].astimezone(_tz(tz_by_station.get(o["station_id"]))).date().isoformat()
         event_id = events_by_key.get((o["station_id"], local_day))
-        before, t_before = view(event_id, o["observed_at"]) if event_id else ({}, None)
-        after, t_after = view(event_id, o["observed_at"] + window) if event_id else ({}, None)
-        ctrl, t_ctrl = view(event_id, o["observed_at"] - window) if event_id else ({}, None)
-        reacted = before and after and t_before is not None and t_after is not None and t_after > t_before
-        d = tvd(before, after) if reacted else None
-        c = tvd(ctrl, before) if (ctrl and before and t_ctrl is not None and t_before is not None and t_before > t_ctrl) else None
+        anchor = o["first_seen_at"]
+        windows = {}
+        for seconds in horizons:
+            delta = timedelta(seconds=seconds)
+            before, tb = view(event_id, anchor, seconds)
+            after, ta = view(event_id, anchor + delta, seconds)
+            ctrl, tc = view(event_id, anchor - delta, seconds)
+            d = tvd(before, after) if tb and ta and ta > anchor and before.keys() == after.keys() else None
+            c = tvd(ctrl, before) if tc and tb and tb > anchor-delta and ctrl.keys() == before.keys() else None
+            windows[str(seconds)] = {
+                "after": d, "control": c, "n": len(before),
+                "timestamps": [t.isoformat() if t else None for t in (tc, tb, ta)],
+            }
+        selected = windows[str(window_minutes * 60)]
+        d, c = selected["after"], selected["control"]
         rows.append({
             "station_id": o["station_id"],
             "observed_at": o["observed_at"].isoformat(),
@@ -166,7 +162,7 @@ def run_h3_evaluation(
             "lag_min": o["lag_min"],
             "value": o["value"],
             "event_id": event_id,
-            "n_outcomes": len(before),
+            "n_outcomes": selected["n"], "windows": windows,
             "tvd_after": None if d is None else round(d, 4),
             "tvd_control": None if c is None else round(c, 4),
         })
@@ -177,21 +173,32 @@ def run_h3_evaluation(
     for sid in sorted({r["station_id"] for r in rows}):
         sub = [r for r in rows if r["station_id"] == sid]
         sub_r = [r for r in sub if r["tvd_after"] is not None]
+        paired = [r for r in sub_r if r["tvd_control"] is not None]
         per_station.append({
             "station_id": sid,
             "n_fresh": len(sub),
             "n_matched": sum(1 for r in sub if r["event_id"]),
-            "n_reaction": len(sub_r),
-            "tvd_after": _agg([r["tvd_after"] for r in sub_r]),
-            "tvd_control": _agg([r["tvd_control"] for r in sub_r]),
+            "n_reaction": len(sub_r), "n_pairs": len(paired),
+            "tvd_after": _agg([r["tvd_after"] for r in paired]),
+            "tvd_control": _agg([r["tvd_control"] for r in paired]),
         })
 
+    by_window = {}
+    for seconds in horizons:
+        samples = [r["windows"][str(seconds)] for r in rows]
+        matched = [x for x in samples if x["after"] is not None and x["control"] is not None]
+        by_window[str(seconds)] = {
+            "n": len(matched), "after": _agg([x["after"] for x in matched]),
+            "control": _agg([x["control"] for x in matched]),
+            "wins": sum(x["after"] > x["control"] for x in matched),
+        }
     summary = {
+        "paired_windows_seconds": by_window,
         "n_fresh_observations": len(fresh),
         "n_matched_events": sum(1 for r in rows if r["event_id"]),
         "n_with_reaction": len(with_reaction),
-        "tvd_after": _agg([r["tvd_after"] for r in rows]),
-        "tvd_control": _agg([r["tvd_control"] for r in rows]),
+        "tvd_after": _agg([a for a, _ in pairs]),
+        "tvd_control": _agg([c for _, c in pairs]),
         "share_after_gt_control": round(sum(1 for a, c in pairs if a > c) / len(pairs), 3) if pairs else None,
     }
 
@@ -210,34 +217,43 @@ def run_h3_evaluation(
         "",
         f"- Период (время наблюдений, UTC): {start.isoformat()} — {end.isoformat()}",
         f"- Окно реакции: {window_minutes} мин; допустимая задержка появления наблюдения в системе: {max_lag_minutes} мин",
-        f"- Свежих наблюдений: {summary['n_fresh_observations']}; сопоставлено с событием: {summary['n_matched_events']}; с доступным снимком после наблюдения: {summary['n_with_reaction']}",
+        f"- Свежих наблюдений: {summary['n_fresh_observations']}; сопоставлено с событием: {summary['n_matched_events']}; с доступным снимком после получения данных: {summary['n_with_reaction']}",
         "",
-        "## Реакция цен (TVD между ценами YES-исходов до и после наблюдения)",
+        "## Реакция цен (TVD между ценами YES-исходов до и после получения данных)",
         "",
         "| Метрика | n | Среднее | Медиана |",
         "|---|---:|---:|---:|",
     ]
-    for label, key in (("После наблюдения", "tvd_after"), ("Контроль (окно до наблюдения)", "tvd_control")):
+    for label, key in (("После получения", "tvd_after"), ("Контроль до получения", "tvd_control")):
         st = summary[key]
         if st:
             lines.append(f"| {label} | {st['n']} | {_fmt(st['mean'])} | {_fmt(st['median'])} |")
         else:
             lines.append(f"| {label} | 0 | — | — |")
+    if not pairs:
+        lines.append("\nНет полных пар для основного окна. Сделать вывод о запаздывании рынка нельзя.")
     if summary["share_after_gt_control"] is not None:
         lines.append("")
-        lines.append(f"Доля случаев, где TVD после наблюдения выше контроля: {str(summary['share_after_gt_control']).replace('.', ',')}")
-    lines += ["", "## По станциям", "", "| Станция | Свежих | Сопоставлено | С реакцией | TVD после | TVD контроль |", "|---|---:|---:|---:|---:|---:|"]
+        lines.append(f"Доля случаев, где TVD после получения данных выше контроля: {str(summary['share_after_gt_control']).replace('.', ',')}")
+    lines += ["", "## Парные окна от first_seen_at", "",
+              "| Секунды | Пар | Среднее после | Среднее до | После выше |", "|---:|---:|---:|---:|---:|"]
+    for sec, stats in by_window.items():
+        a = (stats["after"] or {}).get("mean")
+        c = (stats["control"] or {}).get("mean")
+        lines.append(f"| {sec} | {stats['n']} | {_fmt(a)} | {_fmt(c)} | {stats['wins']} |")
+    lines += ["", "## По станциям", "", "| Станция | Свежих | Сопоставлено | Пар | TVD после | TVD контроль |", "|---|---:|---:|---:|---:|---:|"]
     for s in per_station:
         after_m = s["tvd_after"]["mean"] if s["tvd_after"] else None
         ctrl_m = s["tvd_control"]["mean"] if s["tvd_control"] else None
-        lines.append(f"| {s['station_id']} | {s['n_fresh']} | {s['n_matched']} | {s['n_reaction']} | {_fmt(after_m)} | {_fmt(ctrl_m)} |")
+        lines.append(f"| {s['station_id']} | {s['n_fresh']} | {s['n_matched']} | {s['n_pairs']} | {_fmt(after_m)} | {_fmt(ctrl_m)} |")
     lines += [
         "",
         "## Ограничения",
         "",
         "- Данные теневого режима: снимки стаканов и свежие наблюдения есть только с 2026-12-23, выборка маленькая — выводы предварительные.",
         "- Сравнение с вероятностями модели на момент каждого наблюдения в v0 не считается: нужны синхронные оценки модели; это следующий шаг после накопления данных.",
-        "- Цена исхода до/после — последняя сделка по YES-токену или середина стакана, что позже; задержка реакции (латентность) и проскальзывание будут добавлены, когда накопится больше данных.",
+        "- Отсчёт от получения METAR. Полные снимки YES нормированы, при односторонней книге используется доступная цена. Возраст снимка не больше окна и 15 минут.",
+        "- Старые снимки помечены временем начала задания. Короткие окна без пар не интерпретируются. Это оценка движения цен, без проверки исполнения.",
         "",
         f"Исходные данные: `data/eval/h3.json`",
     ]

@@ -712,13 +712,15 @@ def job_intraday_cmd(
     registry = Registry(db_path)
     client = HttpClient(raw_dir=Path("data/raw"), timeout=30.0, retries=2, backoff=2.0)
     iem_client = HttpClient(
-        raw_dir=Path("data/raw"), timeout=120.0, retries=3, backoff=3.0, min_interval=1.2
+        raw_dir=Path("data/raw"), timeout=15.0, retries=0, min_interval=1.2
     )
     result = run_intraday(
         registry, client, cfg, now=now, iem_client=iem_client, collect_observations=observations,
     )
     click.echo(_json.dumps(result, ensure_ascii=False, default=str))
     registry.close()
+    if result["status"] in ("partial", "failed"):
+        raise click.ClickException("Intraday collection incomplete")
 
 
 @job.command("prices")
@@ -896,6 +898,10 @@ def evaluate_cities_cmd(
     registry.close()
 
 
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+_DEFAULT_RISK_CONFIG = _REPO_ROOT / "configs" / "go_no_go.yaml"
+
+
 @main.command("decide")
 @click.option("--event-slug", default=None, help="Slug события Polymarket")
 @click.option("--event-id", default=None, help="event_id в реестре (polymarket:<id>)")
@@ -903,18 +909,24 @@ def evaluate_cities_cmd(
 @click.option("--size", type=int, default=100, show_default=True)
 @click.option("--bankroll", type=float, default=500.0, show_default=True)
 @click.option("--min-edge", type=float, default=0.05, show_default=True)
-@click.option("--min-ev", type=float, default=0.50, show_default=True)
+@click.option("--min-ev", type=float, default=5.0, show_default=True,
+              help="Минимальный EV на заявку, $ (go_no_go: edge.min_ev_usd_per_order = 5.0)")
+@click.option("--risk-config", "risk_config", type=_DB_PATH, default=_DEFAULT_RISK_CONFIG,
+              show_default=True,
+              help="Путь к go_no_go.yaml; по умолчанию — configs/go_no_go.yaml от корня репозитория "
+                   "(не от текущего каталога), чтобы риск-лимиты не отключались молча")
 @click.option("--limit-price", type=float, default=None)
 @click.option("--allow-partial/--no-allow-partial", default=True, show_default=True)
 @click.option("--side", type=click.Choice(["auto", "YES", "NO"], case_sensitive=False),
               default="auto", show_default=True, help="Сторона: auto (лучший EV), YES или NO")
-@click.option("--require-verified-rules", is_flag=True, default=False,
+@click.option("--require-verified-rules/--allow-unverified-research", default=True,
               help="Требовать статус RULES_VERIFIED у профиля правил (иначе RULES_NOT_VERIFIED)")
 @click.option("--second-model", default="gfs_global", show_default=True)
 @click.option("--db", "db_path", type=_DB_PATH, default=Path("data/predix.db"), show_default=True)
 def decide_cmd(
     event_slug: str | None, event_id: str | None, decision_at: str | None, size: int,
-    bankroll: float, min_edge: float, min_ev: float, limit_price: float | None,
+    bankroll: float, min_edge: float, min_ev: float, risk_config: Path,
+    limit_price: float | None,
     allow_partial: bool, side: str, require_verified_rules: bool, second_model: str,
     db_path: Path,
 ) -> None:
@@ -926,6 +938,8 @@ def decide_cmd(
 
     if not event_slug and not event_id:
         raise click.UsageError("нужен --event-slug или --event-id")
+    if not risk_config.exists():
+        raise click.ClickException(f"risk config not found: {risk_config}")
     registry = Registry(db_path)
     if event_id is None:
         row = registry.conn.execute(
@@ -940,6 +954,7 @@ def decide_cmd(
         bankroll=bankroll, min_edge=min_edge, min_ev=min_ev,
         limit_price=limit_price, allow_partial=allow_partial, side=side,
         require_verified_rules=require_verified_rules, second_model=second_model,
+        risk_config=risk_config,
     )
     click.echo(_json.dumps({
         "decision_id": payload["decision_id"],
@@ -1005,8 +1020,8 @@ def dashboard_cmd(out_path: Path, db_path: Path) -> None:
 @evaluate.command("h3")
 @click.option("--start", "start_s", required=True, help="Начало окна (UTC), YYYY-MM-DD")
 @click.option("--end", "end_s", required=True, help="Конец окна (UTC), YYYY-MM-DD (включительно)")
-@click.option("--window-min", type=int, default=30, show_default=True, help="Окно реакции, минуты")
-@click.option("--max-lag-min", type=int, default=120, show_default=True,
+@click.option("--window-min", type=click.IntRange(min=1), default=30, show_default=True, help="Окно реакции, минуты")
+@click.option("--max-lag-min", type=click.IntRange(min=0), default=60, show_default=True,
               help="Максимальная задержка появления наблюдения в системе, минуты")
 @click.option("--db", "db_path", type=_DB_PATH, default=Path("data/predix.db"), show_default=True)
 def evaluate_h3_cmd(start_s: str, end_s: str, window_min: int, max_lag_min: int, db_path: Path) -> None:
@@ -1026,3 +1041,24 @@ def evaluate_h3_cmd(start_s: str, end_s: str, window_min: int, max_lag_min: int,
     click.echo("written: reports/eval/h3.md")
     click.echo(_json.dumps(res["summary"], ensure_ascii=False, default=str))
     registry.close()
+
+
+@evaluate.command("timing")
+@click.option("--start", default="2026-11-01", show_default=True)
+@click.option("--test", default="2026-12-01", show_default=True)
+@click.option("--end", default="2026-12-21", show_default=True)
+@click.option("--db", "db_path", type=_DB_PATH, default=Path("data/predix.db"))
+def evaluate_timing(start, test, end, db_path):
+    """Проверка выбора времени по городам и поправки за 45 дней."""
+    from datetime import date
+    from .models.timing import run
+    from .ingestion.shadow import load_shadow_config
+    from .storage.registry import Registry
+
+    stations = [s.station.station_id for s in load_shadow_config("configs/shadow.yaml").series]
+    reg = Registry(db_path)
+    try:
+        run(reg, date.fromisoformat(start), date.fromisoformat(test), date.fromisoformat(end), stations)
+    finally:
+        reg.close()
+    click.echo("reports/eval/timing.md")

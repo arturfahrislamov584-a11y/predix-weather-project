@@ -124,6 +124,8 @@ def test_shadow_config_loads_nine_series():
     assert cfg.bbo_levels == 5
     assert cfg.full_every_minutes == 30
     assert "T-1 12:00" in cfg.prices_moments_local
+    assert cfg.forecast_models == ("ecmwf_ifs", "gfs_global")
+    assert cfg.forecast_retry_hour_local == 17
 
 
 def test_intraday_bbo_full_and_idempotent(tmp_path: Path, monkeypatch):
@@ -147,7 +149,8 @@ def test_intraday_bbo_full_and_idempotent(tmp_path: Path, monkeypatch):
     client = FakeClient()
 
     # 20:12 UTC: не слот полного стакана и не окно момента решения → BBO top-5
-    res = run_intraday(reg, client, cfg, now=datetime(2026, 12, 23, 20, 12, tzinfo=timezone.utc),
+    earlier = datetime(2026, 12, 23, 20, 12, tzinfo=timezone.utc)
+    res = run_intraday(reg, client, cfg, now=earlier, clock=lambda: earlier,
                        collect_observations=False)
     assert res["status"] == "success"
     assert res["counters"]["snapshots_bbo"] == 4          # 2 рынка × YES/NO
@@ -165,7 +168,8 @@ def test_intraday_bbo_full_and_idempotent(tmp_path: Path, monkeypatch):
     assert again["status"] == "skipped"
 
     # 23:07 UTC — окно T-1 18:00 local (23:00Z): полный стакан
-    res2 = run_intraday(reg, client, cfg, now=datetime(2026, 12, 23, 23, 7, tzinfo=timezone.utc),
+    later = datetime(2026, 12, 23, 23, 7, tzinfo=timezone.utc)
+    res2 = run_intraday(reg, client, cfg, now=later, clock=lambda: later,
                         collect_observations=False)
     assert res2["status"] == "success"
     assert res2["counters"]["snapshots_full"] == 4
@@ -173,6 +177,20 @@ def test_intraday_bbo_full_and_idempotent(tmp_path: Path, monkeypatch):
         "SELECT bids_json FROM market_snapshots WHERE snapshot_kind='full' LIMIT 1"
     ).fetchone()
     assert len(json.loads(full_row["bids_json"])) == 8
+
+    # The local event is still open after the nominal endDate at noon UTC.
+    raw["endDate"] = "2026-12-23T12:00:00Z"
+    reg.start_job("intraday", "interrupted")
+    reg.conn.execute("UPDATE job_runs SET started_at='2000-01-01T00:00:00Z' WHERE run_key='interrupted'")
+    monkeypatch.setattr(shadow, "ingest_observations", lambda *a, **kw: {"errors": 1})
+    moment = later + timedelta(minutes=10)
+    result = run_intraday(reg, client, cfg, now=moment, clock=lambda: moment + timedelta(seconds=30),
+                          iem_client=client)
+    assert result["status"] == "partial"
+    assert result["counters"]["events"] == 1
+    assert result["counters"]["expired_runs"] == 1
+    assert reg.get_job_run("intraday", "interrupted")["status"] == "failed"
+    assert reg.latest_market_snapshots("polymarket:555")[0]["fetched_at"] == "2026-12-23T23:17:30Z"
     reg.close()
 
 
@@ -216,6 +234,10 @@ def test_prices_job_due_moments(tmp_path: Path, monkeypatch):
     assert later["status"] == "success"
     assert later["counters"]["points_new"] == 0
     assert calls["history"] == 2
+    reg.conn.execute("DELETE FROM market_price_points WHERE token_id=(SELECT MIN(token_id) FROM market_price_points)")
+    retry = run_prices_job(reg, client, cfg, now=datetime(2026, 12, 23, 17, 22, tzinfo=timezone.utc))
+    assert retry["counters"]["points_new"] == 1
+    assert calls["history"] == 3
     reg.close()
 
 
@@ -258,3 +280,59 @@ def test_go_no_go_criteria_fixed():
                 "min_share_events_with_market_price"):
         assert 0 < dq[key] <= 1
     assert set(cfg["verdicts"]) >= {"real_pilot_candidate", "continue_research_only", "stop"}
+
+def test_pre_noon_forecast_collection(tmp_path, monkeypatch):
+    reg = make_registry(tmp_path)
+    cfg = ShadowConfig(series=[ShadowSeries(10005, load_station(STATION))],
+                       forecast_models=("ecmwf_ifs", "gfs_global"))
+    seen = []
+    def record(*args, **kw):
+        seen.append((kw["start"].isoformat(), kw["model"]))
+        return {"runs_new": 1}
+    monkeypatch.setattr(shadow, "ingest_eve_forecasts", record)
+    for hour in (15, 16, 17):
+        result = run_prices_job(reg, FakeClient(), cfg, now=datetime(2026, 12, 23, hour, 30, tzinfo=timezone.utc))
+        assert result["status"] == "success"
+    assert seen == [("2026-12-24", "ecmwf_ifs"), ("2026-12-24", "gfs_global")]
+    reg.close()
+
+
+def test_forecast_retry_hour_local_17(tmp_path, monkeypatch):
+    """Час дозаписи выпуска «накануне» настраивается: 17:00 local — час перед решением T-1 18:00."""
+    reg = make_registry(tmp_path)
+    ny = load_station(STATION)
+    la = load_station(REPO_ROOT / "configs" / "stations" / "ksea.yaml")
+    cfg = ShadowConfig(
+        series=[ShadowSeries(10005, ny), ShadowSeries(10734, la)],
+        forecast_models=("ecmwf_ifs", "gfs_global"),
+        forecast_retry_hour_local=17,
+    )
+    seen = []
+
+    def record(*args, **kw):
+        seen.append((kw["timezone_name"], kw["start"].isoformat(), kw["model"]))
+        return {"runs_new": 1}
+
+    monkeypatch.setattr(shadow, "ingest_eve_forecasts", record)
+
+    # 16:30Z = 11:30 EST (NY): час 11 при значении 17 не триггерит
+    early = run_prices_job(reg, FakeClient(), cfg, now=datetime(2026, 12, 23, 16, 30, tzinfo=timezone.utc))
+    assert early["status"] == "success"
+    assert seen == []
+
+    # 22:30Z = 17:30 EST (NY), но 14:30 PST (LA): дозапись только для NY
+    res = run_prices_job(reg, FakeClient(), cfg, now=datetime(2026, 12, 23, 22, 30, tzinfo=timezone.utc))
+    assert res["status"] == "success"
+    assert seen == [
+        ("America/New_York", "2026-12-24", "ecmwf_ifs"),
+        ("America/New_York", "2026-12-24", "gfs_global"),
+    ]
+
+    # 01:30Z 2026-12-24 = 17:30 PST 2026-12-23 (LA): дозапись для Тихоокеанского пояса
+    res2 = run_prices_job(reg, FakeClient(), cfg, now=datetime(2026, 12, 24, 1, 30, tzinfo=timezone.utc))
+    assert res2["status"] == "success"
+    assert seen[2:] == [
+        ("America/Los_Angeles", "2026-12-24", "ecmwf_ifs"),
+        ("America/Los_Angeles", "2026-12-24", "gfs_global"),
+    ]
+    reg.close()

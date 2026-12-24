@@ -7,6 +7,8 @@
 from __future__ import annotations
 
 import re
+from concurrent.futures import ThreadPoolExecutor
+from copy import copy
 from dataclasses import dataclass
 from datetime import date, datetime, time as dtime, timedelta, timezone
 from pathlib import Path
@@ -52,6 +54,10 @@ class ShadowConfig:
     prices_lookback_minutes: int = 30
     intraday_stale_minutes: int = 15
     prices_stale_minutes: int = 45
+    forecast_models: tuple[str, ...] = ()
+    # Час местного времени станции, в течение которого prices дозаписывает выпуск «накануне»
+    # на завтра (цель local.date()+1). 17 — час перед моментом решения T-1 18:00.
+    forecast_retry_hour_local: int = 11
 
 
 def load_shadow_config(path: str | Path) -> ShadowConfig:
@@ -70,6 +76,7 @@ def load_shadow_config(path: str | Path) -> ShadowConfig:
     alerts = data.get("alerts") or {}
     return ShadowConfig(
         series=series,
+        forecast_models=tuple(prices.get("forecast_models") or ()),
         bbo_levels=int(intraday.get("bbo_levels", 5)),
         full_every_minutes=int(intraday.get("full_every_minutes", 30)),
         decision_moments_local=tuple(intraday.get("decision_moments_local") or DEFAULT_MOMENTS),
@@ -77,6 +84,7 @@ def load_shadow_config(path: str | Path) -> ShadowConfig:
         decision_window_minutes=int(intraday.get("decision_window_minutes", 15)),
         trades_limit=int(intraday.get("trades_limit", 200)),
         prices_lookback_minutes=int(prices.get("lookback_minutes", 30)),
+        forecast_retry_hour_local=int(prices.get("forecast_retry_hour_local", 11)),
         intraday_stale_minutes=int(alerts.get("intraday_stale_minutes", 15)),
         prices_stale_minutes=int(alerts.get("prices_stale_minutes", 45)),
     )
@@ -180,13 +188,21 @@ def run_intraday(
     now: datetime | None = None,
     iem_client: HttpClient | None = None,
     collect_observations: bool = True,
+    clock=None,
 ) -> dict:
     """Один запуск теневого сбора: открытые события серий → стаканы (BBO/полный), сделки, наблюдения."""
     now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    clock = clock or (lambda: datetime.now(timezone.utc))
     slot = intraday_slot(now)
     prev = registry.get_job_run("intraday", slot)
     if prev and prev["status"] == "success":
         return {"status": "skipped", "job": "intraday", "run_key": slot, "reason": "already success"}
+    # Interrupted processes cannot close their run. Keep the original start and slot.
+    stale = iso_utc(datetime.now(timezone.utc) - timedelta(minutes=30))
+    expired = registry.conn.execute(
+        "UPDATE job_runs SET status='failed', error='timeout: no completion after 30 min' "
+        "WHERE job_name='intraday' AND status='RUNNING' AND started_at<?", (stale,)
+    ).rowcount
     registry.start_job("intraday", slot)
     alerts = check_job_alerts(
         registry, now=now, job_name="intraday", stale_minutes=cfg.intraday_stale_minutes,
@@ -196,11 +212,33 @@ def run_intraday(
         "snapshots_failed": 0, "trades_new": 0, "errors": 0,
     }
     errors: list[str] = []
+    counters["expired_runs"] = expired
     full_slot = _is_full_slot(now, cfg.full_every_minutes)
-    fetched_at = iso_utc(now)
     status = "success"
 
     try:
+        if collect_observations and iem_client is not None:
+            obs = {"new": 0, "unchanged": 0, "revised": 0, "errors": 0}
+            for s in cfg.series:
+                tz = ZoneInfo(s.station.timezone)
+                today_local = now.astimezone(tz).date()
+                try:
+                    res = ingest_observations(
+                        registry, iem_client,
+                        station_code=s.station.external_ids.get("iem") or s.station.station_id,
+                        station_id=s.station.station_id, timezone_name=s.station.timezone,
+                        start=today_local, end=today_local,
+                    )
+                except Exception as exc:  # noqa: BLE001
+                    obs["errors"] += 1
+                    errors.append(f"iem {s.station.station_id}: {type(exc).__name__}: {exc}")
+                    continue
+                if res.get("errors"):
+                    errors.append(f"iem {s.station.station_id}: observation request failed")
+                for k in ("new", "unchanged", "revised", "errors"):
+                    obs[k] += int(res.get(k, 0))
+            counters["observations"] = obs
+
         for s in cfg.series:
             try:
                 open_raw = fetch_series_events(client, s.series_id, closed=False, max_events=10)
@@ -212,8 +250,9 @@ def run_intraday(
             for raw in open_raw:
                 ev = summarize_event(raw)
                 end_dt = parse_utc(ev.get("end_date"))
-                if end_dt is not None and end_dt <= now:
-                    continue  # событие уже закрылось, но Gamma ещё не пометила
+                # endDate encodes the contract date, not the actual close.
+                if raw.get("closed") or (end_dt and end_dt.date() < now.astimezone(ZoneInfo(s.station.timezone)).date()):
+                    continue
                 events.append((raw, ev, end_dt))
             if not events:
                 continue
@@ -237,13 +276,33 @@ def run_intraday(
                         abs((now - m).total_seconds()) <= cfg.decision_window_minutes * 60 for m in moments
                     )
                 kind = "full" if full else "bbo"
+                # Parallel HTTP only. SQLite writes stay on the calling thread.
+                jobs = {}
+                workers = 1 if getattr(client, "min_interval", 0) else 6
+                with ThreadPoolExecutor(max_workers=workers) as pool:
+                    for market in ev["markets"]:
+                        for key in ("token_yes", "token_no", "condition_id"):
+                            token = market.get(key)
+                            if not token:
+                                continue
+                            request = fetch_trades if key == "condition_id" else fetch_book
+                            kwargs = {"limit": cfg.trades_limit} if key == "condition_id" else {}
+                            local = copy(client) if workers > 1 else client
+                            if local is not client:
+                                local.responses = []
+                            jobs[key, token] = (local, pool.submit(request, local, token, **kwargs))
+                for local, _ in jobs.values():
+                    if local is not client:
+                        client.responses.extend(local.drain_responses())
+                # Whole event is usable only after all responses arrived.
+                fetched_at = iso_utc(clock())
                 for m in ev["markets"]:
                     outcome_id = str(m["market_id"])
                     for side, token in (("YES", m.get("token_yes")), ("NO", m.get("token_no"))):
                         if not token:
                             continue
                         try:
-                            book = fetch_book(client, token)
+                            book = jobs["token_" + side.lower(), token][1].result()
                         except Exception as exc:  # noqa: BLE001
                             counters["snapshots_failed"] += 1
                             errors.append(f"book {token}: {type(exc).__name__}: {exc}")
@@ -261,36 +320,20 @@ def run_intraday(
                         counters["snapshots_full" if full else "snapshots_bbo"] += new
                     if m.get("condition_id"):
                         try:
-                            trades = fetch_trades(client, m["condition_id"], limit=cfg.trades_limit)
+                            trades = jobs["condition_id", m["condition_id"]][1].result()
                         except Exception as exc:  # noqa: BLE001
                             errors.append(f"trades {m['condition_id']}: {type(exc).__name__}: {exc}")
                             trades = []
                         counters["trades_new"] += registry.insert_trades(trades, event_id=event_key)
 
-        if collect_observations and iem_client is not None:
-            obs = {"new": 0, "unchanged": 0, "revised": 0, "errors": 0}
-            for s in cfg.series:
-                tz = ZoneInfo(s.station.timezone)
-                today_local = now.astimezone(tz).date()
-                try:
-                    res = ingest_observations(
-                        registry, iem_client,
-                        station_code=s.station.external_ids.get("iem") or s.station.station_id,
-                        station_id=s.station.station_id, timezone_name=s.station.timezone,
-                        start=today_local, end=today_local,
-                    )
-                except Exception as exc:  # noqa: BLE001
-                    obs["errors"] += 1
-                    errors.append(f"iem {s.station.station_id}: {type(exc).__name__}: {exc}")
-                    continue
-                for k in ("new", "unchanged", "revised", "errors"):
-                    obs[k] += int(res.get(k, 0))
-            counters["observations"] = obs
-
         for resp in client.drain_responses():
             registry.register_raw(resp, source="polymarket", product="shadow_intraday")
+        counters["errors"] = max(len(errors), counters["errors"], counters.get("observations", {}).get("errors", 0))
         if counters["errors"] or counters["snapshots_failed"]:
             status = "partial"
+    except KeyboardInterrupt:
+        registry.finish_job("intraday", slot, "failed", counters, "Interrupted")
+        raise
     except Exception as exc:  # noqa: BLE001 - фиксируем сбой задания в job_runs
         status = "failed"
         errors.append(f"{type(exc).__name__}: {exc}")
@@ -350,16 +393,13 @@ def run_prices_job(
                     if not (m <= now <= m + lookback):
                         continue
                     as_of_iso = iso_utc(m)
-                    have = registry.conn.execute(
-                        "SELECT COUNT(*) AS c FROM market_price_points WHERE event_id=? AND as_of=?",
-                        (ev["event_id"], as_of_iso),
-                    ).fetchone()["c"]
-                    if have:
-                        continue
+                    # A partial previous attempt must not suppress the missing outcomes.
                     outcomes = registry.conn.execute(
-                        "SELECT outcome_id, token_yes FROM outcomes "
-                        "WHERE event_id=? AND token_yes IS NOT NULL ORDER BY sort_order",
-                        (ev["event_id"],),
+                        "SELECT o.outcome_id, o.token_yes FROM outcomes o "
+                        "WHERE o.event_id=? AND o.token_yes IS NOT NULL AND NOT EXISTS ("
+                        "SELECT 1 FROM market_price_points p WHERE p.event_id=o.event_id "
+                        "AND p.outcome_id=o.outcome_id AND p.as_of=?) ORDER BY o.sort_order",
+                        (ev["event_id"], as_of_iso),
                     ).fetchall()
                     if not outcomes:
                         continue
@@ -391,6 +431,28 @@ def run_prices_job(
                 counters["series"] += 1
         for resp in client.drain_responses():
             registry.register_raw(resp, source="polymarket", product="shadow_prices")
+
+        # The daily backfill (09:00 UTC window) runs too late: the eve run for tomorrow
+        # must be recorded before the T-1 18:00 local decision. Retry missing runs during
+        # the configured local hour (forecast_retry_hour_local; 17 = hour before T-1 18:00,
+        # when the 12Z UTC run is already published).
+        if cfg.forecast_models:
+            counters["eve_forecasts"] = {}
+            for series in cfg.series:
+                st = series.station
+                local = now.astimezone(ZoneInfo(st.timezone))
+                if local.hour != cfg.forecast_retry_hour_local:
+                    continue
+                target = local.date() + timedelta(days=1)
+                for model in cfg.forecast_models:
+                    key = f"{st.station_id}/{model}"
+                    result = ingest_eve_forecasts(
+                        registry, client, latitude=st.latitude, longitude=st.longitude,
+                        timezone_name=st.timezone, start=target, end=target, model=model,
+                    )
+                    counters["eve_forecasts"][key] = result
+                    if result.get("errors") or result.get("incomplete"):
+                        errors.append(f"{key}: full forecast unavailable")
         if errors:
             counters["errors"] = len(errors)
             status = "partial"

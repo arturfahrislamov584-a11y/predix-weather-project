@@ -1,0 +1,2908 @@
+{
+  "threshold_pp": 10.0,
+  "window_minutes": 15,
+  "n_markets": 290,
+  "n_markets_with_episodes": 24,
+  "markets": [
+    {
+      "event_id": "polymarket:1600771",
+      "outcome_id": "7980106",
+      "n_valid": 113,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 5,
+      "n_episodes": 5,
+      "max_move_pp": 22.0
+    },
+    {
+      "event_id": "polymarket:1600771",
+      "outcome_id": "7980107",
+      "n_valid": 113,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 5,
+      "n_episodes": 5,
+      "max_move_pp": 20.5
+    },
+    {
+      "event_id": "polymarket:1596118",
+      "outcome_id": "7961138",
+      "n_valid": 16,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 4,
+      "max_move_pp": 31.0
+    },
+    {
+      "event_id": "polymarket:1595663",
+      "outcome_id": "7960116",
+      "n_valid": 17,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 3,
+      "max_move_pp": 25.0
+    },
+    {
+      "event_id": "polymarket:1595663",
+      "outcome_id": "7960115",
+      "n_valid": 17,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 3,
+      "max_move_pp": 24.0
+    },
+    {
+      "event_id": "polymarket:1600784",
+      "outcome_id": "7980186",
+      "n_valid": 108,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 4,
+      "n_episodes": 3,
+      "max_move_pp": 20.0
+    },
+    {
+      "event_id": "polymarket:1600784",
+      "outcome_id": "7980185",
+      "n_valid": 108,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 4,
+      "n_episodes": 3,
+      "max_move_pp": 19.0
+    },
+    {
+      "event_id": "polymarket:1596118",
+      "outcome_id": "7961137",
+      "n_valid": 16,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 2,
+      "max_move_pp": 38.0
+    },
+    {
+      "event_id": "polymarket:1595661",
+      "outcome_id": "7960094",
+      "n_valid": 16,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 2,
+      "max_move_pp": 19.0
+    },
+    {
+      "event_id": "polymarket:1610916",
+      "outcome_id": "8021396",
+      "n_valid": 55,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 2,
+      "max_move_pp": 14.0
+    },
+    {
+      "event_id": "polymarket:1606582",
+      "outcome_id": "8005952",
+      "n_valid": 105,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 1,
+      "max_move_pp": 31.0
+    },
+    {
+      "event_id": "polymarket:1611322",
+      "outcome_id": "8021938",
+      "n_valid": 38,
+      "n_invalid": 2,
+      "n_duplicates": 0,
+      "n_gaps": 0,
+      "n_episodes": 1,
+      "max_move_pp": 30.0
+    },
+    {
+      "event_id": "polymarket:1596117",
+      "outcome_id": "7961128",
+      "n_valid": 16,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 1,
+      "max_move_pp": 23.0
+    },
+    {
+      "event_id": "polymarket:1610913",
+      "outcome_id": "8021362",
+      "n_valid": 56,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 1,
+      "max_move_pp": 16.5
+    },
+    {
+      "event_id": "polymarket:1596117",
+      "outcome_id": "7961129",
+      "n_valid": 16,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 1,
+      "max_move_pp": 15.5
+    },
+    {
+      "event_id": "polymarket:1595661",
+      "outcome_id": "7960093",
+      "n_valid": 8,
+      "n_invalid": 8,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 1,
+      "max_move_pp": 14.0
+    },
+    {
+      "event_id": "polymarket:1606114",
+      "outcome_id": "8003922",
+      "n_valid": 110,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 4,
+      "n_episodes": 1,
+      "max_move_pp": 13.0
+    },
+    {
+      "event_id": "polymarket:1600785",
+      "outcome_id": "7980192",
+      "n_valid": 53,
+      "n_invalid": 56,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 1,
+      "max_move_pp": 11.5
+    },
+    {
+      "event_id": "polymarket:1606113",
+      "outcome_id": "8003913",
+      "n_valid": 108,
+      "n_invalid": 2,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 1,
+      "max_move_pp": 11.5
+    },
+    {
+      "event_id": "polymarket:1595649",
+      "outcome_id": "7960025",
+      "n_valid": 18,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 1,
+      "max_move_pp": 11.0
+    },
+    {
+      "event_id": "polymarket:1600786",
+      "outcome_id": "7980205",
+      "n_valid": 110,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 4,
+      "n_episodes": 1,
+      "max_move_pp": 11.0
+    },
+    {
+      "event_id": "polymarket:1606582",
+      "outcome_id": "8005954",
+      "n_valid": 105,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 1,
+      "max_move_pp": 11.0
+    },
+    {
+      "event_id": "polymarket:1610914",
+      "outcome_id": "8021374",
+      "n_valid": 56,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 1,
+      "max_move_pp": 10.5
+    },
+    {
+      "event_id": "polymarket:1610911",
+      "outcome_id": "8021341",
+      "n_valid": 56,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 1,
+      "max_move_pp": 10.0
+    },
+    {
+      "event_id": "polymarket:1600787",
+      "outcome_id": "7980216",
+      "n_valid": 56,
+      "n_invalid": 49,
+      "n_duplicates": 0,
+      "n_gaps": 4,
+      "n_episodes": 0,
+      "max_move_pp": 9.7
+    },
+    {
+      "event_id": "polymarket:1606119",
+      "outcome_id": "8003978",
+      "n_valid": 105,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 4,
+      "n_episodes": 0,
+      "max_move_pp": 9.5
+    },
+    {
+      "event_id": "polymarket:1600786",
+      "outcome_id": "7980206",
+      "n_valid": 110,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 4,
+      "n_episodes": 0,
+      "max_move_pp": 9.0
+    },
+    {
+      "event_id": "polymarket:1606581",
+      "outcome_id": "8005943",
+      "n_valid": 65,
+      "n_invalid": 41,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 9.0
+    },
+    {
+      "event_id": "polymarket:1611321",
+      "outcome_id": "8021931",
+      "n_valid": 39,
+      "n_invalid": 2,
+      "n_duplicates": 0,
+      "n_gaps": 0,
+      "n_episodes": 0,
+      "max_move_pp": 9.0
+    },
+    {
+      "event_id": "polymarket:1600786",
+      "outcome_id": "7980207",
+      "n_valid": 110,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 4,
+      "n_episodes": 0,
+      "max_move_pp": 8.5
+    },
+    {
+      "event_id": "polymarket:1596117",
+      "outcome_id": "7961130",
+      "n_valid": 16,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 8.0
+    },
+    {
+      "event_id": "polymarket:1600787",
+      "outcome_id": "7980217",
+      "n_valid": 105,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 4,
+      "n_episodes": 0,
+      "max_move_pp": 8.0
+    },
+    {
+      "event_id": "polymarket:1606581",
+      "outcome_id": "8005941",
+      "n_valid": 106,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 8.0
+    },
+    {
+      "event_id": "polymarket:1595661",
+      "outcome_id": "7960095",
+      "n_valid": 16,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 7.35
+    },
+    {
+      "event_id": "polymarket:1606115",
+      "outcome_id": "8003935",
+      "n_valid": 106,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 3,
+      "n_episodes": 0,
+      "max_move_pp": 7.0
+    },
+    {
+      "event_id": "polymarket:1606581",
+      "outcome_id": "8005942",
+      "n_valid": 106,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 7.0
+    },
+    {
+      "event_id": "polymarket:1610915",
+      "outcome_id": "8021385",
+      "n_valid": 56,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 7.0
+    },
+    {
+      "event_id": "polymarket:1600785",
+      "outcome_id": "7980194",
+      "n_valid": 109,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 4,
+      "n_episodes": 0,
+      "max_move_pp": 6.5
+    },
+    {
+      "event_id": "polymarket:1600787",
+      "outcome_id": "7980218",
+      "n_valid": 105,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 4,
+      "n_episodes": 0,
+      "max_move_pp": 6.5
+    },
+    {
+      "event_id": "polymarket:1610912",
+      "outcome_id": "8021350",
+      "n_valid": 55,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 6.5
+    },
+    {
+      "event_id": "polymarket:1610914",
+      "outcome_id": "8021375",
+      "n_valid": 56,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 6.5
+    },
+    {
+      "event_id": "polymarket:1606119",
+      "outcome_id": "8003976",
+      "n_valid": 105,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 4,
+      "n_episodes": 0,
+      "max_move_pp": 6.2
+    },
+    {
+      "event_id": "polymarket:1606118",
+      "outcome_id": "8003969",
+      "n_valid": 108,
+      "n_invalid": 2,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 6.0
+    },
+    {
+      "event_id": "polymarket:1601254",
+      "outcome_id": "7981107",
+      "n_valid": 106,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 3,
+      "n_episodes": 0,
+      "max_move_pp": 5.5
+    },
+    {
+      "event_id": "polymarket:1606115",
+      "outcome_id": "8003934",
+      "n_valid": 106,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 3,
+      "n_episodes": 0,
+      "max_move_pp": 5.5
+    },
+    {
+      "event_id": "polymarket:1606118",
+      "outcome_id": "8003968",
+      "n_valid": 110,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 4,
+      "n_episodes": 0,
+      "max_move_pp": 5.5
+    },
+    {
+      "event_id": "polymarket:1610911",
+      "outcome_id": "8021340",
+      "n_valid": 56,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 5.5
+    },
+    {
+      "event_id": "polymarket:1610912",
+      "outcome_id": "8021351",
+      "n_valid": 55,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 5.5
+    },
+    {
+      "event_id": "polymarket:1610912",
+      "outcome_id": "8021352",
+      "n_valid": 55,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 5.5
+    },
+    {
+      "event_id": "polymarket:1600782",
+      "outcome_id": "7980160",
+      "n_valid": 110,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 4,
+      "n_episodes": 0,
+      "max_move_pp": 5.45
+    },
+    {
+      "event_id": "polymarket:1595649",
+      "outcome_id": "7960026",
+      "n_valid": 18,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 5.0
+    },
+    {
+      "event_id": "polymarket:1600782",
+      "outcome_id": "7980161",
+      "n_valid": 110,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 4,
+      "n_episodes": 0,
+      "max_move_pp": 5.0
+    },
+    {
+      "event_id": "polymarket:1600783",
+      "outcome_id": "7980174",
+      "n_valid": 66,
+      "n_invalid": 39,
+      "n_duplicates": 0,
+      "n_gaps": 3,
+      "n_episodes": 0,
+      "max_move_pp": 5.0
+    },
+    {
+      "event_id": "polymarket:1601253",
+      "outcome_id": "7981094",
+      "n_valid": 68,
+      "n_invalid": 38,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 5.0
+    },
+    {
+      "event_id": "polymarket:1606119",
+      "outcome_id": "8003977",
+      "n_valid": 105,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 4,
+      "n_episodes": 0,
+      "max_move_pp": 5.0
+    },
+    {
+      "event_id": "polymarket:1610912",
+      "outcome_id": "8021346",
+      "n_valid": 31,
+      "n_invalid": 24,
+      "n_duplicates": 0,
+      "n_gaps": 0,
+      "n_episodes": 0,
+      "max_move_pp": 4.85
+    },
+    {
+      "event_id": "polymarket:1596118",
+      "outcome_id": "7961139",
+      "n_valid": 16,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 4.65
+    },
+    {
+      "event_id": "polymarket:1600783",
+      "outcome_id": "7980173",
+      "n_valid": 50,
+      "n_invalid": 55,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 4.5
+    },
+    {
+      "event_id": "polymarket:1606114",
+      "outcome_id": "8003923",
+      "n_valid": 110,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 4,
+      "n_episodes": 0,
+      "max_move_pp": 4.5
+    },
+    {
+      "event_id": "polymarket:1606115",
+      "outcome_id": "8003933",
+      "n_valid": 105,
+      "n_invalid": 1,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 4.5
+    },
+    {
+      "event_id": "polymarket:1606116",
+      "outcome_id": "8003943",
+      "n_valid": 107,
+      "n_invalid": 1,
+      "n_duplicates": 0,
+      "n_gaps": 3,
+      "n_episodes": 0,
+      "max_move_pp": 4.5
+    },
+    {
+      "event_id": "polymarket:1606116",
+      "outcome_id": "8003944",
+      "n_valid": 106,
+      "n_invalid": 2,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 4.5
+    },
+    {
+      "event_id": "polymarket:1606117",
+      "outcome_id": "8003957",
+      "n_valid": 110,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 4,
+      "n_episodes": 0,
+      "max_move_pp": 4.5
+    },
+    {
+      "event_id": "polymarket:1606118",
+      "outcome_id": "8003967",
+      "n_valid": 110,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 4,
+      "n_episodes": 0,
+      "max_move_pp": 4.5
+    },
+    {
+      "event_id": "polymarket:1610914",
+      "outcome_id": "8021376",
+      "n_valid": 12,
+      "n_invalid": 44,
+      "n_duplicates": 0,
+      "n_gaps": 0,
+      "n_episodes": 0,
+      "max_move_pp": 4.5
+    },
+    {
+      "event_id": "polymarket:1606117",
+      "outcome_id": "8003953",
+      "n_valid": 108,
+      "n_invalid": 2,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 4.35
+    },
+    {
+      "event_id": "polymarket:1610912",
+      "outcome_id": "8021354",
+      "n_valid": 31,
+      "n_invalid": 24,
+      "n_duplicates": 0,
+      "n_gaps": 0,
+      "n_episodes": 0,
+      "max_move_pp": 4.2
+    },
+    {
+      "event_id": "polymarket:1610912",
+      "outcome_id": "8021347",
+      "n_valid": 31,
+      "n_invalid": 24,
+      "n_duplicates": 0,
+      "n_gaps": 0,
+      "n_episodes": 0,
+      "max_move_pp": 4.1
+    },
+    {
+      "event_id": "polymarket:1601253",
+      "outcome_id": "7981096",
+      "n_valid": 106,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 3,
+      "n_episodes": 0,
+      "max_move_pp": 4.0
+    },
+    {
+      "event_id": "polymarket:1606117",
+      "outcome_id": "8003956",
+      "n_valid": 110,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 4,
+      "n_episodes": 0,
+      "max_move_pp": 4.0
+    },
+    {
+      "event_id": "polymarket:1606582",
+      "outcome_id": "8005953",
+      "n_valid": 105,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 4.0
+    },
+    {
+      "event_id": "polymarket:1610910",
+      "outcome_id": "8021330",
+      "n_valid": 56,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 4.0
+    },
+    {
+      "event_id": "polymarket:1610916",
+      "outcome_id": "8021395",
+      "n_valid": 55,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 4.0
+    },
+    {
+      "event_id": "polymarket:1611321",
+      "outcome_id": "8021929",
+      "n_valid": 39,
+      "n_invalid": 2,
+      "n_duplicates": 0,
+      "n_gaps": 0,
+      "n_episodes": 0,
+      "max_move_pp": 4.0
+    },
+    {
+      "event_id": "polymarket:1611322",
+      "outcome_id": "8021940",
+      "n_valid": 40,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 4.0
+    },
+    {
+      "event_id": "polymarket:1610912",
+      "outcome_id": "8021348",
+      "n_valid": 31,
+      "n_invalid": 24,
+      "n_duplicates": 0,
+      "n_gaps": 0,
+      "n_episodes": 0,
+      "max_move_pp": 3.75
+    },
+    {
+      "event_id": "polymarket:1606116",
+      "outcome_id": "8003942",
+      "n_valid": 106,
+      "n_invalid": 2,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 3.55
+    },
+    {
+      "event_id": "polymarket:1606116",
+      "outcome_id": "8003947",
+      "n_valid": 107,
+      "n_invalid": 1,
+      "n_duplicates": 0,
+      "n_gaps": 3,
+      "n_episodes": 0,
+      "max_move_pp": 3.55
+    },
+    {
+      "event_id": "polymarket:1600785",
+      "outcome_id": "7980193",
+      "n_valid": 109,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 4,
+      "n_episodes": 0,
+      "max_move_pp": 3.5
+    },
+    {
+      "event_id": "polymarket:1601254",
+      "outcome_id": "7981106",
+      "n_valid": 106,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 3,
+      "n_episodes": 0,
+      "max_move_pp": 3.5
+    },
+    {
+      "event_id": "polymarket:1606113",
+      "outcome_id": "8003910",
+      "n_valid": 109,
+      "n_invalid": 1,
+      "n_duplicates": 0,
+      "n_gaps": 3,
+      "n_episodes": 0,
+      "max_move_pp": 3.5
+    },
+    {
+      "event_id": "polymarket:1606113",
+      "outcome_id": "8003911",
+      "n_valid": 108,
+      "n_invalid": 2,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 3.5
+    },
+    {
+      "event_id": "polymarket:1606117",
+      "outcome_id": "8003958",
+      "n_valid": 108,
+      "n_invalid": 2,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 3.5
+    },
+    {
+      "event_id": "polymarket:1610910",
+      "outcome_id": "8021329",
+      "n_valid": 56,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 3.5
+    },
+    {
+      "event_id": "polymarket:1610914",
+      "outcome_id": "8021373",
+      "n_valid": 56,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 3.5
+    },
+    {
+      "event_id": "polymarket:1606113",
+      "outcome_id": "8003914",
+      "n_valid": 106,
+      "n_invalid": 4,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 3.1
+    },
+    {
+      "event_id": "polymarket:1600782",
+      "outcome_id": "7980162",
+      "n_valid": 110,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 4,
+      "n_episodes": 0,
+      "max_move_pp": 3.0
+    },
+    {
+      "event_id": "polymarket:1601253",
+      "outcome_id": "7981095",
+      "n_valid": 68,
+      "n_invalid": 38,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 3.0
+    },
+    {
+      "event_id": "polymarket:1601254",
+      "outcome_id": "7981105",
+      "n_valid": 106,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 3,
+      "n_episodes": 0,
+      "max_move_pp": 3.0
+    },
+    {
+      "event_id": "polymarket:1601254",
+      "outcome_id": "7981108",
+      "n_valid": 106,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 3,
+      "n_episodes": 0,
+      "max_move_pp": 3.0
+    },
+    {
+      "event_id": "polymarket:1606113",
+      "outcome_id": "8003912",
+      "n_valid": 108,
+      "n_invalid": 2,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 3.0
+    },
+    {
+      "event_id": "polymarket:1606114",
+      "outcome_id": "8003921",
+      "n_valid": 108,
+      "n_invalid": 2,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 3.0
+    },
+    {
+      "event_id": "polymarket:1606116",
+      "outcome_id": "8003945",
+      "n_valid": 107,
+      "n_invalid": 1,
+      "n_duplicates": 0,
+      "n_gaps": 3,
+      "n_episodes": 0,
+      "max_move_pp": 3.0
+    },
+    {
+      "event_id": "polymarket:1610913",
+      "outcome_id": "8021361",
+      "n_valid": 56,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 3.0
+    },
+    {
+      "event_id": "polymarket:1610913",
+      "outcome_id": "8021363",
+      "n_valid": 56,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 3.0
+    },
+    {
+      "event_id": "polymarket:1611321",
+      "outcome_id": "8021930",
+      "n_valid": 41,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 3.0
+    },
+    {
+      "event_id": "polymarket:1606115",
+      "outcome_id": "8003929",
+      "n_valid": 50,
+      "n_invalid": 56,
+      "n_duplicates": 0,
+      "n_gaps": 0,
+      "n_episodes": 0,
+      "max_move_pp": 2.8
+    },
+    {
+      "event_id": "polymarket:1596117",
+      "outcome_id": "7961127",
+      "n_valid": 16,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 2.75
+    },
+    {
+      "event_id": "polymarket:1606119",
+      "outcome_id": "8003979",
+      "n_valid": 86,
+      "n_invalid": 19,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 2.75
+    },
+    {
+      "event_id": "polymarket:1606116",
+      "outcome_id": "8003948",
+      "n_valid": 106,
+      "n_invalid": 2,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 2.6
+    },
+    {
+      "event_id": "polymarket:1600783",
+      "outcome_id": "7980175",
+      "n_valid": 105,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 4,
+      "n_episodes": 0,
+      "max_move_pp": 2.5
+    },
+    {
+      "event_id": "polymarket:1606116",
+      "outcome_id": "8003946",
+      "n_valid": 107,
+      "n_invalid": 1,
+      "n_duplicates": 0,
+      "n_gaps": 3,
+      "n_episodes": 0,
+      "max_move_pp": 2.5
+    },
+    {
+      "event_id": "polymarket:1606582",
+      "outcome_id": "8005955",
+      "n_valid": 44,
+      "n_invalid": 61,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 2.5
+    },
+    {
+      "event_id": "polymarket:1610912",
+      "outcome_id": "8021353",
+      "n_valid": 23,
+      "n_invalid": 32,
+      "n_duplicates": 0,
+      "n_gaps": 0,
+      "n_episodes": 0,
+      "max_move_pp": 2.5
+    },
+    {
+      "event_id": "polymarket:1610915",
+      "outcome_id": "8021384",
+      "n_valid": 56,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 2.5
+    },
+    {
+      "event_id": "polymarket:1610916",
+      "outcome_id": "8021394",
+      "n_valid": 55,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 2.5
+    },
+    {
+      "event_id": "polymarket:1606581",
+      "outcome_id": "8005945",
+      "n_valid": 56,
+      "n_invalid": 50,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 2.35
+    },
+    {
+      "event_id": "polymarket:1600786",
+      "outcome_id": "7980204",
+      "n_valid": 110,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 4,
+      "n_episodes": 0,
+      "max_move_pp": 2.3
+    },
+    {
+      "event_id": "polymarket:1606113",
+      "outcome_id": "8003908",
+      "n_valid": 108,
+      "n_invalid": 2,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 2.25
+    },
+    {
+      "event_id": "polymarket:1610910",
+      "outcome_id": "8021332",
+      "n_valid": 43,
+      "n_invalid": 13,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 2.25
+    },
+    {
+      "event_id": "polymarket:1606113",
+      "outcome_id": "8003909",
+      "n_valid": 103,
+      "n_invalid": 7,
+      "n_duplicates": 0,
+      "n_gaps": 3,
+      "n_episodes": 0,
+      "max_move_pp": 2.2
+    },
+    {
+      "event_id": "polymarket:1606117",
+      "outcome_id": "8003959",
+      "n_valid": 102,
+      "n_invalid": 8,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 2.2
+    },
+    {
+      "event_id": "polymarket:1606118",
+      "outcome_id": "8003966",
+      "n_valid": 103,
+      "n_invalid": 7,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 2.2
+    },
+    {
+      "event_id": "polymarket:1610915",
+      "outcome_id": "8021383",
+      "n_valid": 41,
+      "n_invalid": 15,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 2.1
+    },
+    {
+      "event_id": "polymarket:1606117",
+      "outcome_id": "8003954",
+      "n_valid": 102,
+      "n_invalid": 8,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 2.05
+    },
+    {
+      "event_id": "polymarket:1600785",
+      "outcome_id": "7980195",
+      "n_valid": 109,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 4,
+      "n_episodes": 0,
+      "max_move_pp": 2.0
+    },
+    {
+      "event_id": "polymarket:1606117",
+      "outcome_id": "8003955",
+      "n_valid": 108,
+      "n_invalid": 2,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 2.0
+    },
+    {
+      "event_id": "polymarket:1606581",
+      "outcome_id": "8005940",
+      "n_valid": 56,
+      "n_invalid": 50,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 2.0
+    },
+    {
+      "event_id": "polymarket:1606582",
+      "outcome_id": "8005956",
+      "n_valid": 69,
+      "n_invalid": 36,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 2.0
+    },
+    {
+      "event_id": "polymarket:1610911",
+      "outcome_id": "8021342",
+      "n_valid": 56,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 2.0
+    },
+    {
+      "event_id": "polymarket:1610915",
+      "outcome_id": "8021379",
+      "n_valid": 47,
+      "n_invalid": 9,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 2.0
+    },
+    {
+      "event_id": "polymarket:1610915",
+      "outcome_id": "8021389",
+      "n_valid": 47,
+      "n_invalid": 9,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 2.0
+    },
+    {
+      "event_id": "polymarket:1606118",
+      "outcome_id": "8003965",
+      "n_valid": 108,
+      "n_invalid": 2,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 1.95
+    },
+    {
+      "event_id": "polymarket:1606582",
+      "outcome_id": "8005949",
+      "n_valid": 55,
+      "n_invalid": 50,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 1.95
+    },
+    {
+      "event_id": "polymarket:1606114",
+      "outcome_id": "8003920",
+      "n_valid": 95,
+      "n_invalid": 15,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 1.9
+    },
+    {
+      "event_id": "polymarket:1606114",
+      "outcome_id": "8003928",
+      "n_valid": 24,
+      "n_invalid": 86,
+      "n_duplicates": 0,
+      "n_gaps": 0,
+      "n_episodes": 0,
+      "max_move_pp": 1.9
+    },
+    {
+      "event_id": "polymarket:1606117",
+      "outcome_id": "8003952",
+      "n_valid": 63,
+      "n_invalid": 47,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 1.9
+    },
+    {
+      "event_id": "polymarket:1595663",
+      "outcome_id": "7960117",
+      "n_valid": 17,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 1.85
+    },
+    {
+      "event_id": "polymarket:1600782",
+      "outcome_id": "7980159",
+      "n_valid": 110,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 4,
+      "n_episodes": 0,
+      "max_move_pp": 1.8
+    },
+    {
+      "event_id": "polymarket:1600785",
+      "outcome_id": "7980191",
+      "n_valid": 53,
+      "n_invalid": 56,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 1.8
+    },
+    {
+      "event_id": "polymarket:1601253",
+      "outcome_id": "7981097",
+      "n_valid": 106,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 3,
+      "n_episodes": 0,
+      "max_move_pp": 1.8
+    },
+    {
+      "event_id": "polymarket:1610912",
+      "outcome_id": "8021349",
+      "n_valid": 20,
+      "n_invalid": 35,
+      "n_duplicates": 0,
+      "n_gaps": 0,
+      "n_episodes": 0,
+      "max_move_pp": 1.75
+    },
+    {
+      "event_id": "polymarket:1606114",
+      "outcome_id": "8003924",
+      "n_valid": 93,
+      "n_invalid": 17,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 1.7
+    },
+    {
+      "event_id": "polymarket:1606114",
+      "outcome_id": "8003925",
+      "n_valid": 89,
+      "n_invalid": 21,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 1.7
+    },
+    {
+      "event_id": "polymarket:1606116",
+      "outcome_id": "8003950",
+      "n_valid": 107,
+      "n_invalid": 1,
+      "n_duplicates": 0,
+      "n_gaps": 3,
+      "n_episodes": 0,
+      "max_move_pp": 1.7
+    },
+    {
+      "event_id": "polymarket:1606114",
+      "outcome_id": "8003927",
+      "n_valid": 37,
+      "n_invalid": 73,
+      "n_duplicates": 0,
+      "n_gaps": 0,
+      "n_episodes": 0,
+      "max_move_pp": 1.65
+    },
+    {
+      "event_id": "polymarket:1606114",
+      "outcome_id": "8003926",
+      "n_valid": 52,
+      "n_invalid": 58,
+      "n_duplicates": 0,
+      "n_gaps": 0,
+      "n_episodes": 0,
+      "max_move_pp": 1.55
+    },
+    {
+      "event_id": "polymarket:1610914",
+      "outcome_id": "8021369",
+      "n_valid": 43,
+      "n_invalid": 13,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 1.55
+    },
+    {
+      "event_id": "polymarket:1600783",
+      "outcome_id": "7980172",
+      "n_valid": 50,
+      "n_invalid": 55,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 1.5
+    },
+    {
+      "event_id": "polymarket:1600787",
+      "outcome_id": "7980219",
+      "n_valid": 105,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 4,
+      "n_episodes": 0,
+      "max_move_pp": 1.5
+    },
+    {
+      "event_id": "polymarket:1601254",
+      "outcome_id": "7981104",
+      "n_valid": 106,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 3,
+      "n_episodes": 0,
+      "max_move_pp": 1.5
+    },
+    {
+      "event_id": "polymarket:1606114",
+      "outcome_id": "8003918",
+      "n_valid": 39,
+      "n_invalid": 71,
+      "n_duplicates": 0,
+      "n_gaps": 0,
+      "n_episodes": 0,
+      "max_move_pp": 1.5
+    },
+    {
+      "event_id": "polymarket:1606581",
+      "outcome_id": "8005939",
+      "n_valid": 51,
+      "n_invalid": 55,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 1.5
+    },
+    {
+      "event_id": "polymarket:1610915",
+      "outcome_id": "8021386",
+      "n_valid": 55,
+      "n_invalid": 1,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 1.5
+    },
+    {
+      "event_id": "polymarket:1611322",
+      "outcome_id": "8021939",
+      "n_valid": 40,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 1.5
+    },
+    {
+      "event_id": "polymarket:1600771",
+      "outcome_id": "7980108",
+      "n_valid": 113,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 5,
+      "n_episodes": 0,
+      "max_move_pp": 1.45
+    },
+    {
+      "event_id": "polymarket:1606582",
+      "outcome_id": "8005951",
+      "n_valid": 53,
+      "n_invalid": 52,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 1.45
+    },
+    {
+      "event_id": "polymarket:1606118",
+      "outcome_id": "8003964",
+      "n_valid": 108,
+      "n_invalid": 2,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 1.4
+    },
+    {
+      "event_id": "polymarket:1606118",
+      "outcome_id": "8003970",
+      "n_valid": 108,
+      "n_invalid": 2,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 1.4
+    },
+    {
+      "event_id": "polymarket:1600784",
+      "outcome_id": "7980184",
+      "n_valid": 94,
+      "n_invalid": 14,
+      "n_duplicates": 0,
+      "n_gaps": 4,
+      "n_episodes": 0,
+      "max_move_pp": 1.35
+    },
+    {
+      "event_id": "polymarket:1610915",
+      "outcome_id": "8021387",
+      "n_valid": 46,
+      "n_invalid": 10,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 1.35
+    },
+    {
+      "event_id": "polymarket:1606113",
+      "outcome_id": "8003917",
+      "n_valid": 30,
+      "n_invalid": 80,
+      "n_duplicates": 0,
+      "n_gaps": 0,
+      "n_episodes": 0,
+      "max_move_pp": 1.3
+    },
+    {
+      "event_id": "polymarket:1606117",
+      "outcome_id": "8003951",
+      "n_valid": 31,
+      "n_invalid": 79,
+      "n_duplicates": 0,
+      "n_gaps": 0,
+      "n_episodes": 0,
+      "max_move_pp": 1.3
+    },
+    {
+      "event_id": "polymarket:1606117",
+      "outcome_id": "8003960",
+      "n_valid": 63,
+      "n_invalid": 47,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 1.3
+    },
+    {
+      "event_id": "polymarket:1606117",
+      "outcome_id": "8003961",
+      "n_valid": 46,
+      "n_invalid": 64,
+      "n_duplicates": 0,
+      "n_gaps": 0,
+      "n_episodes": 0,
+      "max_move_pp": 1.3
+    },
+    {
+      "event_id": "polymarket:1606118",
+      "outcome_id": "8003971",
+      "n_valid": 52,
+      "n_invalid": 58,
+      "n_duplicates": 0,
+      "n_gaps": 0,
+      "n_episodes": 0,
+      "max_move_pp": 1.3
+    },
+    {
+      "event_id": "polymarket:1606119",
+      "outcome_id": "8003980",
+      "n_valid": 105,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 4,
+      "n_episodes": 0,
+      "max_move_pp": 1.3
+    },
+    {
+      "event_id": "polymarket:1595662",
+      "outcome_id": "7960105",
+      "n_valid": 17,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 1.25
+    },
+    {
+      "event_id": "polymarket:1606119",
+      "outcome_id": "8003975",
+      "n_valid": 105,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 4,
+      "n_episodes": 0,
+      "max_move_pp": 1.25
+    },
+    {
+      "event_id": "polymarket:1600784",
+      "outcome_id": "7980187",
+      "n_valid": 108,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 4,
+      "n_episodes": 0,
+      "max_move_pp": 1.2
+    },
+    {
+      "event_id": "polymarket:1600783",
+      "outcome_id": "7980176",
+      "n_valid": 50,
+      "n_invalid": 55,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 1.15
+    },
+    {
+      "event_id": "polymarket:1606114",
+      "outcome_id": "8003919",
+      "n_valid": 89,
+      "n_invalid": 21,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 1.15
+    },
+    {
+      "event_id": "polymarket:1606581",
+      "outcome_id": "8005944",
+      "n_valid": 47,
+      "n_invalid": 59,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 1.15
+    },
+    {
+      "event_id": "polymarket:1606582",
+      "outcome_id": "8005950",
+      "n_valid": 55,
+      "n_invalid": 50,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 1.15
+    },
+    {
+      "event_id": "polymarket:1610910",
+      "outcome_id": "8021324",
+      "n_valid": 44,
+      "n_invalid": 12,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 1.15
+    },
+    {
+      "event_id": "polymarket:1600771",
+      "outcome_id": "7980105",
+      "n_valid": 57,
+      "n_invalid": 56,
+      "n_duplicates": 0,
+      "n_gaps": 3,
+      "n_episodes": 0,
+      "max_move_pp": 1.1
+    },
+    {
+      "event_id": "polymarket:1601254",
+      "outcome_id": "7981109",
+      "n_valid": 105,
+      "n_invalid": 1,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 1.1
+    },
+    {
+      "event_id": "polymarket:1606115",
+      "outcome_id": "8003930",
+      "n_valid": 50,
+      "n_invalid": 56,
+      "n_duplicates": 0,
+      "n_gaps": 0,
+      "n_episodes": 0,
+      "max_move_pp": 1.1
+    },
+    {
+      "event_id": "polymarket:1606115",
+      "outcome_id": "8003932",
+      "n_valid": 105,
+      "n_invalid": 1,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 1.1
+    },
+    {
+      "event_id": "polymarket:1606118",
+      "outcome_id": "8003963",
+      "n_valid": 103,
+      "n_invalid": 7,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 1.05
+    },
+    {
+      "event_id": "polymarket:1606119",
+      "outcome_id": "8003973",
+      "n_valid": 17,
+      "n_invalid": 88,
+      "n_duplicates": 0,
+      "n_gaps": 0,
+      "n_episodes": 0,
+      "max_move_pp": 1.05
+    },
+    {
+      "event_id": "polymarket:1610910",
+      "outcome_id": "8021328",
+      "n_valid": 43,
+      "n_invalid": 13,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 1.05
+    },
+    {
+      "event_id": "polymarket:1610910",
+      "outcome_id": "8021334",
+      "n_valid": 45,
+      "n_invalid": 11,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 1.05
+    },
+    {
+      "event_id": "polymarket:1600786",
+      "outcome_id": "7980208",
+      "n_valid": 110,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 4,
+      "n_episodes": 0,
+      "max_move_pp": 1.0
+    },
+    {
+      "event_id": "polymarket:1606113",
+      "outcome_id": "8003916",
+      "n_valid": 103,
+      "n_invalid": 7,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 1.0
+    },
+    {
+      "event_id": "polymarket:1606115",
+      "outcome_id": "8003938",
+      "n_valid": 49,
+      "n_invalid": 56,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 1.0
+    },
+    {
+      "event_id": "polymarket:1606118",
+      "outcome_id": "8003972",
+      "n_valid": 32,
+      "n_invalid": 78,
+      "n_duplicates": 0,
+      "n_gaps": 0,
+      "n_episodes": 0,
+      "max_move_pp": 1.0
+    },
+    {
+      "event_id": "polymarket:1606119",
+      "outcome_id": "8003982",
+      "n_valid": 98,
+      "n_invalid": 7,
+      "n_duplicates": 0,
+      "n_gaps": 4,
+      "n_episodes": 0,
+      "max_move_pp": 1.0
+    },
+    {
+      "event_id": "polymarket:1610915",
+      "outcome_id": "8021380",
+      "n_valid": 47,
+      "n_invalid": 9,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 1.0
+    },
+    {
+      "event_id": "polymarket:1595662",
+      "outcome_id": "7960106",
+      "n_valid": 17,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 0.95
+    },
+    {
+      "event_id": "polymarket:1606118",
+      "outcome_id": "8003962",
+      "n_valid": 37,
+      "n_invalid": 73,
+      "n_duplicates": 0,
+      "n_gaps": 0,
+      "n_episodes": 0,
+      "max_move_pp": 0.95
+    },
+    {
+      "event_id": "polymarket:1606582",
+      "outcome_id": "8005948",
+      "n_valid": 55,
+      "n_invalid": 50,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.95
+    },
+    {
+      "event_id": "polymarket:1606119",
+      "outcome_id": "8003983",
+      "n_valid": 17,
+      "n_invalid": 88,
+      "n_duplicates": 0,
+      "n_gaps": 0,
+      "n_episodes": 0,
+      "max_move_pp": 0.9
+    },
+    {
+      "event_id": "polymarket:1610910",
+      "outcome_id": "8021327",
+      "n_valid": 45,
+      "n_invalid": 11,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.9
+    },
+    {
+      "event_id": "polymarket:1610911",
+      "outcome_id": "8021338",
+      "n_valid": 39,
+      "n_invalid": 17,
+      "n_duplicates": 0,
+      "n_gaps": 0,
+      "n_episodes": 0,
+      "max_move_pp": 0.9
+    },
+    {
+      "event_id": "polymarket:1610911",
+      "outcome_id": "8021343",
+      "n_valid": 47,
+      "n_invalid": 9,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.9
+    },
+    {
+      "event_id": "polymarket:1610914",
+      "outcome_id": "8021371",
+      "n_valid": 43,
+      "n_invalid": 13,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.9
+    },
+    {
+      "event_id": "polymarket:1610915",
+      "outcome_id": "8021381",
+      "n_valid": 47,
+      "n_invalid": 9,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.9
+    },
+    {
+      "event_id": "polymarket:1600782",
+      "outcome_id": "7980163",
+      "n_valid": 110,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 4,
+      "n_episodes": 0,
+      "max_move_pp": 0.85
+    },
+    {
+      "event_id": "polymarket:1606113",
+      "outcome_id": "8003915",
+      "n_valid": 102,
+      "n_invalid": 8,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 0.85
+    },
+    {
+      "event_id": "polymarket:1606119",
+      "outcome_id": "8003974",
+      "n_valid": 82,
+      "n_invalid": 23,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 0.85
+    },
+    {
+      "event_id": "polymarket:1600783",
+      "outcome_id": "7980171",
+      "n_valid": 50,
+      "n_invalid": 55,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 0.8
+    },
+    {
+      "event_id": "polymarket:1606115",
+      "outcome_id": "8003937",
+      "n_valid": 49,
+      "n_invalid": 56,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.8
+    },
+    {
+      "event_id": "polymarket:1606581",
+      "outcome_id": "8005938",
+      "n_valid": 51,
+      "n_invalid": 55,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.8
+    },
+    {
+      "event_id": "polymarket:1610910",
+      "outcome_id": "8021326",
+      "n_valid": 45,
+      "n_invalid": 11,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.8
+    },
+    {
+      "event_id": "polymarket:1610915",
+      "outcome_id": "8021388",
+      "n_valid": 46,
+      "n_invalid": 10,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.8
+    },
+    {
+      "event_id": "polymarket:1601254",
+      "outcome_id": "7981102",
+      "n_valid": 67,
+      "n_invalid": 39,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 0.75
+    },
+    {
+      "event_id": "polymarket:1606119",
+      "outcome_id": "8003981",
+      "n_valid": 97,
+      "n_invalid": 8,
+      "n_duplicates": 0,
+      "n_gaps": 3,
+      "n_episodes": 0,
+      "max_move_pp": 0.75
+    },
+    {
+      "event_id": "polymarket:1610910",
+      "outcome_id": "8021325",
+      "n_valid": 55,
+      "n_invalid": 1,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.75
+    },
+    {
+      "event_id": "polymarket:1610910",
+      "outcome_id": "8021333",
+      "n_valid": 44,
+      "n_invalid": 12,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.75
+    },
+    {
+      "event_id": "polymarket:1600785",
+      "outcome_id": "7980196",
+      "n_valid": 70,
+      "n_invalid": 39,
+      "n_duplicates": 0,
+      "n_gaps": 3,
+      "n_episodes": 0,
+      "max_move_pp": 0.7
+    },
+    {
+      "event_id": "polymarket:1606115",
+      "outcome_id": "8003931",
+      "n_valid": 50,
+      "n_invalid": 56,
+      "n_duplicates": 0,
+      "n_gaps": 0,
+      "n_episodes": 0,
+      "max_move_pp": 0.7
+    },
+    {
+      "event_id": "polymarket:1606115",
+      "outcome_id": "8003936",
+      "n_valid": 106,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 3,
+      "n_episodes": 0,
+      "max_move_pp": 0.7
+    },
+    {
+      "event_id": "polymarket:1610911",
+      "outcome_id": "8021339",
+      "n_valid": 39,
+      "n_invalid": 17,
+      "n_duplicates": 0,
+      "n_gaps": 0,
+      "n_episodes": 0,
+      "max_move_pp": 0.7
+    },
+    {
+      "event_id": "polymarket:1610915",
+      "outcome_id": "8021382",
+      "n_valid": 46,
+      "n_invalid": 10,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.7
+    },
+    {
+      "event_id": "polymarket:1595649",
+      "outcome_id": "7960027",
+      "n_valid": 18,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 0.65
+    },
+    {
+      "event_id": "polymarket:1600786",
+      "outcome_id": "7980211",
+      "n_valid": 28,
+      "n_invalid": 82,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 0.65
+    },
+    {
+      "event_id": "polymarket:1606116",
+      "outcome_id": "8003940",
+      "n_valid": 34,
+      "n_invalid": 74,
+      "n_duplicates": 0,
+      "n_gaps": 0,
+      "n_episodes": 0,
+      "max_move_pp": 0.65
+    },
+    {
+      "event_id": "polymarket:1606581",
+      "outcome_id": "8005937",
+      "n_valid": 56,
+      "n_invalid": 50,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.65
+    },
+    {
+      "event_id": "polymarket:1606113",
+      "outcome_id": "8003907",
+      "n_valid": 72,
+      "n_invalid": 38,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.6
+    },
+    {
+      "event_id": "polymarket:1606116",
+      "outcome_id": "8003941",
+      "n_valid": 106,
+      "n_invalid": 2,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 0.6
+    },
+    {
+      "event_id": "polymarket:1610913",
+      "outcome_id": "8021360",
+      "n_valid": 41,
+      "n_invalid": 15,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.6
+    },
+    {
+      "event_id": "polymarket:1596118",
+      "outcome_id": "7961140",
+      "n_valid": 16,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.55
+    },
+    {
+      "event_id": "polymarket:1600782",
+      "outcome_id": "7980165",
+      "n_valid": 32,
+      "n_invalid": 78,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 0.55
+    },
+    {
+      "event_id": "polymarket:1600783",
+      "outcome_id": "7980177",
+      "n_valid": 50,
+      "n_invalid": 55,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 0.55
+    },
+    {
+      "event_id": "polymarket:1601254",
+      "outcome_id": "7981103",
+      "n_valid": 105,
+      "n_invalid": 1,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 0.55
+    },
+    {
+      "event_id": "polymarket:1606116",
+      "outcome_id": "8003949",
+      "n_valid": 106,
+      "n_invalid": 2,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 0.55
+    },
+    {
+      "event_id": "polymarket:1610913",
+      "outcome_id": "8021358",
+      "n_valid": 41,
+      "n_invalid": 15,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.55
+    },
+    {
+      "event_id": "polymarket:1610913",
+      "outcome_id": "8021366",
+      "n_valid": 41,
+      "n_invalid": 15,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.55
+    },
+    {
+      "event_id": "polymarket:1600787",
+      "outcome_id": "7980220",
+      "n_valid": 93,
+      "n_invalid": 12,
+      "n_duplicates": 0,
+      "n_gaps": 4,
+      "n_episodes": 0,
+      "max_move_pp": 0.5
+    },
+    {
+      "event_id": "polymarket:1610910",
+      "outcome_id": "8021331",
+      "n_valid": 56,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.5
+    },
+    {
+      "event_id": "polymarket:1610911",
+      "outcome_id": "8021345",
+      "n_valid": 39,
+      "n_invalid": 17,
+      "n_duplicates": 0,
+      "n_gaps": 0,
+      "n_episodes": 0,
+      "max_move_pp": 0.5
+    },
+    {
+      "event_id": "polymarket:1610914",
+      "outcome_id": "8021368",
+      "n_valid": 43,
+      "n_invalid": 13,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.5
+    },
+    {
+      "event_id": "polymarket:1596117",
+      "outcome_id": "7961131",
+      "n_valid": 16,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.45
+    },
+    {
+      "event_id": "polymarket:1601253",
+      "outcome_id": "7981093",
+      "n_valid": 65,
+      "n_invalid": 41,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 0.45
+    },
+    {
+      "event_id": "polymarket:1610914",
+      "outcome_id": "8021378",
+      "n_valid": 43,
+      "n_invalid": 13,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.45
+    },
+    {
+      "event_id": "polymarket:1600771",
+      "outcome_id": "7980104",
+      "n_valid": 57,
+      "n_invalid": 56,
+      "n_duplicates": 0,
+      "n_gaps": 3,
+      "n_episodes": 0,
+      "max_move_pp": 0.4
+    },
+    {
+      "event_id": "polymarket:1600783",
+      "outcome_id": "7980169",
+      "n_valid": 50,
+      "n_invalid": 55,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 0.4
+    },
+    {
+      "event_id": "polymarket:1610911",
+      "outcome_id": "8021344",
+      "n_valid": 39,
+      "n_invalid": 17,
+      "n_duplicates": 0,
+      "n_gaps": 0,
+      "n_episodes": 0,
+      "max_move_pp": 0.4
+    },
+    {
+      "event_id": "polymarket:1610914",
+      "outcome_id": "8021370",
+      "n_valid": 43,
+      "n_invalid": 13,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.4
+    },
+    {
+      "event_id": "polymarket:1595663",
+      "outcome_id": "7960118",
+      "n_valid": 17,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 0.35
+    },
+    {
+      "event_id": "polymarket:1600782",
+      "outcome_id": "7980158",
+      "n_valid": 54,
+      "n_invalid": 56,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 0.35
+    },
+    {
+      "event_id": "polymarket:1600786",
+      "outcome_id": "7980210",
+      "n_valid": 28,
+      "n_invalid": 82,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 0.35
+    },
+    {
+      "event_id": "polymarket:1601253",
+      "outcome_id": "7981098",
+      "n_valid": 106,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 3,
+      "n_episodes": 0,
+      "max_move_pp": 0.35
+    },
+    {
+      "event_id": "polymarket:1610913",
+      "outcome_id": "8021364",
+      "n_valid": 39,
+      "n_invalid": 17,
+      "n_duplicates": 0,
+      "n_gaps": 0,
+      "n_episodes": 0,
+      "max_move_pp": 0.35
+    },
+    {
+      "event_id": "polymarket:1600771",
+      "outcome_id": "7980103",
+      "n_valid": 57,
+      "n_invalid": 56,
+      "n_duplicates": 0,
+      "n_gaps": 3,
+      "n_episodes": 0,
+      "max_move_pp": 0.3
+    },
+    {
+      "event_id": "polymarket:1600782",
+      "outcome_id": "7980164",
+      "n_valid": 54,
+      "n_invalid": 56,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 0.3
+    },
+    {
+      "event_id": "polymarket:1601253",
+      "outcome_id": "7981092",
+      "n_valid": 53,
+      "n_invalid": 53,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 0.3
+    },
+    {
+      "event_id": "polymarket:1610911",
+      "outcome_id": "8021336",
+      "n_valid": 41,
+      "n_invalid": 15,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.3
+    },
+    {
+      "event_id": "polymarket:1600771",
+      "outcome_id": "7980102",
+      "n_valid": 38,
+      "n_invalid": 75,
+      "n_duplicates": 0,
+      "n_gaps": 3,
+      "n_episodes": 0,
+      "max_move_pp": 0.25
+    },
+    {
+      "event_id": "polymarket:1600783",
+      "outcome_id": "7980170",
+      "n_valid": 50,
+      "n_invalid": 55,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 0.25
+    },
+    {
+      "event_id": "polymarket:1600786",
+      "outcome_id": "7980209",
+      "n_valid": 110,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 4,
+      "n_episodes": 0,
+      "max_move_pp": 0.25
+    },
+    {
+      "event_id": "polymarket:1600787",
+      "outcome_id": "7980215",
+      "n_valid": 18,
+      "n_invalid": 87,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 0.25
+    },
+    {
+      "event_id": "polymarket:1610911",
+      "outcome_id": "8021335",
+      "n_valid": 47,
+      "n_invalid": 9,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.25
+    },
+    {
+      "event_id": "polymarket:1600782",
+      "outcome_id": "7980166",
+      "n_valid": 32,
+      "n_invalid": 78,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 0.2
+    },
+    {
+      "event_id": "polymarket:1600785",
+      "outcome_id": "7980197",
+      "n_valid": 53,
+      "n_invalid": 56,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 0.2
+    },
+    {
+      "event_id": "polymarket:1601253",
+      "outcome_id": "7981091",
+      "n_valid": 53,
+      "n_invalid": 53,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 0.2
+    },
+    {
+      "event_id": "polymarket:1601253",
+      "outcome_id": "7981099",
+      "n_valid": 58,
+      "n_invalid": 48,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 0.2
+    },
+    {
+      "event_id": "polymarket:1610913",
+      "outcome_id": "8021359",
+      "n_valid": 41,
+      "n_invalid": 15,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.2
+    },
+    {
+      "event_id": "polymarket:1610913",
+      "outcome_id": "8021365",
+      "n_valid": 41,
+      "n_invalid": 15,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.2
+    },
+    {
+      "event_id": "polymarket:1600784",
+      "outcome_id": "7980183",
+      "n_valid": 36,
+      "n_invalid": 72,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 0.15
+    },
+    {
+      "event_id": "polymarket:1610914",
+      "outcome_id": "8021377",
+      "n_valid": 43,
+      "n_invalid": 13,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.15
+    },
+    {
+      "event_id": "polymarket:1595661",
+      "outcome_id": "7960096",
+      "n_valid": 16,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.1
+    },
+    {
+      "event_id": "polymarket:1596117",
+      "outcome_id": "7961132",
+      "n_valid": 16,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.1
+    },
+    {
+      "event_id": "polymarket:1600771",
+      "outcome_id": "7980109",
+      "n_valid": 76,
+      "n_invalid": 37,
+      "n_duplicates": 0,
+      "n_gaps": 5,
+      "n_episodes": 0,
+      "max_move_pp": 0.1
+    },
+    {
+      "event_id": "polymarket:1600785",
+      "outcome_id": "7980198",
+      "n_valid": 11,
+      "n_invalid": 98,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 0.1
+    },
+    {
+      "event_id": "polymarket:1600786",
+      "outcome_id": "7980203",
+      "n_valid": 53,
+      "n_invalid": 57,
+      "n_duplicates": 0,
+      "n_gaps": 3,
+      "n_episodes": 0,
+      "max_move_pp": 0.1
+    },
+    {
+      "event_id": "polymarket:1601253",
+      "outcome_id": "7981090",
+      "n_valid": 51,
+      "n_invalid": 55,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.1
+    },
+    {
+      "event_id": "polymarket:1601254",
+      "outcome_id": "7981110",
+      "n_valid": 106,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 3,
+      "n_episodes": 0,
+      "max_move_pp": 0.1
+    },
+    {
+      "event_id": "polymarket:1606115",
+      "outcome_id": "8003939",
+      "n_valid": 35,
+      "n_invalid": 70,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.1
+    },
+    {
+      "event_id": "polymarket:1606581",
+      "outcome_id": "8005936",
+      "n_valid": 56,
+      "n_invalid": 50,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.1
+    },
+    {
+      "event_id": "polymarket:1610913",
+      "outcome_id": "8021357",
+      "n_valid": 41,
+      "n_invalid": 15,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.1
+    },
+    {
+      "event_id": "polymarket:1595661",
+      "outcome_id": "7960097",
+      "n_valid": 3,
+      "n_invalid": 13,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.05
+    },
+    {
+      "event_id": "polymarket:1595663",
+      "outcome_id": "7960119",
+      "n_valid": 2,
+      "n_invalid": 15,
+      "n_duplicates": 0,
+      "n_gaps": 0,
+      "n_episodes": 0,
+      "max_move_pp": 0.05
+    },
+    {
+      "event_id": "polymarket:1595664",
+      "outcome_id": "7960130",
+      "n_valid": 4,
+      "n_invalid": 14,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 0.05
+    },
+    {
+      "event_id": "polymarket:1600783",
+      "outcome_id": "7980178",
+      "n_valid": 34,
+      "n_invalid": 71,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 0.05
+    },
+    {
+      "event_id": "polymarket:1600787",
+      "outcome_id": "7980222",
+      "n_valid": 49,
+      "n_invalid": 56,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.05
+    },
+    {
+      "event_id": "polymarket:1610911",
+      "outcome_id": "8021337",
+      "n_valid": 39,
+      "n_invalid": 17,
+      "n_duplicates": 0,
+      "n_gaps": 0,
+      "n_episodes": 0,
+      "max_move_pp": 0.05
+    },
+    {
+      "event_id": "polymarket:1610912",
+      "outcome_id": "8021355",
+      "n_valid": 31,
+      "n_invalid": 24,
+      "n_duplicates": 0,
+      "n_gaps": 0,
+      "n_episodes": 0,
+      "max_move_pp": 0.05
+    },
+    {
+      "event_id": "polymarket:1610912",
+      "outcome_id": "8021356",
+      "n_valid": 23,
+      "n_invalid": 32,
+      "n_duplicates": 0,
+      "n_gaps": 0,
+      "n_episodes": 0,
+      "max_move_pp": 0.05
+    },
+    {
+      "event_id": "polymarket:1610913",
+      "outcome_id": "8021367",
+      "n_valid": 41,
+      "n_invalid": 15,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.05
+    },
+    {
+      "event_id": "polymarket:1595649",
+      "outcome_id": "7960023",
+      "n_valid": 2,
+      "n_invalid": 16,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.0
+    },
+    {
+      "event_id": "polymarket:1595649",
+      "outcome_id": "7960024",
+      "n_valid": 2,
+      "n_invalid": 16,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.0
+    },
+    {
+      "event_id": "polymarket:1595660",
+      "outcome_id": "7960084",
+      "n_valid": 4,
+      "n_invalid": 14,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 0.0
+    },
+    {
+      "event_id": "polymarket:1595660",
+      "outcome_id": "7960085",
+      "n_valid": 4,
+      "n_invalid": 14,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 0.0
+    },
+    {
+      "event_id": "polymarket:1595660",
+      "outcome_id": "7960086",
+      "n_valid": 2,
+      "n_invalid": 16,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.0
+    },
+    {
+      "event_id": "polymarket:1595662",
+      "outcome_id": "7960103",
+      "n_valid": 2,
+      "n_invalid": 15,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.0
+    },
+    {
+      "event_id": "polymarket:1595662",
+      "outcome_id": "7960104",
+      "n_valid": 2,
+      "n_invalid": 15,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.0
+    },
+    {
+      "event_id": "polymarket:1595663",
+      "outcome_id": "7960114",
+      "n_valid": 2,
+      "n_invalid": 15,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.0
+    },
+    {
+      "event_id": "polymarket:1595664",
+      "outcome_id": "7960129",
+      "n_valid": 4,
+      "n_invalid": 14,
+      "n_duplicates": 0,
+      "n_gaps": 2,
+      "n_episodes": 0,
+      "max_move_pp": 0.0
+    },
+    {
+      "event_id": "polymarket:1595664",
+      "outcome_id": "7960131",
+      "n_valid": 2,
+      "n_invalid": 16,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.0
+    },
+    {
+      "event_id": "polymarket:1595665",
+      "outcome_id": "7960139",
+      "n_valid": 2,
+      "n_invalid": 14,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.0
+    },
+    {
+      "event_id": "polymarket:1596118",
+      "outcome_id": "7961141",
+      "n_valid": 3,
+      "n_invalid": 13,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.0
+    },
+    {
+      "event_id": "polymarket:1600771",
+      "outcome_id": "7980110",
+      "n_valid": 10,
+      "n_invalid": 103,
+      "n_duplicates": 0,
+      "n_gaps": 3,
+      "n_episodes": 0,
+      "max_move_pp": 0.0
+    },
+    {
+      "event_id": "polymarket:1600784",
+      "outcome_id": "7980181",
+      "n_valid": 2,
+      "n_invalid": 106,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.0
+    },
+    {
+      "event_id": "polymarket:1600784",
+      "outcome_id": "7980182",
+      "n_valid": 2,
+      "n_invalid": 106,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.0
+    },
+    {
+      "event_id": "polymarket:1600784",
+      "outcome_id": "7980188",
+      "n_valid": 2,
+      "n_invalid": 106,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.0
+    },
+    {
+      "event_id": "polymarket:1600784",
+      "outcome_id": "7980189",
+      "n_valid": 2,
+      "n_invalid": 106,
+      "n_duplicates": 0,
+      "n_gaps": 1,
+      "n_episodes": 0,
+      "max_move_pp": 0.0
+    },
+    {
+      "event_id": "polymarket:1600787",
+      "outcome_id": "7980221",
+      "n_valid": 105,
+      "n_invalid": 0,
+      "n_duplicates": 0,
+      "n_gaps": 4,
+      "n_episodes": 0,
+      "max_move_pp": 0.0
+    },
+    {
+      "event_id": "polymarket:1606581",
+      "outcome_id": "8005946",
+      "n_valid": 2,
+      "n_invalid": 104,
+      "n_duplicates": 0,
+      "n_gaps": 0,
+      "n_episodes": 0,
+      "max_move_pp": 0.0
+    }
+  ]
+}

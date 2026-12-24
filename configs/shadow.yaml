@@ -17,6 +17,8 @@ intraday:
   decision_moments_local: ["T-1 12:00", "T-1 18:00", "T 08:00", "T 12:00"]
   trades_limit: 200
 prices:
+  forecast_models: ["ecmwf_ifs", "gfs_global"]  # дозапись выпуска «накануне» (12Z UTC) на завтра
+  forecast_retry_hour_local: 17  # местный час станции для дозаписи: 17:00 — час перед решением T-1 18:00 (12Z-выпуск уже опубликован)
   lookback_minutes: 30       # окно дозаписи моментов, если запуск был пропущен
   moments_local: ["T-1 12:00", "T-1 18:00", "T 08:00", "T 12:00"]
 alerts:

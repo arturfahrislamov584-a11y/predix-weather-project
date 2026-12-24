@@ -1,0 +1,2797 @@
+{
+  "mode": "all_markets",
+  "params": {
+    "threshold_pp": 10.0,
+    "window_minutes": 15,
+    "merge_gap_minutes": 15.0,
+    "max_gap_minutes": 15.0,
+    "horizon_max_age_minutes": 15.0,
+    "horizons_minutes": [
+      15,
+      30
+    ],
+    "same_hour": true,
+    "same_station": false,
+    "min_control": 20
+  },
+  "counts": {
+    "markets_with_snapshots": 293,
+    "markets_with_episodes": 24,
+    "episodes": 52,
+    "cross_event_rows": 104
+  },
+  "cross_event": {
+    "rows": [
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1600771",
+        "outcome_id": "7980107",
+        "horizon_minutes": 15,
+        "episode_delta_pp": 0.0,
+        "episode_net_pp": -5.0,
+        "baseline_delta": {
+          "n": 2863,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": -0.02
+        },
+        "baseline_net": {
+          "n": 2863,
+          "median_pp": -1.8,
+          "p10_pp": -5.0,
+          "p90_pp": -0.3,
+          "mean_pp": -3.2
+        },
+        "net_percentile": 0.129,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1600771",
+        "outcome_id": "7980107",
+        "horizon_minutes": 30,
+        "episode_delta_pp": -5.5,
+        "episode_net_pp": -10.0,
+        "baseline_delta": {
+          "n": 2800,
+          "median_pp": 0.0,
+          "p10_pp": -1.0,
+          "p90_pp": 0.95,
+          "mean_pp": -0.05
+        },
+        "baseline_net": {
+          "n": 2800,
+          "median_pp": -1.8,
+          "p10_pp": -6.0,
+          "p90_pp": -0.3,
+          "mean_pp": -3.16
+        },
+        "net_percentile": 0.041,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E2",
+        "event_id": "polymarket:1600771",
+        "outcome_id": "7980107",
+        "horizon_minutes": 15,
+        "episode_delta_pp": 3.5,
+        "episode_net_pp": -1.0,
+        "baseline_delta": {
+          "n": 2635,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": -0.01
+        },
+        "baseline_net": {
+          "n": 2635,
+          "median_pp": -1.8,
+          "p10_pp": -5.0,
+          "p90_pp": -0.4,
+          "mean_pp": -2.82
+        },
+        "net_percentile": 0.682,
+        "above_median": true,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E2",
+        "event_id": "polymarket:1600771",
+        "outcome_id": "7980107",
+        "horizon_minutes": 30,
+        "episode_delta_pp": -13.5,
+        "episode_net_pp": -18.0,
+        "baseline_delta": {
+          "n": 2554,
+          "median_pp": 0.0,
+          "p10_pp": -1.0,
+          "p90_pp": 0.7,
+          "mean_pp": -0.02
+        },
+        "baseline_net": {
+          "n": 2554,
+          "median_pp": -1.8,
+          "p10_pp": -5.0,
+          "p90_pp": -0.3,
+          "mean_pp": -2.71
+        },
+        "net_percentile": 0.013,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E3",
+        "event_id": "polymarket:1600771",
+        "outcome_id": "7980107",
+        "horizon_minutes": 15,
+        "episode_delta_pp": -4.5,
+        "episode_net_pp": -9.0,
+        "baseline_delta": {
+          "n": 2635,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": -0.01
+        },
+        "baseline_net": {
+          "n": 2635,
+          "median_pp": -1.8,
+          "p10_pp": -5.0,
+          "p90_pp": -0.4,
+          "mean_pp": -2.82
+        },
+        "net_percentile": 0.028,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E3",
+        "event_id": "polymarket:1600771",
+        "outcome_id": "7980107",
+        "horizon_minutes": 30,
+        "episode_delta_pp": -8.0,
+        "episode_net_pp": -13.0,
+        "baseline_delta": {
+          "n": 2554,
+          "median_pp": 0.0,
+          "p10_pp": -1.0,
+          "p90_pp": 0.7,
+          "mean_pp": -0.02
+        },
+        "baseline_net": {
+          "n": 2554,
+          "median_pp": -1.8,
+          "p10_pp": -5.0,
+          "p90_pp": -0.3,
+          "mean_pp": -2.71
+        },
+        "net_percentile": 0.017,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E4",
+        "event_id": "polymarket:1600771",
+        "outcome_id": "7980107",
+        "horizon_minutes": 15,
+        "episode_delta_pp": -5.5,
+        "episode_net_pp": -11.0,
+        "baseline_delta": {
+          "n": 2265,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": -0.02
+        },
+        "baseline_net": {
+          "n": 2265,
+          "median_pp": -1.6,
+          "p10_pp": -4.5,
+          "p90_pp": -0.4,
+          "mean_pp": -2.5
+        },
+        "net_percentile": 0.022,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E4",
+        "event_id": "polymarket:1600771",
+        "outcome_id": "7980107",
+        "horizon_minutes": 30,
+        "episode_delta_pp": -6.5,
+        "episode_net_pp": -10.0,
+        "baseline_delta": {
+          "n": 2010,
+          "median_pp": 0.0,
+          "p10_pp": -1.0,
+          "p90_pp": 0.75,
+          "mean_pp": -0.07
+        },
+        "baseline_net": {
+          "n": 2010,
+          "median_pp": -1.6,
+          "p10_pp": -4.8,
+          "p90_pp": -0.3,
+          "mean_pp": -2.55
+        },
+        "net_percentile": 0.029,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E5",
+        "event_id": "polymarket:1600771",
+        "outcome_id": "7980107",
+        "horizon_minutes": 15,
+        "episode_delta_pp": 8.5,
+        "episode_net_pp": 0.0,
+        "baseline_delta": {
+          "n": 2265,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": -0.02
+        },
+        "baseline_net": {
+          "n": 2265,
+          "median_pp": -1.6,
+          "p10_pp": -4.5,
+          "p90_pp": -0.4,
+          "mean_pp": -2.5
+        },
+        "net_percentile": 0.993,
+        "above_median": true,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E5",
+        "event_id": "polymarket:1600771",
+        "outcome_id": "7980107",
+        "horizon_minutes": 30,
+        "episode_delta_pp": 11.0,
+        "episode_net_pp": 2.0,
+        "baseline_delta": {
+          "n": 2010,
+          "median_pp": 0.0,
+          "p10_pp": -1.0,
+          "p90_pp": 0.75,
+          "mean_pp": -0.07
+        },
+        "baseline_net": {
+          "n": 2010,
+          "median_pp": -1.6,
+          "p10_pp": -4.8,
+          "p90_pp": -0.3,
+          "mean_pp": -2.55
+        },
+        "net_percentile": 0.99,
+        "above_median": true,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E6",
+        "event_id": "polymarket:1600771",
+        "outcome_id": "7980107",
+        "horizon_minutes": 15,
+        "episode_delta_pp": -8.0,
+        "episode_net_pp": -13.0,
+        "baseline_delta": {
+          "n": 1516,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": -0.02
+        },
+        "baseline_net": {
+          "n": 1516,
+          "median_pp": -1.4,
+          "p10_pp": -4.0,
+          "p90_pp": -0.4,
+          "mean_pp": -2.67
+        },
+        "net_percentile": 0.03,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E6",
+        "event_id": "polymarket:1600771",
+        "outcome_id": "7980107",
+        "horizon_minutes": 30,
+        "episode_delta_pp": null,
+        "episode_net_pp": null,
+        "baseline_delta": {
+          "n": 1248,
+          "median_pp": 0.0,
+          "p10_pp": -0.55,
+          "p90_pp": 0.75,
+          "mean_pp": -0.02
+        },
+        "baseline_net": {
+          "n": 1248,
+          "median_pp": -1.4,
+          "p10_pp": -4.6,
+          "p90_pp": -0.4,
+          "mean_pp": -2.71
+        },
+        "net_percentile": null,
+        "above_median": null,
+        "status": "insufficient_control"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1600771",
+        "outcome_id": "7980106",
+        "horizon_minutes": 15,
+        "episode_delta_pp": 1.0,
+        "episode_net_pp": -3.0,
+        "baseline_delta": {
+          "n": 2863,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": -0.02
+        },
+        "baseline_net": {
+          "n": 2863,
+          "median_pp": -1.8,
+          "p10_pp": -5.0,
+          "p90_pp": -0.3,
+          "mean_pp": -3.2
+        },
+        "net_percentile": 0.285,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1600771",
+        "outcome_id": "7980106",
+        "horizon_minutes": 30,
+        "episode_delta_pp": 6.0,
+        "episode_net_pp": 1.0,
+        "baseline_delta": {
+          "n": 2800,
+          "median_pp": 0.0,
+          "p10_pp": -1.0,
+          "p90_pp": 0.95,
+          "mean_pp": -0.05
+        },
+        "baseline_net": {
+          "n": 2800,
+          "median_pp": -1.8,
+          "p10_pp": -6.0,
+          "p90_pp": -0.3,
+          "mean_pp": -3.16
+        },
+        "net_percentile": 0.994,
+        "above_median": true,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E2",
+        "event_id": "polymarket:1600771",
+        "outcome_id": "7980106",
+        "horizon_minutes": 15,
+        "episode_delta_pp": -0.5,
+        "episode_net_pp": -9.0,
+        "baseline_delta": {
+          "n": 2635,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": -0.01
+        },
+        "baseline_net": {
+          "n": 2635,
+          "median_pp": -1.8,
+          "p10_pp": -5.0,
+          "p90_pp": -0.4,
+          "mean_pp": -2.82
+        },
+        "net_percentile": 0.028,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E2",
+        "event_id": "polymarket:1600771",
+        "outcome_id": "7980106",
+        "horizon_minutes": 30,
+        "episode_delta_pp": 17.5,
+        "episode_net_pp": 9.0,
+        "baseline_delta": {
+          "n": 2554,
+          "median_pp": 0.0,
+          "p10_pp": -1.0,
+          "p90_pp": 0.7,
+          "mean_pp": -0.02
+        },
+        "baseline_net": {
+          "n": 2554,
+          "median_pp": -1.8,
+          "p10_pp": -5.0,
+          "p90_pp": -0.3,
+          "mean_pp": -2.71
+        },
+        "net_percentile": 0.999,
+        "above_median": true,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E3",
+        "event_id": "polymarket:1600771",
+        "outcome_id": "7980106",
+        "horizon_minutes": 15,
+        "episode_delta_pp": 4.5,
+        "episode_net_pp": -0.0,
+        "baseline_delta": {
+          "n": 2635,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": -0.01
+        },
+        "baseline_net": {
+          "n": 2635,
+          "median_pp": -1.8,
+          "p10_pp": -5.0,
+          "p90_pp": -0.4,
+          "mean_pp": -2.82
+        },
+        "net_percentile": 0.986,
+        "above_median": true,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E3",
+        "event_id": "polymarket:1600771",
+        "outcome_id": "7980106",
+        "horizon_minutes": 30,
+        "episode_delta_pp": 5.5,
+        "episode_net_pp": -1.0,
+        "baseline_delta": {
+          "n": 2554,
+          "median_pp": 0.0,
+          "p10_pp": -1.0,
+          "p90_pp": 0.7,
+          "mean_pp": -0.02
+        },
+        "baseline_net": {
+          "n": 2554,
+          "median_pp": -1.8,
+          "p10_pp": -5.0,
+          "p90_pp": -0.3,
+          "mean_pp": -2.71
+        },
+        "net_percentile": 0.658,
+        "above_median": true,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E4",
+        "event_id": "polymarket:1600771",
+        "outcome_id": "7980106",
+        "horizon_minutes": 15,
+        "episode_delta_pp": 6.0,
+        "episode_net_pp": -1.0,
+        "baseline_delta": {
+          "n": 2265,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": -0.02
+        },
+        "baseline_net": {
+          "n": 2265,
+          "median_pp": -1.6,
+          "p10_pp": -4.5,
+          "p90_pp": -0.4,
+          "mean_pp": -2.5
+        },
+        "net_percentile": 0.706,
+        "above_median": true,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E4",
+        "event_id": "polymarket:1600771",
+        "outcome_id": "7980106",
+        "horizon_minutes": 30,
+        "episode_delta_pp": 7.0,
+        "episode_net_pp": 2.0,
+        "baseline_delta": {
+          "n": 2010,
+          "median_pp": 0.0,
+          "p10_pp": -1.0,
+          "p90_pp": 0.75,
+          "mean_pp": -0.07
+        },
+        "baseline_net": {
+          "n": 2010,
+          "median_pp": -1.6,
+          "p10_pp": -4.8,
+          "p90_pp": -0.3,
+          "mean_pp": -2.55
+        },
+        "net_percentile": 0.99,
+        "above_median": true,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E5",
+        "event_id": "polymarket:1600771",
+        "outcome_id": "7980106",
+        "horizon_minutes": 15,
+        "episode_delta_pp": -8.5,
+        "episode_net_pp": -17.0,
+        "baseline_delta": {
+          "n": 2265,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": -0.02
+        },
+        "baseline_net": {
+          "n": 2265,
+          "median_pp": -1.6,
+          "p10_pp": -4.5,
+          "p90_pp": -0.4,
+          "mean_pp": -2.5
+        },
+        "net_percentile": 0.013,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E5",
+        "event_id": "polymarket:1600771",
+        "outcome_id": "7980106",
+        "horizon_minutes": 30,
+        "episode_delta_pp": -11.0,
+        "episode_net_pp": -20.0,
+        "baseline_delta": {
+          "n": 2010,
+          "median_pp": 0.0,
+          "p10_pp": -1.0,
+          "p90_pp": 0.75,
+          "mean_pp": -0.07
+        },
+        "baseline_net": {
+          "n": 2010,
+          "median_pp": -1.6,
+          "p10_pp": -4.8,
+          "p90_pp": -0.3,
+          "mean_pp": -2.55
+        },
+        "net_percentile": 0.016,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E6",
+        "event_id": "polymarket:1600771",
+        "outcome_id": "7980106",
+        "horizon_minutes": 15,
+        "episode_delta_pp": 8.0,
+        "episode_net_pp": 3.0,
+        "baseline_delta": {
+          "n": 1516,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": -0.02
+        },
+        "baseline_net": {
+          "n": 1516,
+          "median_pp": -1.4,
+          "p10_pp": -4.0,
+          "p90_pp": -0.4,
+          "mean_pp": -2.67
+        },
+        "net_percentile": 0.99,
+        "above_median": true,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E6",
+        "event_id": "polymarket:1600771",
+        "outcome_id": "7980106",
+        "horizon_minutes": 30,
+        "episode_delta_pp": null,
+        "episode_net_pp": null,
+        "baseline_delta": {
+          "n": 1248,
+          "median_pp": 0.0,
+          "p10_pp": -0.55,
+          "p90_pp": 0.75,
+          "mean_pp": -0.02
+        },
+        "baseline_net": {
+          "n": 1248,
+          "median_pp": -1.4,
+          "p10_pp": -4.6,
+          "p90_pp": -0.4,
+          "mean_pp": -2.71
+        },
+        "net_percentile": null,
+        "above_median": null,
+        "status": "insufficient_control"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1600786",
+        "outcome_id": "7980205",
+        "horizon_minutes": 15,
+        "episode_delta_pp": -0.5,
+        "episode_net_pp": -8.0,
+        "baseline_delta": {
+          "n": 2608,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": -0.01
+        },
+        "baseline_net": {
+          "n": 2608,
+          "median_pp": -1.8,
+          "p10_pp": -5.0,
+          "p90_pp": -0.4,
+          "mean_pp": -2.81
+        },
+        "net_percentile": 0.035,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1600786",
+        "outcome_id": "7980205",
+        "horizon_minutes": 30,
+        "episode_delta_pp": -0.5,
+        "episode_net_pp": -8.0,
+        "baseline_delta": {
+          "n": 2527,
+          "median_pp": 0.0,
+          "p10_pp": -1.0,
+          "p90_pp": 0.75,
+          "mean_pp": -0.02
+        },
+        "baseline_net": {
+          "n": 2527,
+          "median_pp": -1.8,
+          "p10_pp": -5.0,
+          "p90_pp": -0.4,
+          "mean_pp": -2.7
+        },
+        "net_percentile": 0.034,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1606113",
+        "outcome_id": "8003913",
+        "horizon_minutes": 15,
+        "episode_delta_pp": 1.5,
+        "episode_net_pp": -1.0,
+        "baseline_delta": {
+          "n": 2248,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": -0.06
+        },
+        "baseline_net": {
+          "n": 2248,
+          "median_pp": -1.8,
+          "p10_pp": -6.0,
+          "p90_pp": -0.3,
+          "mean_pp": -3.99
+        },
+        "net_percentile": 0.637,
+        "above_median": true,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1606113",
+        "outcome_id": "8003913",
+        "horizon_minutes": 30,
+        "episode_delta_pp": 1.0,
+        "episode_net_pp": -1.0,
+        "baseline_delta": {
+          "n": 2229,
+          "median_pp": 0.0,
+          "p10_pp": -1.0,
+          "p90_pp": 0.95,
+          "mean_pp": -0.1
+        },
+        "baseline_net": {
+          "n": 2229,
+          "median_pp": -1.7,
+          "p10_pp": -6.0,
+          "p90_pp": -0.3,
+          "mean_pp": -4.01
+        },
+        "net_percentile": 0.631,
+        "above_median": true,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1606114",
+        "outcome_id": "8003922",
+        "horizon_minutes": 15,
+        "episode_delta_pp": 1.5,
+        "episode_net_pp": -12.0,
+        "baseline_delta": {
+          "n": 1093,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": 0.01
+        },
+        "baseline_net": {
+          "n": 1093,
+          "median_pp": -2.0,
+          "p10_pp": -11.0,
+          "p90_pp": -0.3,
+          "mean_pp": -6.06
+        },
+        "net_percentile": 0.094,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1606114",
+        "outcome_id": "8003922",
+        "horizon_minutes": 30,
+        "episode_delta_pp": 0.5,
+        "episode_net_pp": -15.0,
+        "baseline_delta": {
+          "n": 1064,
+          "median_pp": 0.0,
+          "p10_pp": -1.12,
+          "p90_pp": 1.0,
+          "mean_pp": 0.02
+        },
+        "baseline_net": {
+          "n": 1064,
+          "median_pp": -2.0,
+          "p10_pp": -11.0,
+          "p90_pp": -0.3,
+          "mean_pp": -6.11
+        },
+        "net_percentile": 0.083,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1600785",
+        "outcome_id": "7980192",
+        "horizon_minutes": 15,
+        "episode_delta_pp": 0.0,
+        "episode_net_pp": -2.0,
+        "baseline_delta": {
+          "n": 2240,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": -0.06
+        },
+        "baseline_net": {
+          "n": 2240,
+          "median_pp": -2.0,
+          "p10_pp": -6.0,
+          "p90_pp": -0.3,
+          "mean_pp": -4.07
+        },
+        "net_percentile": 0.454,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1600785",
+        "outcome_id": "7980192",
+        "horizon_minutes": 30,
+        "episode_delta_pp": -3.0,
+        "episode_net_pp": -6.0,
+        "baseline_delta": {
+          "n": 2222,
+          "median_pp": 0.0,
+          "p10_pp": -1.0,
+          "p90_pp": 0.95,
+          "mean_pp": -0.1
+        },
+        "baseline_net": {
+          "n": 2222,
+          "median_pp": -1.9,
+          "p10_pp": -6.0,
+          "p90_pp": -0.3,
+          "mean_pp": -4.08
+        },
+        "net_percentile": 0.117,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1600784",
+        "outcome_id": "7980186",
+        "horizon_minutes": 15,
+        "episode_delta_pp": 20.0,
+        "episode_net_pp": 17.0,
+        "baseline_delta": {
+          "n": 2642,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": -0.01
+        },
+        "baseline_net": {
+          "n": 2642,
+          "median_pp": -1.8,
+          "p10_pp": -5.0,
+          "p90_pp": -0.4,
+          "mean_pp": -2.82
+        },
+        "net_percentile": 1.0,
+        "above_median": true,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1600784",
+        "outcome_id": "7980186",
+        "horizon_minutes": 30,
+        "episode_delta_pp": 20.5,
+        "episode_net_pp": 17.0,
+        "baseline_delta": {
+          "n": 2565,
+          "median_pp": 0.0,
+          "p10_pp": -1.0,
+          "p90_pp": 0.68,
+          "mean_pp": -0.03
+        },
+        "baseline_net": {
+          "n": 2565,
+          "median_pp": -1.8,
+          "p10_pp": -5.0,
+          "p90_pp": -0.4,
+          "mean_pp": -2.71
+        },
+        "net_percentile": 0.999,
+        "above_median": true,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E2",
+        "event_id": "polymarket:1600784",
+        "outcome_id": "7980186",
+        "horizon_minutes": 15,
+        "episode_delta_pp": 0.5,
+        "episode_net_pp": -4.0,
+        "baseline_delta": {
+          "n": 2642,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": -0.01
+        },
+        "baseline_net": {
+          "n": 2642,
+          "median_pp": -1.8,
+          "p10_pp": -5.0,
+          "p90_pp": -0.4,
+          "mean_pp": -2.82
+        },
+        "net_percentile": 0.238,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E2",
+        "event_id": "polymarket:1600784",
+        "outcome_id": "7980186",
+        "horizon_minutes": 30,
+        "episode_delta_pp": -3.5,
+        "episode_net_pp": -7.0,
+        "baseline_delta": {
+          "n": 2565,
+          "median_pp": 0.0,
+          "p10_pp": -1.0,
+          "p90_pp": 0.68,
+          "mean_pp": -0.03
+        },
+        "baseline_net": {
+          "n": 2565,
+          "median_pp": -1.8,
+          "p10_pp": -5.0,
+          "p90_pp": -0.4,
+          "mean_pp": -2.71
+        },
+        "net_percentile": 0.053,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E3",
+        "event_id": "polymarket:1600784",
+        "outcome_id": "7980186",
+        "horizon_minutes": 15,
+        "episode_delta_pp": 4.0,
+        "episode_net_pp": -10.0,
+        "baseline_delta": {
+          "n": 2280,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": -0.02
+        },
+        "baseline_net": {
+          "n": 2280,
+          "median_pp": -1.6,
+          "p10_pp": -4.5,
+          "p90_pp": -0.4,
+          "mean_pp": -2.49
+        },
+        "net_percentile": 0.024,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E3",
+        "event_id": "polymarket:1600784",
+        "outcome_id": "7980186",
+        "horizon_minutes": 30,
+        "episode_delta_pp": -17.0,
+        "episode_net_pp": -30.0,
+        "baseline_delta": {
+          "n": 2025,
+          "median_pp": 0.0,
+          "p10_pp": -1.0,
+          "p90_pp": 0.7,
+          "mean_pp": -0.07
+        },
+        "baseline_net": {
+          "n": 2025,
+          "median_pp": -1.6,
+          "p10_pp": -4.8,
+          "p90_pp": -0.3,
+          "mean_pp": -2.54
+        },
+        "net_percentile": 0.007,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E4",
+        "event_id": "polymarket:1600784",
+        "outcome_id": "7980186",
+        "horizon_minutes": 15,
+        "episode_delta_pp": -14.5,
+        "episode_net_pp": -19.0,
+        "baseline_delta": {
+          "n": 1531,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": -0.02
+        },
+        "baseline_net": {
+          "n": 1531,
+          "median_pp": -1.4,
+          "p10_pp": -4.0,
+          "p90_pp": -0.3,
+          "mean_pp": -2.66
+        },
+        "net_percentile": 0.022,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E4",
+        "event_id": "polymarket:1600784",
+        "outcome_id": "7980186",
+        "horizon_minutes": 30,
+        "episode_delta_pp": 12.0,
+        "episode_net_pp": 8.0,
+        "baseline_delta": {
+          "n": 1263,
+          "median_pp": 0.0,
+          "p10_pp": -0.6,
+          "p90_pp": 0.75,
+          "mean_pp": -0.01
+        },
+        "baseline_net": {
+          "n": 1263,
+          "median_pp": -1.4,
+          "p10_pp": -4.58,
+          "p90_pp": -0.3,
+          "mean_pp": -2.69
+        },
+        "net_percentile": 0.992,
+        "above_median": true,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E5",
+        "event_id": "polymarket:1600784",
+        "outcome_id": "7980186",
+        "horizon_minutes": 15,
+        "episode_delta_pp": 13.0,
+        "episode_net_pp": 10.0,
+        "baseline_delta": {
+          "n": 1531,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": -0.02
+        },
+        "baseline_net": {
+          "n": 1531,
+          "median_pp": -1.4,
+          "p10_pp": -4.0,
+          "p90_pp": -0.3,
+          "mean_pp": -2.66
+        },
+        "net_percentile": 0.996,
+        "above_median": true,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E5",
+        "event_id": "polymarket:1600784",
+        "outcome_id": "7980186",
+        "horizon_minutes": 30,
+        "episode_delta_pp": null,
+        "episode_net_pp": null,
+        "baseline_delta": {
+          "n": 1263,
+          "median_pp": 0.0,
+          "p10_pp": -0.6,
+          "p90_pp": 0.75,
+          "mean_pp": -0.01
+        },
+        "baseline_net": {
+          "n": 1263,
+          "median_pp": -1.4,
+          "p10_pp": -4.58,
+          "p90_pp": -0.3,
+          "mean_pp": -2.69
+        },
+        "net_percentile": null,
+        "above_median": null,
+        "status": "insufficient_control"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1600784",
+        "outcome_id": "7980185",
+        "horizon_minutes": 15,
+        "episode_delta_pp": -19.0,
+        "episode_net_pp": -22.0,
+        "baseline_delta": {
+          "n": 2642,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": -0.01
+        },
+        "baseline_net": {
+          "n": 2642,
+          "median_pp": -1.8,
+          "p10_pp": -5.0,
+          "p90_pp": -0.4,
+          "mean_pp": -2.82
+        },
+        "net_percentile": 0.012,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1600784",
+        "outcome_id": "7980185",
+        "horizon_minutes": 30,
+        "episode_delta_pp": -21.0,
+        "episode_net_pp": -26.0,
+        "baseline_delta": {
+          "n": 2565,
+          "median_pp": 0.0,
+          "p10_pp": -1.0,
+          "p90_pp": 0.68,
+          "mean_pp": -0.03
+        },
+        "baseline_net": {
+          "n": 2565,
+          "median_pp": -1.8,
+          "p10_pp": -5.0,
+          "p90_pp": -0.4,
+          "mean_pp": -2.71
+        },
+        "net_percentile": 0.009,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E2",
+        "event_id": "polymarket:1600784",
+        "outcome_id": "7980185",
+        "horizon_minutes": 15,
+        "episode_delta_pp": -2.0,
+        "episode_net_pp": -7.0,
+        "baseline_delta": {
+          "n": 2642,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": -0.01
+        },
+        "baseline_net": {
+          "n": 2642,
+          "median_pp": -1.8,
+          "p10_pp": -5.0,
+          "p90_pp": -0.4,
+          "mean_pp": -2.82
+        },
+        "net_percentile": 0.055,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E2",
+        "event_id": "polymarket:1600784",
+        "outcome_id": "7980185",
+        "horizon_minutes": 30,
+        "episode_delta_pp": 2.5,
+        "episode_net_pp": -1.0,
+        "baseline_delta": {
+          "n": 2565,
+          "median_pp": 0.0,
+          "p10_pp": -1.0,
+          "p90_pp": 0.68,
+          "mean_pp": -0.03
+        },
+        "baseline_net": {
+          "n": 2565,
+          "median_pp": -1.8,
+          "p10_pp": -5.0,
+          "p90_pp": -0.4,
+          "mean_pp": -2.71
+        },
+        "net_percentile": 0.708,
+        "above_median": true,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E3",
+        "event_id": "polymarket:1600784",
+        "outcome_id": "7980185",
+        "horizon_minutes": 15,
+        "episode_delta_pp": -1.0,
+        "episode_net_pp": -18.0,
+        "baseline_delta": {
+          "n": 2280,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": -0.02
+        },
+        "baseline_net": {
+          "n": 2280,
+          "median_pp": -1.6,
+          "p10_pp": -4.5,
+          "p90_pp": -0.4,
+          "mean_pp": -2.49
+        },
+        "net_percentile": 0.012,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E3",
+        "event_id": "polymarket:1600784",
+        "outcome_id": "7980185",
+        "horizon_minutes": 30,
+        "episode_delta_pp": 21.0,
+        "episode_net_pp": 4.0,
+        "baseline_delta": {
+          "n": 2025,
+          "median_pp": 0.0,
+          "p10_pp": -1.0,
+          "p90_pp": 0.7,
+          "mean_pp": -0.07
+        },
+        "baseline_net": {
+          "n": 2025,
+          "median_pp": -1.6,
+          "p10_pp": -4.8,
+          "p90_pp": -0.3,
+          "mean_pp": -2.54
+        },
+        "net_percentile": 0.995,
+        "above_median": true,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E4",
+        "event_id": "polymarket:1600784",
+        "outcome_id": "7980185",
+        "horizon_minutes": 15,
+        "episode_delta_pp": 14.0,
+        "episode_net_pp": 9.0,
+        "baseline_delta": {
+          "n": 1531,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": -0.02
+        },
+        "baseline_net": {
+          "n": 1531,
+          "median_pp": -1.4,
+          "p10_pp": -4.0,
+          "p90_pp": -0.3,
+          "mean_pp": -2.66
+        },
+        "net_percentile": 0.996,
+        "above_median": true,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E4",
+        "event_id": "polymarket:1600784",
+        "outcome_id": "7980185",
+        "horizon_minutes": 30,
+        "episode_delta_pp": -13.0,
+        "episode_net_pp": -18.0,
+        "baseline_delta": {
+          "n": 1263,
+          "median_pp": 0.0,
+          "p10_pp": -0.6,
+          "p90_pp": 0.75,
+          "mean_pp": -0.01
+        },
+        "baseline_net": {
+          "n": 1263,
+          "median_pp": -1.4,
+          "p10_pp": -4.58,
+          "p90_pp": -0.3,
+          "mean_pp": -2.69
+        },
+        "net_percentile": 0.027,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E5",
+        "event_id": "polymarket:1600784",
+        "outcome_id": "7980185",
+        "horizon_minutes": 15,
+        "episode_delta_pp": -13.5,
+        "episode_net_pp": -17.0,
+        "baseline_delta": {
+          "n": 1531,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": -0.02
+        },
+        "baseline_net": {
+          "n": 1531,
+          "median_pp": -1.4,
+          "p10_pp": -4.0,
+          "p90_pp": -0.3,
+          "mean_pp": -2.66
+        },
+        "net_percentile": 0.024,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E5",
+        "event_id": "polymarket:1600784",
+        "outcome_id": "7980185",
+        "horizon_minutes": 30,
+        "episode_delta_pp": null,
+        "episode_net_pp": null,
+        "baseline_delta": {
+          "n": 1263,
+          "median_pp": 0.0,
+          "p10_pp": -0.6,
+          "p90_pp": 0.75,
+          "mean_pp": -0.01
+        },
+        "baseline_net": {
+          "n": 1263,
+          "median_pp": -1.4,
+          "p10_pp": -4.58,
+          "p90_pp": -0.3,
+          "mean_pp": -2.69
+        },
+        "net_percentile": null,
+        "above_median": null,
+        "status": "insufficient_control"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1606582",
+        "outcome_id": "8005954",
+        "horizon_minutes": 15,
+        "episode_delta_pp": -2.0,
+        "episode_net_pp": -10.0,
+        "baseline_delta": {
+          "n": 1546,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": -0.02
+        },
+        "baseline_net": {
+          "n": 1546,
+          "median_pp": -1.4,
+          "p10_pp": -4.0,
+          "p90_pp": -0.3,
+          "mean_pp": -2.34
+        },
+        "net_percentile": 0.028,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1606582",
+        "outcome_id": "8005954",
+        "horizon_minutes": 30,
+        "episode_delta_pp": -1.0,
+        "episode_net_pp": -8.0,
+        "baseline_delta": {
+          "n": 1269,
+          "median_pp": 0.0,
+          "p10_pp": -0.6,
+          "p90_pp": 0.75,
+          "mean_pp": -0.03
+        },
+        "baseline_net": {
+          "n": 1269,
+          "median_pp": -1.3,
+          "p10_pp": -4.0,
+          "p90_pp": -0.3,
+          "mean_pp": -2.29
+        },
+        "net_percentile": 0.03,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1606582",
+        "outcome_id": "8005952",
+        "horizon_minutes": 15,
+        "episode_delta_pp": 1.0,
+        "episode_net_pp": -8.0,
+        "baseline_delta": {
+          "n": 2187,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": -0.05
+        },
+        "baseline_net": {
+          "n": 2187,
+          "median_pp": -1.8,
+          "p10_pp": -6.0,
+          "p90_pp": -0.3,
+          "mean_pp": -3.81
+        },
+        "net_percentile": 0.057,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1606582",
+        "outcome_id": "8005952",
+        "horizon_minutes": 30,
+        "episode_delta_pp": -2.5,
+        "episode_net_pp": -11.0,
+        "baseline_delta": {
+          "n": 2168,
+          "median_pp": 0.0,
+          "p10_pp": -1.0,
+          "p90_pp": 0.92,
+          "mean_pp": -0.08
+        },
+        "baseline_net": {
+          "n": 2168,
+          "median_pp": -1.7,
+          "p10_pp": -6.0,
+          "p90_pp": -0.3,
+          "mean_pp": -3.82
+        },
+        "net_percentile": 0.049,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1610911",
+        "outcome_id": "8021341",
+        "horizon_minutes": 15,
+        "episode_delta_pp": -2.5,
+        "episode_net_pp": -24.0,
+        "baseline_delta": {
+          "n": 1021,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": -0.03
+        },
+        "baseline_net": {
+          "n": 1021,
+          "median_pp": -1.9,
+          "p10_pp": -7.0,
+          "p90_pp": -0.4,
+          "mean_pp": -3.35
+        },
+        "net_percentile": 0.017,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1610911",
+        "outcome_id": "8021341",
+        "horizon_minutes": 30,
+        "episode_delta_pp": -3.5,
+        "episode_net_pp": -26.0,
+        "baseline_delta": {
+          "n": 804,
+          "median_pp": 0.0,
+          "p10_pp": -1.48,
+          "p90_pp": 0.64,
+          "mean_pp": -0.14
+        },
+        "baseline_net": {
+          "n": 804,
+          "median_pp": -1.5,
+          "p10_pp": -6.47,
+          "p90_pp": -0.4,
+          "mean_pp": -3.18
+        },
+        "net_percentile": 0.004,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1610913",
+        "outcome_id": "8021362",
+        "horizon_minutes": 15,
+        "episode_delta_pp": 5.5,
+        "episode_net_pp": -5.0,
+        "baseline_delta": {
+          "n": 692,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": 0.01
+        },
+        "baseline_net": {
+          "n": 692,
+          "median_pp": -2.0,
+          "p10_pp": -6.0,
+          "p90_pp": -0.2,
+          "mean_pp": -3.06
+        },
+        "net_percentile": 0.185,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1610913",
+        "outcome_id": "8021362",
+        "horizon_minutes": 30,
+        "episode_delta_pp": 7.0,
+        "episode_net_pp": -2.0,
+        "baseline_delta": {
+          "n": 454,
+          "median_pp": 0.0,
+          "p10_pp": -0.79,
+          "p90_pp": 0.89,
+          "mean_pp": 0.0
+        },
+        "baseline_net": {
+          "n": 454,
+          "median_pp": -2.0,
+          "p10_pp": -6.0,
+          "p90_pp": -0.2,
+          "mean_pp": -2.82
+        },
+        "net_percentile": 0.482,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1610914",
+        "outcome_id": "8021374",
+        "horizon_minutes": 15,
+        "episode_delta_pp": 0.0,
+        "episode_net_pp": -6.0,
+        "baseline_delta": {
+          "n": 1018,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": -0.04
+        },
+        "baseline_net": {
+          "n": 1018,
+          "median_pp": -1.9,
+          "p10_pp": -7.0,
+          "p90_pp": -0.4,
+          "mean_pp": -3.47
+        },
+        "net_percentile": 0.15,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1610914",
+        "outcome_id": "8021374",
+        "horizon_minutes": 30,
+        "episode_delta_pp": 0.0,
+        "episode_net_pp": -6.0,
+        "baseline_delta": {
+          "n": 809,
+          "median_pp": 0.0,
+          "p10_pp": -1.46,
+          "p90_pp": 0.6,
+          "mean_pp": -0.11
+        },
+        "baseline_net": {
+          "n": 809,
+          "median_pp": -1.6,
+          "p10_pp": -6.54,
+          "p90_pp": -0.4,
+          "mean_pp": -3.31
+        },
+        "net_percentile": 0.147,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1610916",
+        "outcome_id": "8021396",
+        "horizon_minutes": 15,
+        "episode_delta_pp": 12.0,
+        "episode_net_pp": -3.0,
+        "baseline_delta": {
+          "n": 1033,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": -0.01
+        },
+        "baseline_net": {
+          "n": 1033,
+          "median_pp": -2.0,
+          "p10_pp": -7.0,
+          "p90_pp": -0.4,
+          "mean_pp": -3.26
+        },
+        "net_percentile": 0.394,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1610916",
+        "outcome_id": "8021396",
+        "horizon_minutes": 30,
+        "episode_delta_pp": null,
+        "episode_net_pp": null,
+        "baseline_delta": {
+          "n": 809,
+          "median_pp": 0.0,
+          "p10_pp": -1.5,
+          "p90_pp": 0.86,
+          "mean_pp": -0.08
+        },
+        "baseline_net": {
+          "n": 809,
+          "median_pp": -1.5,
+          "p10_pp": -6.54,
+          "p90_pp": -0.4,
+          "mean_pp": -3.01
+        },
+        "net_percentile": null,
+        "above_median": null,
+        "status": "insufficient_control"
+      },
+      {
+        "episode_id": "E2",
+        "event_id": "polymarket:1610916",
+        "outcome_id": "8021396",
+        "horizon_minutes": 15,
+        "episode_delta_pp": 0.0,
+        "episode_net_pp": -21.0,
+        "baseline_delta": {
+          "n": 725,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": -0.02
+        },
+        "baseline_net": {
+          "n": 725,
+          "median_pp": -2.1,
+          "p10_pp": -6.16,
+          "p90_pp": -0.3,
+          "mean_pp": -3.36
+        },
+        "net_percentile": 0.008,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E2",
+        "event_id": "polymarket:1610916",
+        "outcome_id": "8021396",
+        "horizon_minutes": 30,
+        "episode_delta_pp": null,
+        "episode_net_pp": null,
+        "baseline_delta": {
+          "n": 487,
+          "median_pp": 0.0,
+          "p10_pp": -0.82,
+          "p90_pp": 1.0,
+          "mean_pp": 0.03
+        },
+        "baseline_net": {
+          "n": 487,
+          "median_pp": -2.1,
+          "p10_pp": -6.04,
+          "p90_pp": -0.2,
+          "mean_pp": -3.22
+        },
+        "net_percentile": null,
+        "above_median": null,
+        "status": "insufficient_control"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1611322",
+        "outcome_id": "8021938",
+        "horizon_minutes": 15,
+        "episode_delta_pp": 2.0,
+        "episode_net_pp": -6.0,
+        "baseline_delta": {
+          "n": 2277,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": -0.02
+        },
+        "baseline_net": {
+          "n": 2277,
+          "median_pp": -1.8,
+          "p10_pp": -5.0,
+          "p90_pp": -0.3,
+          "mean_pp": -3.28
+        },
+        "net_percentile": 0.092,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1611322",
+        "outcome_id": "8021938",
+        "horizon_minutes": 30,
+        "episode_delta_pp": 0.5,
+        "episode_net_pp": -9.0,
+        "baseline_delta": {
+          "n": 2258,
+          "median_pp": 0.0,
+          "p10_pp": -1.0,
+          "p90_pp": 1.0,
+          "mean_pp": -0.03
+        },
+        "baseline_net": {
+          "n": 2258,
+          "median_pp": -1.7,
+          "p10_pp": -6.0,
+          "p90_pp": -0.3,
+          "mean_pp": -3.27
+        },
+        "net_percentile": 0.044,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1595649",
+        "outcome_id": "7960025",
+        "horizon_minutes": 15,
+        "episode_delta_pp": 0.0,
+        "episode_net_pp": -2.0,
+        "baseline_delta": {
+          "n": 1057,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": 0.03
+        },
+        "baseline_net": {
+          "n": 1057,
+          "median_pp": -1.6,
+          "p10_pp": -4.0,
+          "p90_pp": -0.4,
+          "mean_pp": -1.99
+        },
+        "net_percentile": 0.352,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1595649",
+        "outcome_id": "7960025",
+        "horizon_minutes": 30,
+        "episode_delta_pp": 1.5,
+        "episode_net_pp": 0.0,
+        "baseline_delta": {
+          "n": 777,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": 0.12
+        },
+        "baseline_net": {
+          "n": 777,
+          "median_pp": -1.7,
+          "p10_pp": -4.0,
+          "p90_pp": -0.4,
+          "mean_pp": -1.95
+        },
+        "net_percentile": 0.981,
+        "above_median": true,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1595663",
+        "outcome_id": "7960116",
+        "horizon_minutes": 15,
+        "episode_delta_pp": -11.5,
+        "episode_net_pp": -31.0,
+        "baseline_delta": {
+          "n": 1112,
+          "median_pp": 0.0,
+          "p10_pp": -0.4,
+          "p90_pp": 0.4,
+          "mean_pp": -0.01
+        },
+        "baseline_net": {
+          "n": 1112,
+          "median_pp": -1.6,
+          "p10_pp": -4.0,
+          "p90_pp": -0.3,
+          "mean_pp": -2.42
+        },
+        "net_percentile": 0.008,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1595663",
+        "outcome_id": "7960116",
+        "horizon_minutes": 30,
+        "episode_delta_pp": -15.5,
+        "episode_net_pp": -22.0,
+        "baseline_delta": {
+          "n": 1014,
+          "median_pp": 0.0,
+          "p10_pp": -0.55,
+          "p90_pp": 0.5,
+          "mean_pp": -0.01
+        },
+        "baseline_net": {
+          "n": 1014,
+          "median_pp": -1.6,
+          "p10_pp": -4.0,
+          "p90_pp": -0.3,
+          "mean_pp": -2.11
+        },
+        "net_percentile": 0.006,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E2",
+        "event_id": "polymarket:1595663",
+        "outcome_id": "7960116",
+        "horizon_minutes": 15,
+        "episode_delta_pp": -4.5,
+        "episode_net_pp": -25.0,
+        "baseline_delta": {
+          "n": 1112,
+          "median_pp": 0.0,
+          "p10_pp": -0.4,
+          "p90_pp": 0.4,
+          "mean_pp": -0.01
+        },
+        "baseline_net": {
+          "n": 1112,
+          "median_pp": -1.6,
+          "p10_pp": -4.0,
+          "p90_pp": -0.3,
+          "mean_pp": -2.42
+        },
+        "net_percentile": 0.01,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E2",
+        "event_id": "polymarket:1595663",
+        "outcome_id": "7960116",
+        "horizon_minutes": 30,
+        "episode_delta_pp": -2.5,
+        "episode_net_pp": -23.0,
+        "baseline_delta": {
+          "n": 1014,
+          "median_pp": 0.0,
+          "p10_pp": -0.55,
+          "p90_pp": 0.5,
+          "mean_pp": -0.01
+        },
+        "baseline_net": {
+          "n": 1014,
+          "median_pp": -1.6,
+          "p10_pp": -4.0,
+          "p90_pp": -0.3,
+          "mean_pp": -2.11
+        },
+        "net_percentile": 0.006,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E3",
+        "event_id": "polymarket:1595663",
+        "outcome_id": "7960116",
+        "horizon_minutes": 15,
+        "episode_delta_pp": 0.0,
+        "episode_net_pp": -2.0,
+        "baseline_delta": {
+          "n": 1053,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": 0.02
+        },
+        "baseline_net": {
+          "n": 1053,
+          "median_pp": -1.6,
+          "p10_pp": -4.0,
+          "p90_pp": -0.3,
+          "mean_pp": -1.98
+        },
+        "net_percentile": 0.351,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E3",
+        "event_id": "polymarket:1595663",
+        "outcome_id": "7960116",
+        "horizon_minutes": 30,
+        "episode_delta_pp": null,
+        "episode_net_pp": null,
+        "baseline_delta": {
+          "n": 789,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.51,
+          "mean_pp": 0.12
+        },
+        "baseline_net": {
+          "n": 789,
+          "median_pp": -1.7,
+          "p10_pp": -4.0,
+          "p90_pp": -0.3,
+          "mean_pp": -1.93
+        },
+        "net_percentile": null,
+        "above_median": null,
+        "status": "insufficient_control"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1595663",
+        "outcome_id": "7960115",
+        "horizon_minutes": 15,
+        "episode_delta_pp": 11.5,
+        "episode_net_pp": -1.0,
+        "baseline_delta": {
+          "n": 1112,
+          "median_pp": 0.0,
+          "p10_pp": -0.4,
+          "p90_pp": 0.4,
+          "mean_pp": -0.01
+        },
+        "baseline_net": {
+          "n": 1112,
+          "median_pp": -1.6,
+          "p10_pp": -4.0,
+          "p90_pp": -0.3,
+          "mean_pp": -2.42
+        },
+        "net_percentile": 0.674,
+        "above_median": true,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1595663",
+        "outcome_id": "7960115",
+        "horizon_minutes": 30,
+        "episode_delta_pp": 17.0,
+        "episode_net_pp": 13.0,
+        "baseline_delta": {
+          "n": 1014,
+          "median_pp": 0.0,
+          "p10_pp": -0.55,
+          "p90_pp": 0.5,
+          "mean_pp": -0.01
+        },
+        "baseline_net": {
+          "n": 1014,
+          "median_pp": -1.6,
+          "p10_pp": -4.0,
+          "p90_pp": -0.3,
+          "mean_pp": -2.11
+        },
+        "net_percentile": 1.0,
+        "above_median": true,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E2",
+        "event_id": "polymarket:1595663",
+        "outcome_id": "7960115",
+        "horizon_minutes": 15,
+        "episode_delta_pp": 7.5,
+        "episode_net_pp": -7.0,
+        "baseline_delta": {
+          "n": 1112,
+          "median_pp": 0.0,
+          "p10_pp": -0.4,
+          "p90_pp": 0.4,
+          "mean_pp": -0.01
+        },
+        "baseline_net": {
+          "n": 1112,
+          "median_pp": -1.6,
+          "p10_pp": -4.0,
+          "p90_pp": -0.3,
+          "mean_pp": -2.42
+        },
+        "net_percentile": 0.034,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E2",
+        "event_id": "polymarket:1595663",
+        "outcome_id": "7960115",
+        "horizon_minutes": 30,
+        "episode_delta_pp": 6.0,
+        "episode_net_pp": -8.0,
+        "baseline_delta": {
+          "n": 1014,
+          "median_pp": 0.0,
+          "p10_pp": -0.55,
+          "p90_pp": 0.5,
+          "mean_pp": -0.01
+        },
+        "baseline_net": {
+          "n": 1014,
+          "median_pp": -1.6,
+          "p10_pp": -4.0,
+          "p90_pp": -0.3,
+          "mean_pp": -2.11
+        },
+        "net_percentile": 0.021,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E3",
+        "event_id": "polymarket:1595663",
+        "outcome_id": "7960115",
+        "horizon_minutes": 15,
+        "episode_delta_pp": 0.0,
+        "episode_net_pp": -4.0,
+        "baseline_delta": {
+          "n": 1053,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": 0.02
+        },
+        "baseline_net": {
+          "n": 1053,
+          "median_pp": -1.6,
+          "p10_pp": -4.0,
+          "p90_pp": -0.3,
+          "mean_pp": -1.98
+        },
+        "net_percentile": 0.073,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E3",
+        "event_id": "polymarket:1595663",
+        "outcome_id": "7960115",
+        "horizon_minutes": 30,
+        "episode_delta_pp": null,
+        "episode_net_pp": null,
+        "baseline_delta": {
+          "n": 789,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.51,
+          "mean_pp": 0.12
+        },
+        "baseline_net": {
+          "n": 789,
+          "median_pp": -1.7,
+          "p10_pp": -4.0,
+          "p90_pp": -0.3,
+          "mean_pp": -1.93
+        },
+        "net_percentile": null,
+        "above_median": null,
+        "status": "insufficient_control"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1595661",
+        "outcome_id": "7960094",
+        "horizon_minutes": 15,
+        "episode_delta_pp": -3.5,
+        "episode_net_pp": -17.0,
+        "baseline_delta": {
+          "n": 1048,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": 0.01
+        },
+        "baseline_net": {
+          "n": 1048,
+          "median_pp": -1.5,
+          "p10_pp": -4.0,
+          "p90_pp": -0.3,
+          "mean_pp": -1.86
+        },
+        "net_percentile": 0.003,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1595661",
+        "outcome_id": "7960094",
+        "horizon_minutes": 30,
+        "episode_delta_pp": 19.5,
+        "episode_net_pp": 8.0,
+        "baseline_delta": {
+          "n": 773,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": 0.03
+        },
+        "baseline_net": {
+          "n": 773,
+          "median_pp": -1.7,
+          "p10_pp": -4.0,
+          "p90_pp": -0.3,
+          "mean_pp": -1.87
+        },
+        "net_percentile": 0.996,
+        "above_median": true,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E2",
+        "event_id": "polymarket:1595661",
+        "outcome_id": "7960094",
+        "horizon_minutes": 15,
+        "episode_delta_pp": 12.0,
+        "episode_net_pp": -8.0,
+        "baseline_delta": {
+          "n": 1048,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": 0.01
+        },
+        "baseline_net": {
+          "n": 1048,
+          "median_pp": -1.5,
+          "p10_pp": -4.0,
+          "p90_pp": -0.3,
+          "mean_pp": -1.86
+        },
+        "net_percentile": 0.006,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E2",
+        "event_id": "polymarket:1595661",
+        "outcome_id": "7960094",
+        "horizon_minutes": 30,
+        "episode_delta_pp": 11.5,
+        "episode_net_pp": -8.0,
+        "baseline_delta": {
+          "n": 773,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": 0.03
+        },
+        "baseline_net": {
+          "n": 773,
+          "median_pp": -1.7,
+          "p10_pp": -4.0,
+          "p90_pp": -0.3,
+          "mean_pp": -1.87
+        },
+        "net_percentile": 0.006,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1595661",
+        "outcome_id": "7960093",
+        "horizon_minutes": 15,
+        "episode_delta_pp": 0.0,
+        "episode_net_pp": -12.0,
+        "baseline_delta": {
+          "n": 1048,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": 0.01
+        },
+        "baseline_net": {
+          "n": 1048,
+          "median_pp": -1.5,
+          "p10_pp": -4.0,
+          "p90_pp": -0.3,
+          "mean_pp": -1.86
+        },
+        "net_percentile": 0.004,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1595661",
+        "outcome_id": "7960093",
+        "horizon_minutes": 30,
+        "episode_delta_pp": null,
+        "episode_net_pp": null,
+        "baseline_delta": {
+          "n": 773,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": 0.03
+        },
+        "baseline_net": {
+          "n": 773,
+          "median_pp": -1.7,
+          "p10_pp": -4.0,
+          "p90_pp": -0.3,
+          "mean_pp": -1.87
+        },
+        "net_percentile": null,
+        "above_median": null,
+        "status": "insufficient_control"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1596117",
+        "outcome_id": "7961129",
+        "horizon_minutes": 15,
+        "episode_delta_pp": 1.5,
+        "episode_net_pp": -1.0,
+        "baseline_delta": {
+          "n": 1541,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": -0.02
+        },
+        "baseline_net": {
+          "n": 1541,
+          "median_pp": -1.4,
+          "p10_pp": -4.0,
+          "p90_pp": -0.3,
+          "mean_pp": -2.66
+        },
+        "net_percentile": 0.616,
+        "above_median": true,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1596117",
+        "outcome_id": "7961129",
+        "horizon_minutes": 30,
+        "episode_delta_pp": null,
+        "episode_net_pp": null,
+        "baseline_delta": {
+          "n": 1288,
+          "median_pp": 0.0,
+          "p10_pp": -0.6,
+          "p90_pp": 0.75,
+          "mean_pp": -0.02
+        },
+        "baseline_net": {
+          "n": 1288,
+          "median_pp": -1.4,
+          "p10_pp": -4.6,
+          "p90_pp": -0.3,
+          "mean_pp": -2.68
+        },
+        "net_percentile": null,
+        "above_median": null,
+        "status": "insufficient_control"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1596117",
+        "outcome_id": "7961128",
+        "horizon_minutes": 15,
+        "episode_delta_pp": 0.5,
+        "episode_net_pp": -4.0,
+        "baseline_delta": {
+          "n": 1541,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": -0.02
+        },
+        "baseline_net": {
+          "n": 1541,
+          "median_pp": -1.4,
+          "p10_pp": -4.0,
+          "p90_pp": -0.3,
+          "mean_pp": -2.66
+        },
+        "net_percentile": 0.167,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1596117",
+        "outcome_id": "7961128",
+        "horizon_minutes": 30,
+        "episode_delta_pp": null,
+        "episode_net_pp": null,
+        "baseline_delta": {
+          "n": 1288,
+          "median_pp": 0.0,
+          "p10_pp": -0.6,
+          "p90_pp": 0.75,
+          "mean_pp": -0.02
+        },
+        "baseline_net": {
+          "n": 1288,
+          "median_pp": -1.4,
+          "p10_pp": -4.6,
+          "p90_pp": -0.3,
+          "mean_pp": -2.68
+        },
+        "net_percentile": null,
+        "above_median": null,
+        "status": "insufficient_control"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1596118",
+        "outcome_id": "7961138",
+        "horizon_minutes": 15,
+        "episode_delta_pp": 7.5,
+        "episode_net_pp": -14.0,
+        "baseline_delta": {
+          "n": 1549,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": -0.02
+        },
+        "baseline_net": {
+          "n": 1549,
+          "median_pp": -1.4,
+          "p10_pp": -4.0,
+          "p90_pp": -0.3,
+          "mean_pp": -2.49
+        },
+        "net_percentile": 0.024,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1596118",
+        "outcome_id": "7961138",
+        "horizon_minutes": 30,
+        "episode_delta_pp": -0.5,
+        "episode_net_pp": -22.0,
+        "baseline_delta": {
+          "n": 1274,
+          "median_pp": 0.0,
+          "p10_pp": -0.6,
+          "p90_pp": 0.74,
+          "mean_pp": -0.01
+        },
+        "baseline_net": {
+          "n": 1274,
+          "median_pp": -1.4,
+          "p10_pp": -4.2,
+          "p90_pp": -0.3,
+          "mean_pp": -2.46
+        },
+        "net_percentile": 0.017,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E2",
+        "event_id": "polymarket:1596118",
+        "outcome_id": "7961138",
+        "horizon_minutes": 15,
+        "episode_delta_pp": 4.0,
+        "episode_net_pp": -19.0,
+        "baseline_delta": {
+          "n": 1118,
+          "median_pp": 0.0,
+          "p10_pp": -0.45,
+          "p90_pp": 0.45,
+          "mean_pp": -0.01
+        },
+        "baseline_net": {
+          "n": 1118,
+          "median_pp": -1.6,
+          "p10_pp": -4.0,
+          "p90_pp": -0.3,
+          "mean_pp": -2.3
+        },
+        "net_percentile": 0.008,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E2",
+        "event_id": "polymarket:1596118",
+        "outcome_id": "7961138",
+        "horizon_minutes": 30,
+        "episode_delta_pp": -10.5,
+        "episode_net_pp": -27.0,
+        "baseline_delta": {
+          "n": 1034,
+          "median_pp": 0.0,
+          "p10_pp": -0.6,
+          "p90_pp": 0.5,
+          "mean_pp": 0.0
+        },
+        "baseline_net": {
+          "n": 1034,
+          "median_pp": -1.6,
+          "p10_pp": -4.0,
+          "p90_pp": -0.23,
+          "mean_pp": -2.08
+        },
+        "net_percentile": 0.003,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E3",
+        "event_id": "polymarket:1596118",
+        "outcome_id": "7961138",
+        "horizon_minutes": 15,
+        "episode_delta_pp": -14.5,
+        "episode_net_pp": -34.0,
+        "baseline_delta": {
+          "n": 1118,
+          "median_pp": 0.0,
+          "p10_pp": -0.45,
+          "p90_pp": 0.45,
+          "mean_pp": -0.01
+        },
+        "baseline_net": {
+          "n": 1118,
+          "median_pp": -1.6,
+          "p10_pp": -4.0,
+          "p90_pp": -0.3,
+          "mean_pp": -2.3
+        },
+        "net_percentile": 0.006,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E3",
+        "event_id": "polymarket:1596118",
+        "outcome_id": "7961138",
+        "horizon_minutes": 30,
+        "episode_delta_pp": null,
+        "episode_net_pp": null,
+        "baseline_delta": {
+          "n": 1034,
+          "median_pp": 0.0,
+          "p10_pp": -0.6,
+          "p90_pp": 0.5,
+          "mean_pp": 0.0
+        },
+        "baseline_net": {
+          "n": 1034,
+          "median_pp": -1.6,
+          "p10_pp": -4.0,
+          "p90_pp": -0.23,
+          "mean_pp": -2.08
+        },
+        "net_percentile": null,
+        "above_median": null,
+        "status": "insufficient_control"
+      },
+      {
+        "episode_id": "E4",
+        "event_id": "polymarket:1596118",
+        "outcome_id": "7961138",
+        "horizon_minutes": 15,
+        "episode_delta_pp": 0.0,
+        "episode_net_pp": -13.0,
+        "baseline_delta": {
+          "n": 1118,
+          "median_pp": 0.0,
+          "p10_pp": -0.45,
+          "p90_pp": 0.45,
+          "mean_pp": -0.01
+        },
+        "baseline_net": {
+          "n": 1118,
+          "median_pp": -1.6,
+          "p10_pp": -4.0,
+          "p90_pp": -0.3,
+          "mean_pp": -2.3
+        },
+        "net_percentile": 0.012,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E4",
+        "event_id": "polymarket:1596118",
+        "outcome_id": "7961138",
+        "horizon_minutes": 30,
+        "episode_delta_pp": null,
+        "episode_net_pp": null,
+        "baseline_delta": {
+          "n": 1034,
+          "median_pp": 0.0,
+          "p10_pp": -0.6,
+          "p90_pp": 0.5,
+          "mean_pp": 0.0
+        },
+        "baseline_net": {
+          "n": 1034,
+          "median_pp": -1.6,
+          "p10_pp": -4.0,
+          "p90_pp": -0.23,
+          "mean_pp": -2.08
+        },
+        "net_percentile": null,
+        "above_median": null,
+        "status": "insufficient_control"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1596118",
+        "outcome_id": "7961137",
+        "horizon_minutes": 15,
+        "episode_delta_pp": -32.0,
+        "episode_net_pp": -50.0,
+        "baseline_delta": {
+          "n": 1549,
+          "median_pp": 0.0,
+          "p10_pp": -0.5,
+          "p90_pp": 0.5,
+          "mean_pp": -0.02
+        },
+        "baseline_net": {
+          "n": 1549,
+          "median_pp": -1.4,
+          "p10_pp": -4.0,
+          "p90_pp": -0.3,
+          "mean_pp": -2.49
+        },
+        "net_percentile": 0.0,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E1",
+        "event_id": "polymarket:1596118",
+        "outcome_id": "7961137",
+        "horizon_minutes": 30,
+        "episode_delta_pp": -27.5,
+        "episode_net_pp": -49.0,
+        "baseline_delta": {
+          "n": 1274,
+          "median_pp": 0.0,
+          "p10_pp": -0.6,
+          "p90_pp": 0.74,
+          "mean_pp": -0.01
+        },
+        "baseline_net": {
+          "n": 1274,
+          "median_pp": -1.4,
+          "p10_pp": -4.2,
+          "p90_pp": -0.3,
+          "mean_pp": -2.46
+        },
+        "net_percentile": 0.0,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E2",
+        "event_id": "polymarket:1596118",
+        "outcome_id": "7961137",
+        "horizon_minutes": 15,
+        "episode_delta_pp": -3.5,
+        "episode_net_pp": -28.0,
+        "baseline_delta": {
+          "n": 1118,
+          "median_pp": 0.0,
+          "p10_pp": -0.45,
+          "p90_pp": 0.45,
+          "mean_pp": -0.01
+        },
+        "baseline_net": {
+          "n": 1118,
+          "median_pp": -1.6,
+          "p10_pp": -4.0,
+          "p90_pp": -0.3,
+          "mean_pp": -2.3
+        },
+        "net_percentile": 0.007,
+        "above_median": false,
+        "status": "reported"
+      },
+      {
+        "episode_id": "E2",
+        "event_id": "polymarket:1596118",
+        "outcome_id": "7961137",
+        "horizon_minutes": 30,
+        "episode_delta_pp": 6.0,
+        "episode_net_pp": -4.0,
+        "baseline_delta": {
+          "n": 1034,
+          "median_pp": 0.0,
+          "p10_pp": -0.6,
+          "p90_pp": 0.5,
+          "mean_pp": 0.0
+        },
+        "baseline_net": {
+          "n": 1034,
+          "median_pp": -1.6,
+          "p10_pp": -4.0,
+          "p90_pp": -0.23,
+          "mean_pp": -2.08
+        },
+        "net_percentile": 0.088,
+        "above_median": false,
+        "status": "reported"
+      }
+    ],
+    "summary": {
+      "n_markets": 24,
+      "n_episodes": 52,
+      "n_horizon_pairs": 104,
+      "n_pairs_with_control": 91,
+      "baseline_n_median_15": 1536.0,
+      "baseline_n_median_30": 1266.0,
+      "share_above_median": 0.264,
+      "median_net_percentile": 0.049,
+      "median_episode_net_pp": -8.0,
+      "verdict": "no_stable_advantage"
+    }
+  },
+  "breakdown": [
+    {
+      "group_by": "station",
+      "group": "KATL",
+      "n_markets": 2,
+      "n_episodes": 3,
+      "n_horizon_pairs": 6,
+      "n_pairs_with_control": 5,
+      "share_above_median": 0.2,
+      "median_net_percentile": 0.006,
+      "median_episode_net_pp": -8.0,
+      "verdict": "no_stable_advantage"
+    },
+    {
+      "group_by": "station",
+      "group": "KAUS",
+      "n_markets": 1,
+      "n_episodes": 1,
+      "n_horizon_pairs": 2,
+      "n_pairs_with_control": 2,
+      "share_above_median": 0.0,
+      "median_net_percentile": 0.034,
+      "median_episode_net_pp": -8.0,
+      "verdict": "no_stable_advantage"
+    },
+    {
+      "group_by": "station",
+      "group": "KDAL",
+      "n_markets": 2,
+      "n_episodes": 2,
+      "n_horizon_pairs": 4,
+      "n_pairs_with_control": 4,
+      "share_above_median": 0.0,
+      "median_net_percentile": 0.05,
+      "median_episode_net_pp": -19.5,
+      "verdict": "no_stable_advantage"
+    },
+    {
+      "group_by": "station",
+      "group": "KDEN",
+      "n_markets": 5,
+      "n_episodes": 9,
+      "n_horizon_pairs": 18,
+      "n_pairs_with_control": 16,
+      "share_above_median": 0.0,
+      "median_net_percentile": 0.021,
+      "median_episode_net_pp": -13.5,
+      "verdict": "no_stable_advantage"
+    },
+    {
+      "group_by": "station",
+      "group": "KHOU",
+      "n_markets": 1,
+      "n_episodes": 2,
+      "n_horizon_pairs": 4,
+      "n_pairs_with_control": 2,
+      "share_above_median": 0.0,
+      "median_net_percentile": 0.201,
+      "median_episode_net_pp": -12.0,
+      "verdict": "no_stable_advantage"
+    },
+    {
+      "group_by": "station",
+      "group": "KLGA",
+      "n_markets": 4,
+      "n_episodes": 14,
+      "n_horizon_pairs": 28,
+      "n_pairs_with_control": 26,
+      "share_above_median": 0.5,
+      "median_net_percentile": 0.491,
+      "median_episode_net_pp": -1.5,
+      "verdict": "no_stable_advantage"
+    },
+    {
+      "group_by": "station",
+      "group": "KMIA",
+      "n_markets": 3,
+      "n_episodes": 11,
+      "n_horizon_pairs": 22,
+      "n_pairs_with_control": 20,
+      "share_above_median": 0.35,
+      "median_net_percentile": 0.12,
+      "median_episode_net_pp": -6.0,
+      "verdict": "no_stable_advantage"
+    },
+    {
+      "group_by": "station",
+      "group": "KORD",
+      "n_markets": 4,
+      "n_episodes": 8,
+      "n_horizon_pairs": 16,
+      "n_pairs_with_control": 14,
+      "share_above_median": 0.143,
+      "median_net_percentile": 0.095,
+      "median_episode_net_pp": -6.0,
+      "verdict": "no_stable_advantage"
+    },
+    {
+      "group_by": "station",
+      "group": "KSEA",
+      "n_markets": 2,
+      "n_episodes": 2,
+      "n_horizon_pairs": 4,
+      "n_pairs_with_control": 2,
+      "share_above_median": 0.5,
+      "median_net_percentile": 0.392,
+      "median_episode_net_pp": -2.5,
+      "verdict": "no_stable_advantage"
+    },
+    {
+      "group_by": "date",
+      "group": "2026-12-23",
+      "n_markets": 9,
+      "n_episodes": 18,
+      "n_horizon_pairs": 36,
+      "n_pairs_with_control": 29,
+      "share_above_median": 0.172,
+      "median_net_percentile": 0.012,
+      "median_episode_net_pp": -12.0,
+      "verdict": "no_stable_advantage"
+    },
+    {
+      "group_by": "date",
+      "group": "2026-12-24",
+      "n_markets": 6,
+      "n_episodes": 24,
+      "n_horizon_pairs": 48,
+      "n_pairs_with_control": 44,
+      "share_above_median": 0.386,
+      "median_net_percentile": 0.086,
+      "median_episode_net_pp": -6.5,
+      "verdict": "no_stable_advantage"
+    },
+    {
+      "group_by": "date",
+      "group": "2026-12-25",
+      "n_markets": 4,
+      "n_episodes": 4,
+      "n_horizon_pairs": 8,
+      "n_pairs_with_control": 8,
+      "share_above_median": 0.25,
+      "median_net_percentile": 0.07,
+      "median_episode_net_pp": -9.0,
+      "verdict": "no_stable_advantage"
+    },
+    {
+      "group_by": "date",
+      "group": "2026-12-26",
+      "n_markets": 5,
+      "n_episodes": 6,
+      "n_horizon_pairs": 12,
+      "n_pairs_with_control": 10,
+      "share_above_median": 0.0,
+      "median_net_percentile": 0.119,
+      "median_episode_net_pp": -6.0,
+      "verdict": "no_stable_advantage"
+    }
+  ]
+}

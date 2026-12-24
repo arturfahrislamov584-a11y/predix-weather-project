@@ -12,9 +12,10 @@ import yaml
 
 from ..audit.timeutil import iso_utc, parse_utc
 from ..models.mvp import (
+    _f_to_c,
+    archive_run,
     climatology_sample,
     forecast_daily_max,
-    load_daily_actuals,
     load_outcomes,
     outcome_probabilities_from_values,
     station_point,
@@ -55,35 +56,78 @@ def _rules_reasons(registry: Registry, ev_row, require_verified_rules: bool) -> 
     return []
 
 
-def _max_event_cost(risk_config, bankroll_d: Decimal) -> Decimal | None:
-    """Лимит полной стоимости заявки на событие из configs/go_no_go.yaml (% банка)."""
-    if not risk_config:
-        return None
+_REPO_ROOT = Path(__file__).resolve().parents[3]
+DEFAULT_RISK_CONFIG = _REPO_ROOT / "configs" / "go_no_go.yaml"
+
+
+def _resolve_risk_config(risk_config: str | Path | None) -> Path | None:
+    """Путь к go_no_go.yaml.
+
+    None и относительный путь разрешаются от корня репозитория (а не от cwd),
+    чтобы риск-лимиты не отключались молча при запуске из другого каталога.
+    """
+    if risk_config is None:
+        return DEFAULT_RISK_CONFIG
     path = Path(risk_config)
-    if not path.exists():
+    if not path.is_absolute():
+        path = _REPO_ROOT / path
+    return path
+
+
+def _risk_pct(risk_config, key: str) -> Decimal | None:
+    """Процент из секции risk go_no_go.yaml (None при отсутствии файла/ключа)."""
+    path = _resolve_risk_config(risk_config)
+    if path is None or not path.exists():
         return None
     try:
         data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-        pct = (data.get("risk") or {}).get("max_loss_per_event_pct_of_bankroll")
-        if pct is None:
-            return None
-        return (bankroll_d * Decimal(str(pct)) / Decimal(100)).quantize(Decimal("0.01"))
+        pct = (data.get("risk") or {}).get(key)
+        return None if pct is None else Decimal(str(pct))
     except Exception:  # noqa: BLE001 - при сбое конфига не блокируем решение
         return None
 
 
+def _max_event_cost(risk_config, bankroll_d: Decimal) -> Decimal | None:
+    """Лимит полной стоимости заявки на событие из configs/go_no_go.yaml (% банка)."""
+    pct = _risk_pct(risk_config, "max_loss_per_event_pct_of_bankroll")
+    if pct is None:
+        return None
+    return (bankroll_d * pct / Decimal(100)).quantize(Decimal("0.01"))
+
+
+def _max_drawdown_limit(risk_config, bankroll_d: Decimal) -> Decimal | None:
+    """Лимит просадки банка: max_drawdown_pct_of_bankroll (% от банка)."""
+    pct = _risk_pct(risk_config, "max_drawdown_pct_of_bankroll")
+    if pct is None:
+        return None
+    return (bankroll_d * pct / Decimal(100)).quantize(Decimal("0.01"))
+
+
+def _ledger_peak_and_current(registry: Registry, bankroll_d: Decimal) -> tuple[Decimal, Decimal]:
+    """Пиковый и текущий баланс виртуального банка по ledger (до учёта новой заявки)."""
+    balances = [
+        _dec(row["balance_after"])
+        for row in registry.conn.execute("SELECT balance_after FROM ledger ORDER BY id").fetchall()
+    ]
+    balances = [b for b in balances if b is not None]
+    if not balances:
+        return bankroll_d, bankroll_d
+    return max(balances), balances[-1]
+
+
 def _latest_forecast_max(
     registry: Registry, *, model: str, day: date, tz_name: str, run_hour: int,
-    max_back_days: int = 3, point: str | None = None,
+    available_by: datetime, max_back_days: int = 3, point: str | None = None,
 ) -> tuple[str | None, float | None]:
     """Последний доступный выпуск с run_hour UTC (D-1, затем D-2, D-3)."""
-    for back in range(1, max_back_days + 1):
-        d_run = day - timedelta(days=back)
-        run_iso = iso_utc(
-            datetime(d_run.year, d_run.month, d_run.day, run_hour, tzinfo=timezone.utc)
-        )
+    latest = archive_run(day, tz_name, run_hour)
+    for back in range(max_back_days):
+        run = latest - timedelta(days=back)
+        if run > available_by:
+            continue
+        run_iso = iso_utc(run)
         val = forecast_daily_max(
-            registry, model=model, run_time=run_iso, day=day, tz_name=tz_name, point=point
+            registry, model=model, run_time=run_iso, day=day, tz_name=tz_name, point=point, available_by=available_by
         )
         if val is not None:
             return run_iso, val
@@ -100,6 +144,7 @@ def event_model_probabilities(
     second_model: str | None = "gfs_global",
     run_hour: int = 12,
     train_start: date | None = None,
+    decision_at: datetime,
     min_train: int = 10,
     clim_half_window: int = 15,
 ) -> dict:
@@ -113,9 +158,20 @@ def event_model_probabilities(
     end_dt = parse_utc(ev["end_at"])
     if end_dt is None:
         raise ValueError(f"event {event_id} has no end_at")
-    day = end_dt.astimezone(tz).date()
+    day = end_dt.date()
     outcomes = load_outcomes(registry, event_id)
-    actuals = load_daily_actuals(registry, station_id)
+    units = {o["unit"] for o in outcomes}
+    if len(units) > 1 or units - {"F", "C"}:
+        raise ValueError("Inconsistent outcome units")
+    unit = next(iter(units), "F")
+    cutoff = min(day - timedelta(days=1), decision_at.astimezone(tz).date())
+    actuals = {
+        date.fromisoformat(r["date"]): float(r["tmax_f"])
+        for r in registry.conn.execute(
+            "SELECT date,tmax_f FROM daily_actuals WHERE station_id=? AND date<? AND first_seen_at<=?",
+            (station_id, cutoff.isoformat(), iso_utc(decision_at)),
+        )
+    }
     point = station_point(registry, station_id)
     if train_start is None:
         train_start = day - timedelta(days=125)
@@ -137,17 +193,18 @@ def event_model_probabilities(
     errs2: list[float] = []
     errs_ens: list[float] = []
     for te in train_events:
-        d_i = parse_utc(te["end_at"]).astimezone(tz).date()
+        d_i = parse_utc(te["end_at"]).date()
         y_i = actuals.get(d_i)
         if y_i is None:
             continue
         _, t1 = _latest_forecast_max(
-            registry, model=model, day=d_i, tz_name=timezone_name, run_hour=run_hour, point=point
+            registry, model=model, day=d_i, tz_name=timezone_name, run_hour=run_hour, point=point,
+            available_by=decision_at,
         )
         _, t2 = (
             _latest_forecast_max(
                 registry, model=second_model, day=d_i, tz_name=timezone_name, run_hour=run_hour,
-                point=point,
+                point=point, available_by=decision_at,
             )
             if second_model
             else (None, None)
@@ -160,26 +217,31 @@ def event_model_probabilities(
             errs_ens.append(y_i - (t1 + t2) / 2)
 
     run_live, T1 = _latest_forecast_max(
-        registry, model=model, day=day, tz_name=timezone_name, run_hour=run_hour, point=point
+        registry, model=model, day=day, tz_name=timezone_name, run_hour=run_hour, point=point,
+        available_by=decision_at,
     )
-    _, T2 = (
+    run_second, T2 = (
         _latest_forecast_max(
             registry, model=second_model, day=day, tz_name=timezone_name, run_hour=run_hour,
-            point=point,
+            point=point, available_by=decision_at,
         )
         if second_model
         else (None, None)
     )
 
+    def probabilities(values):
+        converted = [_f_to_c(v) for v in values] if unit == "C" else values
+        return outcome_probabilities_from_values(converted, outcomes)
+
     probs: dict[str, list[float]] = {}
     sample = climatology_sample(actuals, day, clim_half_window)
     if len(sample) >= 20:
-        probs["climatology"] = outcome_probabilities_from_values(sample, outcomes)
+        probs["climatology"] = probabilities(sample)
     if T1 is not None and len(errs1) >= min_train:
-        probs["nwp"] = outcome_probabilities_from_values([T1 + e for e in errs1], outcomes)
+        probs["nwp"] = probabilities([T1 + e for e in errs1])
     if T1 is not None and T2 is not None and len(errs_ens) >= min_train:
-        probs["ensemble"] = outcome_probabilities_from_values(
-            [(T1 + T2) / 2 + e for e in errs_ens], outcomes
+        probs["ensemble"] = probabilities(
+            [(T1 + T2) / 2 + e for e in errs_ens]
         )
 
     return {
@@ -187,8 +249,10 @@ def event_model_probabilities(
         "run_time": run_live,
         "outcomes": outcomes,
         "probs": probs,
-        "T": T1,
-        "T2": T2,
+        "unit": unit,
+        "second_run_time": run_second,
+        "T": _f_to_c(T1) if unit == "C" and T1 is not None else T1,
+        "T2": _f_to_c(T2) if unit == "C" and T2 is not None else T2,
         "errors_n": {"nwp": len(errs1), "second": len(errs2), "ensemble": len(errs_ens)},
     }
 
@@ -217,8 +281,8 @@ def run_decide(
     allow_partial: bool = True,
     limit_price=None,
     side: str = "auto",
-    require_verified_rules: bool = False,
-    risk_config: str | Path | None = Path("configs/go_no_go.yaml"),
+    require_verified_rules: bool = True,
+    risk_config: str | Path | None = None,
     model: str = "ecmwf_ifs",
     second_model: str | None = "gfs_global",
     reports_dir: Path = Path("reports/decisions"),
@@ -238,9 +302,13 @@ def run_decide(
     decision_at_iso = iso_utc(dt)
     decision_id = f"{event_id}|{strategy_id}|{decision_at_iso}"
 
+    if not require_verified_rules:
+        decision_id += "|research"
     existing = registry.get_decision(decision_id)
     if existing:
         payload = json.loads(existing["payload_json"] or "{}")
+        if require_verified_rules and not (payload.get("forecast") or {}).get("verified_rules_required"):
+            raise ValueError("Legacy decision lacks verified rules. Use a new strategy version.")
         payload["reused"] = True
         return payload
 
@@ -260,8 +328,8 @@ def run_decide(
     tz_name = _station_timezone(registry, station_id)
     slug = ev_row["slug"]
 
-    yes_snaps = registry.latest_market_snapshots(event_id, "YES")
-    no_snaps = registry.latest_market_snapshots(event_id, "NO")
+    yes_snaps = registry.latest_market_snapshots(event_id, "YES", as_of=decision_at_iso)
+    no_snaps = registry.latest_market_snapshots(event_id, "NO", as_of=decision_at_iso)
     reasons: list[str] = list(_rules_reasons(registry, ev_row, require_verified_rules))
     rows: list[dict] = []
     probs_info = None
@@ -270,6 +338,7 @@ def run_decide(
     chosen = None
     status = "NO_TRADE"
     max_event_cost = _max_event_cost(risk_config, bankroll_d)
+    max_drawdown_limit = _max_drawdown_limit(risk_config, bankroll_d)
 
     tok_rows = registry.conn.execute(
         "SELECT outcome_id, token_yes, token_no FROM outcomes WHERE event_id=?", (event_id,)
@@ -303,7 +372,7 @@ def run_decide(
     if not reasons:
         probs_info = event_model_probabilities(
             registry, event_id=event_id, station_id=station_id, timezone_name=tz_name,
-            model=model, second_model=second_model,
+            model=model, second_model=second_model, decision_at=dt,
         )
         outcomes = probs_info["outcomes"]
         if not outcomes:
@@ -428,6 +497,18 @@ def run_decide(
                         if not risk_ok:
                             reasons.append("RISK_LIMIT_EXCEEDED")
                         eligible = risk_ok
+                    if eligible and max_drawdown_limit is not None:
+                        # max_drawdown_pct_of_bankroll: текущая просадка от пика банка
+                        # плюс худший убыток новой заявки не должны превышать лимит
+                        peak_balance, current_balance = _ledger_peak_and_current(registry, bankroll_d)
+                        current_drawdown = peak_balance - current_balance
+                        dd_ok = [
+                            c for c in eligible
+                            if current_drawdown + c["valuation"]["total_cost"] <= max_drawdown_limit
+                        ]
+                        if not dd_ok:
+                            reasons.append("MAX_DRAWDOWN_EXCEEDED")
+                        eligible = dd_ok
                     if not eligible:
                         if not reasons:
                             reasons.append("NO_EDGE")
@@ -476,6 +557,9 @@ def run_decide(
         registry.save_paper_order(order_record, order_record["fills"])
 
     forecast_payload = {
+        "verified_rules_required": require_verified_rules,
+        "unit": probs_info["unit"] if probs_info else None,
+        "second_run_time": probs_info["second_run_time"] if probs_info else None,
         "day": probs_info["day"].isoformat() if probs_info else None,
         "run_time": probs_info["run_time"] if probs_info else None,
         "T": probs_info["T"] if probs_info else None,
@@ -580,8 +664,10 @@ def render_decision_report(payload: dict) -> str:
     add(f"- Запрошено: {payload['size']} шт; сторона: {payload.get('side', 'auto')}; банк: ${payload['bankroll']}; "
         f"порог edge ≥ {payload['min_edge']}, EV ≥ ${payload['min_ev']}")
     anc = payload.get("forecast") or {}
+    if anc.get("verified_rules_required") is False:
+        add("- Исследовательский режим. Проверка RULES_VERIFIED отключена.")
     add(f"- Прогноз: день {anc.get('day')}, выпуск {anc.get('run_time')}; "
-        f"ECMWF max {_fmt(anc.get('T'), 1)}°F, GFS max {_fmt(anc.get('T2'), 1)}°F; "
+        f"ECMWF max {_fmt(anc.get('T'), 1)}°{anc.get('unit')}, GFS max {_fmt(anc.get('T2'), 1)}°{anc.get('unit')}; "
         f"ошибок в обучении: {anc.get('errors_n')}")
     add(f"- Источник вероятностей: {payload.get('prob_source')}")
     add(f"- **Статус: {payload['status']}**" + (f"; причины: {', '.join(payload['reasons'])}" if payload['reasons'] else ""))

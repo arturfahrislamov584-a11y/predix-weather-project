@@ -67,9 +67,8 @@ def evaluate_cities(
         nwp = m.get("nwp") or {}
         ens = m.get("ens") or {}
         ens_mk = mk.get("ens_on_market_subset") or {}
-        nwp_mk = mk.get("nwp_on_market_subset") or {}
-        clim_mk = mk.get("clim_on_market_subset") or {}
-        common_n = ens_mk.get("n") or nwp_mk.get("n") or 0
+        paired = ens_mk.get("paired_brier", {})
+        common_n = ens_mk.get("n", 0)
         h2 = res.get("intraday_H2") or {}
         h2m = res.get("intraday_H2_vs_market") or {}
         h2_common = h2m.get("common_with_market") or {}
@@ -79,6 +78,8 @@ def evaluate_cities(
                 "name": row["name"],
                 "timezone": row["timezone"],
                 "n": ds.get("rows_used", 0),
+                "recorded_by_cutoff": ds["recorded_by_cutoff"],
+                "ens_n": ens.get("n", 0), "nwp_n": nwp.get("n", 0), "clim_n": clim.get("n", 0),
                 "clim_brier": clim.get("brier"),
                 "nwp_brier": nwp.get("brier"),
                 "ens_brier": ens.get("brier"),
@@ -91,11 +92,11 @@ def evaluate_cities(
                 "clim_mae": (m.get("climatology_median") or {}).get("mae"),
                 "nwp_mae": (m.get("nwp_raw") or {}).get("mae"),
                 "nwp_bias_mae": (m.get("nwp_bias_adjusted") or {}).get("mae"),
-                "market_n": mk.get("n_events", 0),
-                "market_brier": (mk.get("market") or {}).get("brier"),
-                "market_logloss": (mk.get("market") or {}).get("logloss"),
-                "clim_on_market_brier": clim_mk.get("brier"),
-                "nwp_on_market_brier": nwp_mk.get("brier"),
+                "market_n": common_n,
+                "market_brier": ens_mk.get("market_brier"),
+                "market_logloss": ens_mk.get("market_logloss"),
+                "clim_on_market_brier": paired.get("clim"),
+                "nwp_on_market_brier": paired.get("nwp"),
                 "ens_on_market_brier": ens_mk.get("brier"),
                 "market_common_n": common_n,
                 "h2_decision_hour_local": h2.get("decision_hour_local"),
@@ -115,18 +116,19 @@ def evaluate_cities(
     pooled = {
         "cities": len(ok),
         "events": sum(c["n"] for c in ok),
-        "clim_brier": _wmean(ok, "clim_brier", "n"),
-        "nwp_brier": _wmean(ok, "nwp_brier", "n"),
-        "ens_brier": _wmean(ok, "ens_brier", "n"),
-        "clim_crps": _wmean(ok, "clim_crps", "n"),
-        "nwp_crps": _wmean(ok, "nwp_crps", "n"),
-        "ens_crps": _wmean(ok, "ens_crps", "n"),
-        "clim_logloss": _wmean(ok, "clim_logloss", "n"),
-        "nwp_logloss": _wmean(ok, "nwp_logloss", "n"),
-        "ens_logloss": _wmean(ok, "ens_logloss", "n"),
-        "clim_mae": _wmean(ok, "clim_mae", "n"),
-        "nwp_mae": _wmean(ok, "nwp_mae", "n"),
-        "nwp_bias_mae": _wmean(ok, "nwp_bias_mae", "n"),
+        "recorded_by_cutoff": sum(c["recorded_by_cutoff"] for c in ok),
+        "clim_brier": _wmean(ok, "clim_brier", "clim_n"),
+        "nwp_brier": _wmean(ok, "nwp_brier", "nwp_n"),
+        "ens_brier": _wmean(ok, "ens_brier", "ens_n"),
+        "clim_crps": _wmean(ok, "clim_crps", "clim_n"),
+        "nwp_crps": _wmean(ok, "nwp_crps", "nwp_n"),
+        "ens_crps": _wmean(ok, "ens_crps", "ens_n"),
+        "clim_logloss": _wmean(ok, "clim_logloss", "clim_n"),
+        "nwp_logloss": _wmean(ok, "nwp_logloss", "nwp_n"),
+        "ens_logloss": _wmean(ok, "ens_logloss", "ens_n"),
+        "clim_mae": _wmean(ok, "clim_mae", "clim_n"),
+        "nwp_mae": _wmean(ok, "nwp_mae", "nwp_n"),
+        "nwp_bias_mae": _wmean(ok, "nwp_bias_mae", "nwp_n"),
         "market_brier": _wmean(ok, "market_brier", "market_n"),
         "market_logloss": _wmean(ok, "market_logloss", "market_n"),
         "clim_on_market_brier": _wmean(ok, "clim_on_market_brier", "market_common_n"),
@@ -203,6 +205,8 @@ def render_multicity_report(result: dict) -> str:
     add("")
     add("## Пул по городам")
     add("")
+    add(f"- Архивная реконструкция. Базовый выпуск фактически записан до решения для {pooled['recorded_by_cutoff']} из {pooled['events']} событий.")
+    add("")
     add(f"- Городов: **{pooled['cities']}**, тестовых событий: **{pooled['events']}** "
         f"(с рыночными ценами: {pooled['cities_with_common_market']} городов)")
     add(f"- Brier (взвешено по событиям): климатология {_fmt(pooled['clim_brier'])} → "
@@ -277,12 +281,13 @@ def render_multicity_report(result: dict) -> str:
             f"рынок Brier {_fmt(pooled['market_brier'])} против ансамбля {_fmt(pooled.get('ens_on_market_brier'))}; "
             f"рынок точнее NWP в {pooled['market_better_nwp_cities']} из {pooled['cities_with_common_market']} городов, "
             f"ансамбля — в {pooled['market_better_ens_cities']} из {pooled['cities_with_common_market']}. "
-            "С полной выборкой цен (≈50 дат на город вместо 6–7) «исключение Майами» исчезло: рынок сильнее везде.")
+            "Возраст цен на момент сравнения ограничен 15 минутами.")
     if pooled.get("h2_market_n"):
         add(f"- H2 (внутри дня, T 12:00 локально): модель «M + медиана R» против рынка — Brier "
             f"{_fmt(pooled.get('h2_model_brier'))} против {_fmt(pooled.get('h2_market_brier'))}; "
             f"модель лучше в {pooled.get('h2_model_better_cities', 0)} из {pooled.get('h2_cities_with_market', 0)} городов. "
             "Предварительно; издержки не учтены.")
+    add("- Архивная оценка по номинальному выпуску и времени наблюдения. Фактическая доступность не подтверждена.")
     add("- Ограничения: короткое окно (ноябрь–декабрь 2026), один сезон; актуал — IEM ASOS (часовые METAR); "
         "цены рынка — history-точка `as_of` (fill-forward, не mid стакана); "
         "у KDEN события до 23.10.2026 считались по другой станции (Buckley, KBKF) — в тесте учтён только период KDEN; "

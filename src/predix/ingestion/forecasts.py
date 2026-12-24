@@ -7,6 +7,7 @@ from ..audit.http import HttpClient
 from ..audit.timeutil import iso_utc
 from ..audit.weather import fetch_open_meteo_single_run
 from ..storage.registry import Registry
+from ..models.mvp import archive_run, forecast_daily_max
 
 
 def ingest_forecast_run(
@@ -90,7 +91,7 @@ def ingest_eve_forecasts(
     forecast_days: int = 2,
     location_key: str | None = None,
 ) -> dict:
-    """Загрузить выпуски «накануне» (run D-1 run_hour UTC) для локальных дат D в [start, end].
+    """Загрузить выпуски «накануне» (последний run_hour UTC до местного полудня D-1) для локальных дат D в [start, end].
 
     Уже загруженные выпуски пропускаются без сетевого запроса.
     """
@@ -101,13 +102,15 @@ def ingest_eve_forecasts(
     product = "hourly temperature_2m"
     day = start
     while day <= end:
-        run_dt = datetime(day.year, day.month, day.day, run_hour, 0, tzinfo=timezone.utc) - timedelta(days=1)
+        run_dt = archive_run(day, timezone_name, run_hour)
+        days = max(forecast_days, (day - run_dt.date()).days + 1)
         run_str = run_dt.strftime("%Y-%m-%dT%H:%M")
         run_iso = iso_utc(run_dt)
         if registry.has_forecast_run(
             source="open_meteo_single_runs", model=model, run_time=run_iso, product=product,
             location_key=point,
-        ):
+        ) and forecast_daily_max(registry, model=model, run_time=run_iso, day=day,
+                                 tz_name=timezone_name, point=point) is not None:
             counts["runs_skipped"] += 1
             day += timedelta(days=1)
             continue
@@ -115,9 +118,12 @@ def ingest_eve_forecasts(
         try:
             res = ingest_forecast_run(
                 registry, client, latitude=latitude, longitude=longitude, run=run_str,
-                timezone_name=timezone_name, model=model, forecast_days=forecast_days,
+                timezone_name=timezone_name, model=model, forecast_days=days,
                 location_key=point,
             )
+            if forecast_daily_max(registry, model=model, run_time=run_iso, day=day,
+                                  tz_name=timezone_name, point=point) is None:
+                counts["incomplete"] = counts.get("incomplete", 0) + 1
             counts["runs_new"] += 1
             counts["values_new"] += res["values_new"]
         except Exception:  # noqa: BLE001 - сбой одного выпуска не валит пакет

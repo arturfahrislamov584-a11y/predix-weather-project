@@ -1,0 +1,210 @@
+{
+  "source": "demo",
+  "generated_at_utc": "2026-12-24T17:07:31.149601+00:00",
+  "db_path": null,
+  "event_id": "demo:synthetic:1",
+  "outcome_id": "demo-outcome:1",
+  "station_id": "DEMO",
+  "event_end_at": "2026-12-24T12:00:00+00:00",
+  "params": {
+    "threshold_pp": 10.0,
+    "window_minutes": 15,
+    "merge_gap_minutes": 15.0,
+    "max_gap_minutes": 15.0,
+    "horizons_minutes": [
+      15,
+      30
+    ],
+    "horizon_max_age_minutes": 15.0,
+    "from_dt": null,
+    "to_dt": null
+  },
+  "counts": {
+    "rows_in": 10,
+    "valid": 8,
+    "invalid": 1,
+    "duplicates": 1,
+    "gaps": 1,
+    "episodes": 2
+  },
+  "coverage": [
+    {
+      "horizon_minutes": 15,
+      "n_slots": 8,
+      "n_available": 8,
+      "fraction": 1.0
+    },
+    {
+      "horizon_minutes": 30,
+      "n_slots": 8,
+      "n_available": 3,
+      "fraction": 0.375
+    }
+  ],
+  "segments": [
+    {
+      "direction": "down",
+      "liquidity": "mid",
+      "settlement_bucket": "4–12ч",
+      "n": 1,
+      "mean_delta_pp": -10.0,
+      "mean_extent_pp": -12.0,
+      "mean_horizon_15_delta_pp": -2.0,
+      "mean_horizon_30_delta_pp": 30.0,
+      "mean_net_15_pp": -4.0
+    },
+    {
+      "direction": "up",
+      "liquidity": "mid",
+      "settlement_bucket": "4–12ч",
+      "n": 1,
+      "mean_delta_pp": 13.0,
+      "mean_extent_pp": 14.0,
+      "mean_horizon_15_delta_pp": -18.0,
+      "mean_horizon_30_delta_pp": -20.0,
+      "mean_net_15_pp": -20.0
+    }
+  ],
+  "issues": [
+    {
+      "kind": "invalid",
+      "time": "2026-12-24T01:00:00+00:00",
+      "detail": "snapshot 10: потеряно bid (best_bid)"
+    },
+    {
+      "kind": "duplicate",
+      "time": "2026-12-24T00:50:00+00:00",
+      "detail": "дубль снимка на 2026-12-24T00:50:00+00:00 — оставлен первый"
+    },
+    {
+      "kind": "gap",
+      "time": "2026-12-24T00:25:00+00:00",
+      "detail": "разрыв ряда: 20.0 мин между снимками (2026-12-24T00:25:00+00:00 → 2026-12-24T00:45:00+00:00)"
+    }
+  ],
+  "execution": {
+    "enabled": true,
+    "model": "market/taker по книге снимка; вход на детекции, выход на горизонте; taker-комиссия fee_rate из outcomes; проскальзывание = avg vs лучшая котировка",
+    "entry_notional_usd": 20.0,
+    "fee_source": "none",
+    "fees_enabled": false,
+    "fee_rate": null,
+    "results": [
+      {
+        "episode_id": "E1",
+        "horizon_minutes": 15,
+        "status": "no_book",
+        "direction": "up",
+        "entry_side": "buy",
+        "exit_side": "sell",
+        "entry_shares": 0.0,
+        "exit_shares": 0.0,
+        "entry_best_price": null,
+        "entry_avg_price": null,
+        "exit_best_price": null,
+        "exit_avg_price": null,
+        "entry_slippage_pp": null,
+        "exit_slippage_pp": null,
+        "entry_commission_usd": 0.0,
+        "exit_commission_usd": 0.0,
+        "gross_pp": null,
+        "net_pp": null,
+        "gross_pnl_usd": null,
+        "net_pnl_usd": null,
+        "partial": false
+      },
+      {
+        "episode_id": "E1",
+        "horizon_minutes": 30,
+        "status": "no_book",
+        "direction": "up",
+        "entry_side": "buy",
+        "exit_side": "sell",
+        "entry_shares": 0.0,
+        "exit_shares": 0.0,
+        "entry_best_price": null,
+        "entry_avg_price": null,
+        "exit_best_price": null,
+        "exit_avg_price": null,
+        "entry_slippage_pp": null,
+        "exit_slippage_pp": null,
+        "entry_commission_usd": 0.0,
+        "exit_commission_usd": 0.0,
+        "gross_pp": null,
+        "net_pp": null,
+        "gross_pnl_usd": null,
+        "net_pnl_usd": null,
+        "partial": false
+      },
+      {
+        "episode_id": "E2",
+        "horizon_minutes": 15,
+        "status": "no_book",
+        "direction": "down",
+        "entry_side": "sell",
+        "exit_side": "buy",
+        "entry_shares": 0.0,
+        "exit_shares": 0.0,
+        "entry_best_price": null,
+        "entry_avg_price": null,
+        "exit_best_price": null,
+        "exit_avg_price": null,
+        "entry_slippage_pp": null,
+        "exit_slippage_pp": null,
+        "entry_commission_usd": 0.0,
+        "exit_commission_usd": 0.0,
+        "gross_pp": null,
+        "net_pp": null,
+        "gross_pnl_usd": null,
+        "net_pnl_usd": null,
+        "partial": false
+      },
+      {
+        "episode_id": "E2",
+        "horizon_minutes": 30,
+        "status": "gap_spanned",
+        "direction": "down",
+        "entry_side": "sell",
+        "exit_side": "buy",
+        "entry_shares": 0.0,
+        "exit_shares": 0.0,
+        "entry_best_price": null,
+        "entry_avg_price": null,
+        "exit_best_price": null,
+        "exit_avg_price": null,
+        "entry_slippage_pp": null,
+        "exit_slippage_pp": null,
+        "entry_commission_usd": 0.0,
+        "exit_commission_usd": 0.0,
+        "gross_pp": null,
+        "net_pp": null,
+        "gross_pnl_usd": null,
+        "net_pnl_usd": null,
+        "partial": false
+      }
+    ]
+  },
+  "feed_file": "demo-feed.csv",
+  "episodes": [
+    {
+      "episode_id": "E1",
+      "direction": "up",
+      "start_time": "2026-12-24T00:00:00+00:00",
+      "detection_time": "2026-12-24T00:05:00+00:00",
+      "end_time": "2026-12-24T00:10:00+00:00",
+      "delta_pp": 13.0,
+      "extent_pp": 14.0,
+      "control_verdict": "no_control_pairs"
+    },
+    {
+      "episode_id": "E2",
+      "direction": "down",
+      "start_time": "2026-12-24T00:15:00+00:00",
+      "detection_time": "2026-12-24T00:20:00+00:00",
+      "end_time": "2026-12-24T00:25:00+00:00",
+      "delta_pp": -10.0,
+      "extent_pp": -12.0,
+      "control_verdict": "no_control_pairs"
+    }
+  ]
+}

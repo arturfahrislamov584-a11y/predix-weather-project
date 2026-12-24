@@ -470,10 +470,10 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--muted);f
         f'<div class="s">с поправкой bias: {_num(pooled.get("nwp_bias_mae"), 2)} °F</div></div>')
     add('</div>')
     add('<p>NWP и ансамбль лучше климатологии по Brier в <strong>9 из 9</strong> городов. На общих с рынком датах '
-        f'({pooled.get("market_n_events", 451)} событий, ≈50 дат на город) рынок (Brier {_num(pooled.get("market_brier"), 3)}) '
+        f'({pooled.get("market_n_events", 451)} событий со свежими ценами) рынок (Brier {_num(pooled.get("market_brier"), 3)}) '
         f'точнее ансамбля ({_num(pooled.get("ens_on_market_brier"), 3)}) в '
         f'<strong>{pooled.get("market_better_ens_cities", 9)} из {pooled.get("cities_with_common_market", 9)}</strong> городов — '
-        'исключений нет. На прежней выборке из 6–7 дат на город «впереди» был Майами; с ≈50 датами это оказалось шумом.</p>')
+        'архивная оценка по номинальному выпуску. Фактическое время публикации не подтверждено.</p>')
 
     add('<h3 id="explorer-title">Городской проводник: переключайте метрику и ищите город</h3>')
     add('<div class="controls">')
@@ -494,7 +494,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--muted);f
         f'→ ансамбль {_num(pooled.get("ens_brier"), 3)}; рынок {_num(pooled.get("market_brier"), 3)}.</p></noscript></div>')
     add('<p class="s">«Ансамбль − рынок» — разница Brier на общих датах; отрицательное значение (зелёным) значит, '
         'что модель точнее рынка. Рыночные цены — точки истории <code>as_of</code> на T-1 12:00 локально, '
-        f'по ≈50 событий на город ({pooled.get("market_n_events", 451)} событий всего).</p>')
+        f'возраст цен до 15 минут ({pooled.get("market_n_events", 451)} событий всего).</p>')
 
     add('<div class="tabs" role="tablist" aria-label="Гипотезы">')
     add('<button type="button" class="tab" role="tab" data-tab="h1" id="tab-h1" aria-selected="true">H1 · NWP против климатологии и рынка</button>')
@@ -518,8 +518,9 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--muted);f
         f'{h2m.get("model_better_cities", 0)} из {h2m.get("cities_with_market", 9)} городов).</p>')
     add('</div>')
     add('<div class="tab-panel" id="panel-h3" role="tabpanel" hidden>')
-    add('<p><span class="status no">не проверялась</span> Публичной истории L2-стакана нет; снимки <code>/book</code> '
-        'и сделки пишутся собственной записью. Для честной проверки нужно 2–3 месяца данных — запись уже начата.</p>')
+    add('<p><span class="status no">идёт сбор</span> Реакцию считаем от получения METAR. '
+        'Сопоставляем полные снимки YES до и после получения на окнах от 15 секунд до 30 минут. '
+        'Для вывода о задержке пока недостаточно пар.</p>')
     add('</div>')
     add('</section>')
 
@@ -590,7 +591,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--muted);f
         f'({_num((rt.get("agreement_share") or 0) * 100, 1)}%). У KDEN до 23.10.2026 правила называли другую станцию '
         '(Buckley, KBKF) — найдено аудитом.</li>')
     add('<li><strong>Спринт 2–3 — сделано:</strong> 451 событие, 4007 суточных фактов и ~490 выпусков ECMWF+GFS на город; '
-        f'цены <code>as_of</code> на T-1 12:00 локально по ≈50 датам на город ({pooled.get("market_n_events", 451)} событий); '
+        f'цены <code>as_of</code> на T-1 12:00 локально с проверкой свежести ({pooled.get("market_n_events", 451)} событий); '
         'мультигородская оценка H1 и H2: NWP лучше климатологии 9/9, рынок лучше ансамбля 9/9.</li>')
     add('<li><strong>Спринт 5 — запущено:</strong> теневой режим (Планировщик Windows): BBO top-5 каждые 5 минут, '
         'полный стакан каждые 30 минут и у моментов решения, сделки, наблюдения IEM, цены <code>as_of</code> в 4 момента '

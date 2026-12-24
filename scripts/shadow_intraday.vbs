@@ -4,4 +4,4 @@ Set sh = CreateObject("WScript.Shell")
 Set fso = CreateObject("Scripting.FileSystemObject")
 dir = fso.GetParentFolderName(WScript.ScriptFullName)
 q = Chr(34)
-sh.Run q & dir & "\shadow_intraday.cmd" & q, 0, False
+WScript.Quit sh.Run(q & dir & "\shadow_intraday.cmd" & q, 0, True)

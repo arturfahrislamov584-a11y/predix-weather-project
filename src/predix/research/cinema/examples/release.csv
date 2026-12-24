@@ -1,0 +1,2 @@
+release_id,title,territory,currency,wide_date,timezone,expected_sessions,official_first_weekend_gross,official_total_gross,official_source_url,official_checked_at,evidence,notes
+demo-release-001,Demo Feature (SYNTHETIC),US,USD,2026-12-26,America/New_York,4,,,,,,unverified,SYNTHETIC — synthetic demo data; no real sales, theaters or totals

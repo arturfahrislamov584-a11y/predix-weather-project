@@ -47,21 +47,40 @@ def climatology_sample(
     return [v for d, v in actuals.items() if d < day and doy_distance(d, day) <= half_window]
 
 
+def eve_cutoff(day: date, tz_name: str) -> datetime:
+    return datetime.combine(day - timedelta(days=1), datetime.min.time(), ZoneInfo(tz_name)).replace(
+        hour=12
+    ).astimezone(timezone.utc)
+
+
+def archive_run(day: date, tz_name: str, run_hour: int) -> datetime:
+    """Архивный прокси по номинальному выпуску. Фактическая публикация неизвестна."""
+    cutoff = eve_cutoff(day, tz_name)
+    run = cutoff.replace(hour=run_hour, minute=0)
+    return run if run < cutoff else run - timedelta(days=1)
+
+
 def forecast_daily_max(
     registry: Registry, *, model: str, run_time: str, day: date, tz_name: str,
-    point: str | None = None,
+    point: str | None = None, available_by: datetime | None = None,
 ) -> float | None:
     """Максимум по часовым шагам выпуска внутри локальных расчётных суток day."""
     start_utc, end_utc = settlement_day_bounds(day, tz_name)
     sql = (
-        "SELECT value FROM forecast_values WHERE model=? AND run_time=? AND variable='temperature_2m' "
+        "SELECT valid_time, value FROM forecast_values WHERE model=? AND run_time=? AND variable='temperature_2m' "
         "AND valid_time>=? AND valid_time<?"
     )
     params: list = [model, run_time, iso_utc(start_utc), iso_utc(end_utc)]
     if point is not None:
         sql += " AND point=?"
         params.append(point)
+    if available_by is not None:
+        sql += " AND run_time<=? AND ingested_at<=?"
+        params.extend([iso_utc(available_by)] * 2)
     rows = registry.conn.execute(sql, params).fetchall()
+    hours = int((end_utc - start_utc).total_seconds() / 3600)
+    if len({r["valid_time"] for r in rows}) != hours:
+        return None
     vals = [float(r["value"]) for r in rows]
     return max(vals) if vals else None
 
@@ -237,7 +256,10 @@ def evaluate_mvp(
     clim_half_window: int = 15,
     min_train: int = 10,
     clip: float = CLIP,
+    error_days: int | None = None,
 ) -> dict:
+    if error_days is not None and error_days < 1:
+        raise ValueError("error_days must be positive")
     actuals = load_daily_actuals(registry, station_id)
     unit = station_outcome_unit(registry, station_id)
     if unit == "C":
@@ -263,9 +285,7 @@ def evaluate_mvp(
             skipped["no_winner"] += 1
             continue
         day = ev["day"]
-        run_dt = datetime(day.year, day.month, day.day, run_hour, tzinfo=timezone.utc) - timedelta(
-            days=1
-        )
+        run_dt = archive_run(day, timezone_name, run_hour)
         run_iso = iso_utc(run_dt)
         T = forecast_daily_max(
             registry, model=model, run_time=run_iso, day=day, tz_name=timezone_name, point=point
@@ -278,6 +298,12 @@ def evaluate_mvp(
             if second_model
             else None
         )
+        # Historical backfill is not evidence of on-time availability.
+        cutoff = eve_cutoff(day, timezone_name)
+        recorded = T is not None and forecast_daily_max(
+            registry, model=model, run_time=run_iso, day=day, tz_name=timezone_name,
+            point=point, available_by=cutoff,
+        ) is not None
         if unit == "C":
             if T is not None:
                 T = _f_to_c(T)
@@ -287,6 +313,7 @@ def evaluate_mvp(
             {
                 **ev,
                 "is_test": day >= start,
+                "recorded_by_cutoff": recorded,
                 "outcomes": outcomes,
                 "labels": [o["label"] for o in outcomes],
                 "outcome_ids": [o["outcome_id"] for o in outcomes],
@@ -306,7 +333,10 @@ def evaluate_mvp(
         if Y is None:
             continue
         day = row["day"]
-        prev = rows[:i]
+        # В полдень D-1 его итог ещё неизвестен.
+        cutoff_day = day - timedelta(days=1)
+        lower = cutoff_day - timedelta(days=error_days) if error_days else date.min
+        prev = [r for r in rows[:i] if lower <= r["day"] < cutoff_day]
         train = [r for r in prev if r["T"] is not None and r["Y"] is not None]
         out = {
             "day": day.isoformat(),
@@ -317,9 +347,12 @@ def evaluate_mvp(
             "winner_idx": row["winner_idx"],
             "Y": Y,
             "T": row["T"],
+            "run_time": row["run_time"],
+            "recorded_by_cutoff": row["recorded_by_cutoff"],
+            "decision_at": iso_utc(eve_cutoff(day, timezone_name)),
         }
 
-        csample = climatology_sample(actuals, day, clim_half_window)
+        csample = climatology_sample({d: v for d, v in actuals.items() if d < cutoff_day}, day, clim_half_window)
         if len(csample) >= 20:
             cprobs = outcome_probabilities_from_values(csample, row["outcomes"])
             out["clim"] = {
@@ -381,7 +414,8 @@ def evaluate_mvp(
             "model": model,
             "second_model": second_model,
             "run_hour_utc": run_hour,
-            "decision_moment": "T-1 12:00 local (выпуск D-1 12:00 UTC)",
+            **({"error_days": error_days} if error_days else {}),
+            "decision_moment": "T-1 12:00 local (предыдущий номинальный выпуск UTC, только полные сутки)",
             "clim_half_window_days": clim_half_window,
             "min_train": min_train,
             "clip": clip,
@@ -393,6 +427,7 @@ def evaluate_mvp(
             "train_events": sum(1 for r in rows if not r["is_test"]),
             "rows_used": len(results),
             "events_with_actual": sum(1 for r in rows if r["is_test"] and r["Y"] is not None),
+            "recorded_by_cutoff": sum(r["is_test"] and r["recorded_by_cutoff"] for r in rows),
             "events_with_forecast": sum(1 for r in rows if r["is_test"] and r["T"] is not None),
             "skipped": skipped,
             "climatology_years": {
@@ -480,7 +515,7 @@ def market_comparison(
     results: list[dict],
     clip: float = CLIP,
     *,
-    timezone_name: str | None = None,
+    timezone_name: str,
     decision_hour_local: int = 12,
     decision_offset_days: int = -1,
 ) -> dict:
@@ -490,27 +525,21 @@ def market_comparison(
     decision_hour_local пояса станции (а не «последняя доступная» точка: после докачки
     внутридневных моментов последняя точка — уже после закрытия торгов).
     """
-    tz = ZoneInfo(timezone_name) if timezone_name else None
+    tz = ZoneInfo(timezone_name)
     common: list[dict] = []
     for r in results:
         prices: dict[str, float] = {}
-        if tz is not None:
-            day = date.fromisoformat(r["day"]) if isinstance(r["day"], str) else r["day"]
-            decision_local = datetime.combine(
-                day + timedelta(days=decision_offset_days),
-                datetime.min.time().replace(hour=decision_hour_local),
-                tzinfo=tz,
-            )
-            as_of_iso = iso_utc(decision_local.astimezone(timezone.utc))
-            rows = registry.conn.execute(
-                "SELECT outcome_id, price FROM market_price_points WHERE event_id=? AND as_of=?",
-                (r["event_id"], as_of_iso),
-            ).fetchall()
-        else:
-            rows = registry.conn.execute(
-                "SELECT outcome_id, price FROM market_price_points WHERE event_id=? ORDER BY as_of DESC",
-                (r["event_id"],),
-            ).fetchall()
+        day = date.fromisoformat(r["day"]) if isinstance(r["day"], str) else r["day"]
+        decision_local = datetime.combine(
+            day + timedelta(days=decision_offset_days),
+            datetime.min.time().replace(hour=decision_hour_local),
+            tzinfo=tz,
+        )
+        as_of_iso = iso_utc(decision_local.astimezone(timezone.utc))
+        rows = registry.conn.execute(
+            "SELECT outcome_id, price FROM market_price_points WHERE event_id=? AND as_of=? AND unixepoch(as_of)-ts BETWEEN 0 AND 900",
+            (r["event_id"], as_of_iso),
+        ).fetchall()
         for row in rows:
             if row["outcome_id"] not in prices and row["price"] is not None:
                 prices[row["outcome_id"]] = float(row["price"])
@@ -555,7 +584,15 @@ def market_comparison(
         ]
         if not items:
             continue
+        paired = [c for c in common if key in by_event[c["event_id"]]]
         result[f"{key}_on_market_subset"] = {
+            "market_logloss": _mean([c["logloss"] for c in paired]),
+            "paired_brier": {
+                name: _mean([by_event[c["event_id"]][name]["brier"] for c in paired])
+                for name in ("clim", "nwp", "ens")
+                if all(name in by_event[c["event_id"]] for c in paired)
+            },
+            "market_brier": _mean([c["brier"] for c in paired]),
             "n": len(items),
             "brier": _mean([it["brier"] for _, it in items]),
             "logloss": _mean([it["logloss"] for _, it in items]),
@@ -649,7 +686,7 @@ def evaluate_intraday_vs_market(
         )
         as_of_iso = iso_utc(decision_local.astimezone(timezone.utc))
         rows_p = registry.conn.execute(
-            "SELECT outcome_id, price FROM market_price_points WHERE event_id=? AND as_of=?",
+            "SELECT outcome_id, price FROM market_price_points WHERE event_id=? AND as_of=? AND unixepoch(as_of)-ts BETWEEN 0 AND 900",
             (item["event_id"], as_of_iso),
         ).fetchall()
         prices = {r["outcome_id"]: float(r["price"]) for r in rows_p if r["price"] is not None}
@@ -777,7 +814,7 @@ def render_mvp_report(result: dict) -> str:
     add(f"- Обучение ошибок NWP: прошлые даты с {p['train_start']} (строго раньше оцениваемой).")
     add(f"- Модель NWP: {p['model']}, момент решения: {p['decision_moment']}")
     add(f"- Климатология: окно ±{p['clim_half_window_days']} дн., прошлые данные {d['climatology_years']['min']} … {d['climatology_years']['max']} ({d['climatology_years']['days']} сут)")
-    add(f"- Walk-forward: обучение только на датах строго раньше оцениваемой (минимум {p['min_train']} пар).")
+    add(f"- Walk-forward: обучение по завершённым суткам до D-2 включительно (минимум {p['min_train']} пар).")
     add(f"- Допущения: {p['rounding_assumption']}; log loss с отсечкой p ≥ {p['clip']:g}; "
         f"актуал — суточный максимум °{unit} по IEM ASOS (часовые METAR + SPECIAL).")
     add("")
@@ -788,13 +825,15 @@ def render_mvp_report(result: dict) -> str:
         f"использовано строк: {d['rows_used']}; с актуалом: {d['events_with_actual']}; "
         f"с прогнозом: {d['events_with_forecast']}; пропуски: {d['skipped']}")
     add("")
+    add(f"- Полный выпуск {p['model']} фактически записан к моменту решения для {d['recorded_by_cutoff']} из {d['events_in_window']} событий. Метрики ниже относятся к архивной реконструкции.")
+    add("")
     add("## 2. Точечные прогнозы")
     add("")
     add(f"| Модель | n | MAE, °{unit} | RMSE, °{unit} | Bias, °{unit} |")
     add("|---|---:|---:|---:|---:|")
     point_rows = [
         ("climatology_median", "Климатология (медиана окна)"),
-        ("nwp_raw", f"{p['model']} сырой (run D-1 {p['run_hour_utc']}Z)"),
+        ("nwp_raw", f"{p['model']} сырой (run {p['run_hour_utc']}Z)"),
         ("nwp_bias_adjusted", f"{p['model']} + постоянная поправка bias"),
     ]
     if p.get("second_model") and "nwp2_raw" in m:
@@ -857,6 +896,8 @@ def render_mvp_report(result: dict) -> str:
             market_rows.append(("ens_on_market_subset", "Ансамбль + эмпир. ошибки"))
         for key, label in market_rows:
             sub = mk.get(key) or {}
+            if sub.get("n"):
+                label += f" (рынок на этих датах {_fmt(sub['market_brier'])})"
             add(f"| {label} | {sub.get('n', 0)} | {_fmt(sub.get('brier'))} | {_fmt(sub.get('logloss'))} |")
         add("")
         add("Осторожно: это короткое пересечение дат; рыночная цена — history-точка (не mid стакана) "
@@ -910,13 +951,13 @@ def render_mvp_report(result: dict) -> str:
         sub_n = mk.get("nwp_on_market_subset") or {}
         sub_c = mk.get("clim_on_market_subset") or {}
         sub_e = mk.get("ens_on_market_subset") or {}
-        add(f"- На общих с рынком датах: рынок Brier {_fmt(mk['market']['brier'])}, "
-            f"NWP {_fmt(sub_n.get('brier'))}, ансамбль {_fmt(sub_e.get('brier'))}, климатология {_fmt(sub_c.get('brier'))}; "
-            f"лог-лосс рынка {_fmt(mk['market']['logloss'])}, NWP {_fmt(sub_n.get('logloss'))}.")
-    add(f"- Предварительный вердикт H1: {'преимущество NWP над климатологией есть' if (crps_better and brier_better) else 'устойчивого преимущества NWP над климатологией на этой выборке не видно'}"
-        + (f", но рынок по Brier {'лучше' if (mk.get('n_events') and mk['market']['brier'] < (mk.get('nwp_on_market_subset') or {}).get('brier', 9)) else 'не лучше/не сравним'}." if mk.get("n_events") else "."))
-    add("- Ограничение: один город/короткое окно; в ансамбле две модели (ECMWF IFS и GFS); "
-        "нужно расширить число моделей/сезонов (Ensemble API) и проверить устойчивость; вывод предварительный.")
+        for label, sub in (("NWP", sub_n), ("Ансамбль", sub_e), ("Климатология", sub_c)):
+            if sub:
+                add(f"- {label} на общих датах (n={sub['n']}), Brier {_fmt(sub['brier'])}, рынок {_fmt(sub['market_brier'])}.")
+    if not m["nwp"]["n"]:
+        add("- H1 не оценена. Недостаточно полных прогнозов до момента решения и обучающих пар.")
+    elif crps_better and brier_better:
+        add("- H1 предварительно. Средние CRPS и Brier NWP ниже климатологии. Объёмы выборок см. выше.")
     add("")
     add("### H2. Внутри дня можно оценить остаток прогрева (предварительно)")
     add("")
@@ -947,11 +988,11 @@ def render_mvp_report(result: dict) -> str:
     add("")
     add("### H3. Рынок реагирует на новую информацию с задержкой")
     add("")
-    add("- Не проверялась: публичной истории L2-стакана нет; снимки `/book` и сделки пишутся "
-        "командой `predix ingest market` начиная с этого прогона. Проверка — после накопления 2–3 месяцев записи.")
+    add("- Парные окна от момента получения METAR см. в отдельном отчёте [H3](h3.md).")
     add("")
     add("## 7. Ограничения")
     add("")
+    add("- Архивная оценка. Время публикации прогнозов и наблюдений не подтверждено. Для H2 используется время наблюдения. Возраст цен до 15 минут.")
     add("- Выборка короткая (один сезон, один город), метрики — предварительные; итоговый тест не проводился.")
     add("- Актуал — IEM ASOS (часовые METAR + SPECIAL), может изредка расходиться с официальным исходом на пике (см. settlement_audit).")
     add("- Рыночные цены — точки history `as_of` на T-1 12:00 локально, нормированные; для исполнения не используются.")

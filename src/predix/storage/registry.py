@@ -791,11 +791,12 @@ class Registry:
         return row is not None
 
     # --- decisions / paper trading -----------------------------------------
-    def latest_market_snapshots(self, event_id: str, side: str = "YES") -> list[dict]:
+    def latest_market_snapshots(self, event_id: str, side: str = "YES", *, as_of: str | None = None) -> list[dict]:
         """Последние снимки книг всех диапазонов события для стороны YES или NO (один fetched_at)."""
         row = self.conn.execute(
-            "SELECT MAX(fetched_at) AS ts FROM market_snapshots WHERE event_id=? AND side=?",
-            (event_id, side),
+            "SELECT MAX(fetched_at) AS ts FROM market_snapshots WHERE event_id=? AND side=? "
+            "AND (? IS NULL OR fetched_at<=?)",
+            (event_id, side, as_of, as_of),
         ).fetchone()
         if not row or not row["ts"]:
             return []

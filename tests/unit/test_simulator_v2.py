@@ -104,6 +104,8 @@ def _seed_registry(
                 n_values=24, max_time_local=f"{year}-12-{day:02d} 14:00", source="iem_asos",
             )
 
+    reg.conn.execute("UPDATE daily_actuals SET first_seen_at='2026-01-01T00:00:00Z'")
+    reg.conn.execute("UPDATE resolution_profiles SET status='RULES_VERIFIED'")
     ev = summarize_event(_raw_event())
     ev["series_id"] = "10005"
     key, _ = reg.upsert_event(
@@ -212,7 +214,8 @@ def test_t09_book_gap_blocks(tmp_path: Path):
 
 def test_t09_rules_review_and_verified_required(tmp_path: Path):
     reg, meta = _seed_registry(tmp_path)
-    payload = _decide(reg, tmp_path, require_verified_rules=True)
+    reg.conn.execute("UPDATE resolution_profiles SET status='RULES_PARSED'")
+    payload = _decide(reg, tmp_path)
     assert payload["status"] == "NO_TRADE"
     assert "RULES_NOT_VERIFIED" in payload["reasons"]
     reg.conn.execute(
@@ -384,3 +387,57 @@ def test_t12_repeat_same_inputs_and_money(tmp_path: Path):
     pb = b["probabilities"]["climatology"]
     assert len(pa) == len(pb)
     assert all(abs(x - y) < 1e-12 for x, y in zip(pa, pb))
+
+def test_future_book_is_not_available(tmp_path):
+    reg, _ = _seed_registry(tmp_path, fetched_at="2026-12-23T17:00:01Z")
+    result = _decide(reg, tmp_path)
+    assert "BOOK_MISSING" in result["reasons"]
+    assert result["status"] == "NO_TRADE"
+    reg.close()
+
+
+def test_celsius_event_day_and_available_run(tmp_path):
+    from datetime import date, datetime, timezone
+    from predix.execution.paper import event_model_probabilities
+    from predix.models.mvp import station_point
+
+    reg, _ = _seed_registry(tmp_path)
+    reg.conn.execute("UPDATE events SET end_at='2026-12-24T12:00:00Z'")
+    reg.conn.execute("UPDATE outcomes SET unit='C', lower=CASE outcome_id WHEN 'm2' THEN 15 WHEN 'm3' THEN 16 END, "
+                     "upper=CASE outcome_id WHEN 'm1' THEN 14 WHEN 'm2' THEN 15 END")
+    reg.conn.execute("UPDATE daily_actuals SET tmax_f=59")
+    point = station_point(reg, "KLGA")
+    values = [{"valid_time": f"2026-12-{23 + h//24:02d}T{h%24:02d}:00:00Z",
+               "value": 59, "horizon_hours": h + 12} for h in range(11, 35)]
+    reg.insert_forecast_values(source="open_meteo_single_runs", model="ecmwf_ifs",
+                               run_time="2026-12-22T12:00:00Z", point=point,
+                               variable="temperature_2m", unit="F", values=values, raw_sha256=None)
+    reg.conn.execute("UPDATE forecast_values SET ingested_at='2026-12-22T22:00:00Z'")
+    kw = dict(event_id=EVENT_KEY, station_id="KLGA", timezone_name="Pacific/Auckland",
+              decision_at=datetime(2026, 12, 22, 23, tzinfo=timezone.utc))
+    result = event_model_probabilities(reg, **kw)
+    assert result["day"] == date(2026, 12, 24)
+    assert result["T"] == 15
+    assert result["probs"]["climatology"] == [0, 1, 0]
+    reg.conn.execute("UPDATE forecast_values SET ingested_at='2026-12-22T23:00:01Z' "
+                     "WHERE valid_time='2026-12-24T10:00:00Z'")
+    assert event_model_probabilities(reg, **kw)["T"] is None
+    reg.close()
+
+def test_prices_reject_future_and_stale_points(tmp_path):
+    from datetime import datetime
+    from predix.models.mvp import market_comparison
+
+    reg, _ = _seed_registry(tmp_path)
+    ts = int(datetime.fromisoformat(DECISION_AT).timestamp())
+    results = [dict(event_id=EVENT_KEY, outcome_ids=["m1", "m2"], winner_idx=0,
+                    labels=["a", "b"], day="2026-12-24")]
+    for idx, oid in enumerate(results[0]["outcome_ids"]):
+        reg.conn.execute(
+            "INSERT INTO market_price_points(token_id,event_id,outcome_id,as_of,ts,price,resolution_seconds,fetched_at) "
+            "VALUES (?,?,?,?,?,?,?,?)", (str(idx), EVENT_KEY, oid, DECISION_AT, ts, "0.5", 0, DECISION_AT)
+        )
+    for lag, expected in ((900, 1), (901, 0), (-1, 0)):
+        reg.conn.execute("UPDATE market_price_points SET ts=? WHERE outcome_id='m1'", (ts-lag,))
+        assert market_comparison(reg, results, timezone_name="America/New_York")["n_events"] == expected
+    reg.close()

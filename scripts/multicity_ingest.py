@@ -26,6 +26,7 @@ from predix.ingestion.contracts import ingest_contracts  # noqa: E402
 from predix.ingestion.markets import ingest_prices_for_closed  # noqa: E402
 from predix.ingestion.observations import ingest_daily_actuals  # noqa: E402
 from predix.rules.loader import load_station  # noqa: E402
+from predix.models.mvp import archive_run, forecast_daily_max
 from predix.storage.registry import Registry  # noqa: E402
 
 CITIES = [
@@ -82,22 +83,24 @@ def ingest_city_forecasts(registry, raw_client, station, start, end, models, wor
     tasks = []
     day = start
     while day <= end:
-        run_dt = datetime(day.year, day.month, day.day, 12, tzinfo=timezone.utc) - timedelta(days=1)
+        run_dt = archive_run(day, station.timezone, 12)
         run_iso = iso_utc(run_dt)
         run_str = run_dt.strftime("%Y-%m-%dT%H:%M")
         for model in models:
             if not registry.has_forecast_run(
                 source="open_meteo_single_runs", model=model, run_time=run_iso,
                 product=product, location_key=point,
-            ):
+            ) or forecast_daily_max(registry, model=model, run_time=run_iso, day=day,
+                                    tz_name=station.timezone, point=point) is None:
                 tasks.append((day, model, run_str, run_iso, run_dt))
         day += timedelta(days=1)
     counts = {"tasks": len(tasks), "ok": 0, "errors": 0, "values_new": 0}
 
     def work(task):
-        _, model_, run_str_, _, _ = task
+        day_, model_, run_str_, _, run_dt_ = task
         url, body, err = fetch_forecast(
-            station.latitude, station.longitude, run_str_, station.timezone, model_
+            station.latitude, station.longitude, run_str_, station.timezone, model_,
+            forecast_days=(day_ - run_dt_.date()).days + 1,
         )
         return task, url, body, err
 
